@@ -1,0 +1,47 @@
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var root = document.getElementById('district-events-ajax-root');
+    if (!root) return;
+
+    function syncBrowserUrl(scope, linkHref) {
+        try {
+            var partialUrl = new URL(linkHref, window.location.origin);
+            var tags = partialUrl.searchParams.getAll('tags');
+            if (scope === 'all') {
+                var listBase = '{% url "district:event-list" district_pk=district.pk %}';
+                var target = new URL(listBase, window.location.origin);
+            } else {
+                var detailBase = '{% url "district:district-detail" pk=district.pk %}';
+                var target = new URL(detailBase, window.location.origin);
+            }
+            target.search = '';
+            tags.forEach(function(id) { target.searchParams.append('tags', id); });
+            if (tags.length || window.history && window.history.replaceState) {
+                window.history.replaceState({}, '', target.pathname + target.search);
+            }
+        } catch (e) { /* ignore */ }
+    }
+
+    root.addEventListener('click', function(e) {
+        var link = e.target.closest('a.district-events-filter-link');
+        if (!link || !link.href) return;
+        e.preventDefault();
+        var swap = root.querySelector('.district-events-swap');
+        if (!swap) return;
+        swap.classList.add('opacity-50');
+        var scope = link.getAttribute('data-scope') || root.getAttribute('data-events-scope') || 'upcoming';
+        fetch(link.href, {
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+            .then(function(r) { return r.text(); })
+            .then(function(html) {
+                swap.innerHTML = html.trim();
+                syncBrowserUrl(scope, link.href);
+            })
+            .finally(function() {
+                swap.classList.remove('opacity-50');
+            });
+    });
+});
+</script>

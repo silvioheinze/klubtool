@@ -132,6 +132,11 @@ def list_tools():
                         'type': 'boolean',
                         'description': 'If true, only return future events (default false)',
                     },
+                    'tags': {
+                        'type': 'array',
+                        'items': {'type': 'string'},
+                        'description': 'Optional filter: events matching any of these tag names',
+                    },
                 },
                 'required': ['district_id'],
             },
@@ -166,6 +171,7 @@ def list_tools():
                     'location': {'type': 'string', 'description': 'Optional place or venue'},
                     'description': {'type': 'string'},
                     'external_link': {'type': 'string', 'format': 'uri'},
+                    'tags': {'type': 'array', 'items': {'type': 'string'}},
                 },
                 'required': ['district_id', 'title', 'scheduled_date'],
             },
@@ -183,6 +189,7 @@ def list_tools():
                     'location': {'type': 'string', 'description': 'Optional place or venue'},
                     'description': {'type': 'string'},
                     'external_link': {'type': 'string', 'format': 'uri'},
+                    'tags': {'type': 'array', 'items': {'type': 'string'}},
                 },
                 'required': ['event_id'],
             },
@@ -977,6 +984,11 @@ def _serialize_event(event, request=None):
         payload['end_date'] = event.end_date.isoformat()
     else:
         payload['end_date'] = None
+    if hasattr(event, '_prefetched_objects_cache') and 'tags' in event._prefetched_objects_cache:
+        tag_names = [t.name for t in event.tags.all()]
+    else:
+        tag_names = list(event.tags.values_list('name', flat=True))
+    payload['tags'] = tag_names
     return payload
 
 
@@ -1034,6 +1046,12 @@ def _validate_event_fields(data, *, district, instance=None):
         form_data['end_date'] = ''
     if 'scheduled_date' in data and not isinstance(form_data['scheduled_date'], datetime):
         form_data['scheduled_date'] = _parse_scheduled_date(form_data['scheduled_date']).strftime('%Y-%m-%dT%H:%M')
+    if 'tags' in data:
+        form_data['tags'] = _tags_to_string(data.get('tags'))
+    elif instance is not None and instance.pk:
+        form_data['tags'] = ', '.join(instance.tags.values_list('name', flat=True))
+    else:
+        form_data['tags'] = ''
 
     form = DistrictEventForm(data=form_data, instance=instance)
     if not form.is_valid():
@@ -2643,13 +2661,21 @@ def call_tool(name, arguments, user, request=None):
         qs = DistrictEvent.objects.filter(district=district, is_active=True).order_by('scheduled_date')
         if arguments.get('upcoming_only'):
             qs = qs.filter(scheduled_date__gte=timezone.now())
+        tag_filter = arguments.get('tags')
+        if tag_filter:
+            if isinstance(tag_filter, str):
+                tag_names = [n.strip() for n in tag_filter.split(',') if n.strip()]
+            else:
+                tag_names = [str(n).strip() for n in tag_filter if str(n).strip()]
+            if tag_names:
+                qs = qs.filter(tags__name__in=tag_names).distinct()
         return {
-            'events': [_serialize_event(event, request) for event in qs],
+            'events': [_serialize_event(event, request) for event in qs.prefetch_related('tags')],
         }
 
     if name == 'get_district_event':
         try:
-            event = DistrictEvent.objects.select_related('district').get(
+            event = DistrictEvent.objects.select_related('district').prefetch_related('tags').get(
                 pk=arguments['event_id'],
                 is_active=True,
             )
@@ -2667,6 +2693,8 @@ def call_tool(name, arguments, user, request=None):
         event.district = district
         event.created_by = user
         event.save()
+        if 'tags' in form.cleaned_data:
+            event.tags.set(form.cleaned_data['tags'])
         return {'event': _serialize_event(event, request)}
 
     if name == 'update_district_event':

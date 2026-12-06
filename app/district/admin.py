@@ -218,9 +218,10 @@ class SessionPresenceAdmin(admin.ModelAdmin):
 class DistrictEventAdmin(admin.ModelAdmin):
     list_display = ['title', 'district', 'scheduled_date', 'end_date', 'location', 'is_active', 'created_by', 'created_at']
     list_filter = ['is_active', 'district', 'scheduled_date']
-    search_fields = ['title', 'description', 'location', 'district__name']
+    search_fields = ['title', 'description', 'location', 'district__name', 'tags__name']
     readonly_fields = ['created_at', 'updated_at']
     date_hierarchy = 'scheduled_date'
+    filter_horizontal = ['tags']
 
 
 @admin.register(DistrictEventParticipation)

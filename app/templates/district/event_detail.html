@@ -63,6 +63,14 @@
                             <a href="{{ event.external_link }}" target="_blank" rel="noopener">{{ event.external_link }}</a>
                         </dd>
                         {% endif %}
+                        {% if event.tags.all %}
+                        <dt class="col-sm-3">{% trans "Tags" %}</dt>
+                        <dd class="col-sm-9">
+                            {% for tag in event.tags.all %}
+                                <span class="badge bg-secondary me-1">{{ tag.name }}</span>
+                            {% endfor %}
+                        </dd>
+                        {% endif %}
                     </dl>
                     {% if event.description %}
                     <hr>

@@ -101,6 +101,12 @@
                             {% if form.description.errors %}<div class="invalid-feedback d-block">{% for error in form.description.errors %}{{ error }}{% endfor %}</div>{% endif %}
                         </div>
 
+                        <div class="mb-3">
+                            <label for="{{ form.tags.id_for_label }}" class="form-label">{{ form.tags.label }}</label>
+                            {{ form.tags }}
+                            {% if form.tags.errors %}<div class="invalid-feedback d-block">{% for error in form.tags.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                        </div>
+
                         <div class="d-flex justify-content-between">
                             {% if event %}
                                 <a href="{% url 'district:event-detail' event.pk %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>

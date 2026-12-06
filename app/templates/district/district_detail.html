@@ -164,81 +164,11 @@
                 </div>
                 <div class="card-body">
                     <a href="{% url 'district:event-list' district.pk %}" class="text-decoration-none fw-semibold">{% trans "View all events" %}</a>
-                    {% if district_events_data %}
-                        <div class="table-responsive mt-2">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>{% trans "Title" %}</th>
-                                        <th>{% trans "Date" %}</th>
-                                        <th>{% trans "Your RSVP" %}</th>
-                                        <th>{% trans "Actions" %}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for item in district_events_data %}
-                                    {% with event=item.event %}
-                                    <tr>
-                                        <td>
-                                            <a href="{% url 'district:event-detail' event.pk %}">{{ event.title }}</a>
-                                            {% if event.external_link %}
-                                            <a href="{{ event.external_link }}" target="_blank" rel="noopener" class="ms-1" title="{% trans 'External link' %}">
-                                                <i class="bi bi-box-arrow-up-right"></i>
-                                            </a>
-                                            {% endif %}
-                                            {% if event.location %}
-                                            <br><small class="text-muted"><i class="bi bi-geo-alt"></i> {{ event.location }}</small>
-                                            {% endif %}
-                                        </td>
-                                        <td class="text-nowrap">
-                                            {{ event.scheduled_date|date:"d.m.Y H:i" }}
-                                            {% if event.end_date %} – {{ event.end_date|date:"d.m.Y H:i" }}{% endif %}
-                                        </td>
-                                        <td>
-                                            {% if item.rsvp_status == 'attending' %}
-                                                <span class="badge bg-success">{% trans "Attending" %}</span>
-                                            {% elif item.rsvp_status == 'declined' %}
-                                                <span class="badge bg-secondary">{% trans "Not attending" %}</span>
-                                            {% else %}
-                                                <span class="badge bg-light text-dark">{% trans "No response" %}</span>
-                                            {% endif %}
-                                        </td>
-                                        <td>
-                                            <form method="post" action="{% url 'district:event-attend' event.pk %}" class="d-inline">
-                                                {% csrf_token %}
-                                                <input type="hidden" name="will_attend" value="1">
-                                                <input type="hidden" name="next" value="{{ request.path }}">
-                                                <button type="submit" class="btn btn-sm {% if item.rsvp_status == 'attending' %}btn-success{% else %}btn-outline-success{% endif %}">
-                                                    <i class="bi bi-check-circle"></i> {% trans "Attend" %}
-                                                </button>
-                                            </form>
-                                            <form method="post" action="{% url 'district:event-attend' event.pk %}" class="d-inline">
-                                                {% csrf_token %}
-                                                <input type="hidden" name="will_attend" value="0">
-                                                <input type="hidden" name="next" value="{{ request.path }}">
-                                                <button type="submit" class="btn btn-sm {% if item.rsvp_status == 'declined' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
-                                                    <i class="bi bi-x-circle"></i> {% trans "Decline" %}
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                    {% endwith %}
-                                    {% endfor %}
-                                </tbody>
-                            </table>
+                    <div id="district-events-ajax-root" class="mt-2" aria-live="polite" data-events-scope="upcoming">
+                        <div class="district-events-swap">
+                            {% include "district/district_events_list_partial.html" %}
                         </div>
-                    {% else %}
-                        <div class="text-center py-4">
-                            <i class="bi bi-calendar-event fs-1 text-muted"></i>
-                            <h6 class="mt-3">{% trans "No upcoming events" %}</h6>
-                            <p class="text-muted">{% trans "District events will appear here. Mark yourself as attending to add them to your personal calendar." %}</p>
-                            {% if can_manage_district_events %}
-                            <a href="{% url 'district:event-create' district.pk %}" class="btn btn-primary">
-                                <i class="bi bi-plus-circle"></i> {% trans "Add First Event" %}
-                            </a>
-                            {% endif %}
-                        </div>
-                    {% endif %}
+                    </div>
                 </div>
             </div>
         </div>
@@ -375,4 +305,5 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+{% include "district/district_events_ajax_script.html" %}
 {% endblock content %}

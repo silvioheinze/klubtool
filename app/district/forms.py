@@ -7,7 +7,39 @@ from .models import (
     District, Council, Committee, CommitteeMeeting, CommitteeMeetingAttachment,
     CommitteeMember, CommitteeMembershipPeriod, CommitteeParticipationSubstitute, Session, Term, Party,
     TermSeatDistribution, SessionAttachment, DistrictEvent, DistrictEventAttachment,
+    DistrictEventTag,
 )
+
+
+class DistrictEventTagsField(forms.CharField):
+    """Comma-separated district event keywords."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault('widget', forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': _('Enter tags separated by commas (e.g., environment, budget, housing)'),
+        }))
+        kwargs.setdefault('required', False)
+        kwargs.setdefault('label', _('Tags'))
+        super().__init__(*args, **kwargs)
+
+    def to_python(self, value):
+        if not value:
+            return []
+        return [name.strip() for name in str(value).split(',') if name.strip()]
+
+    def prepare_value(self, value):
+        if not value:
+            return ''
+        if isinstance(value, str):
+            return value
+        if hasattr(value, 'all'):
+            return ', '.join(tag.name for tag in value.all())
+        if isinstance(value, list):
+            if value and hasattr(value[0], 'name'):
+                return ', '.join(tag.name for tag in value)
+            return ', '.join(str(v) for v in value)
+        return ''
 
 
 class DistrictForm(forms.ModelForm):
@@ -795,9 +827,14 @@ class DistrictEventAttachmentForm(forms.ModelForm):
 class DistrictEventForm(forms.ModelForm):
     """Form for creating and editing district events."""
 
+    tags = DistrictEventTagsField()
+
     class Meta:
         model = DistrictEvent
-        fields = ['title', 'scheduled_date', 'end_date', 'location', 'description', 'external_link', 'district']
+        fields = [
+            'title', 'scheduled_date', 'end_date', 'location', 'description',
+            'external_link', 'district',
+        ]
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control'}),
             'scheduled_date': forms.DateTimeInput(
@@ -827,6 +864,47 @@ class DistrictEventForm(forms.ModelForm):
             self.fields['district'].widget = forms.HiddenInput()
             self.fields['district'].initial = district_id
         self.fields['district'].queryset = District.objects.filter(is_active=True)
+        if self.instance and self.instance.pk:
+            self.fields['tags'].initial = self.instance.tags.all()
+
+    def _district_for_tags(self):
+        district_id = self.cleaned_data.get('district')
+        if district_id:
+            return district_id
+        if self.instance and self.instance.pk:
+            return self.instance.district
+        initial_district = self.initial.get('district')
+        if initial_district:
+            if hasattr(initial_district, 'pk'):
+                return initial_district
+            try:
+                return District.objects.get(pk=initial_district)
+            except (District.DoesNotExist, TypeError, ValueError):
+                pass
+        raw = self.data.get('district')
+        if raw:
+            try:
+                return District.objects.get(pk=raw)
+            except (District.DoesNotExist, TypeError, ValueError):
+                pass
+        return None
+
+    def clean_tags(self):
+        tag_names = self.cleaned_data.get('tags', [])
+        if not tag_names:
+            return []
+        district = self._district_for_tags()
+        if district is None:
+            raise forms.ValidationError(_('District is required to set tags.'))
+        tag_objects = []
+        for tag_name in tag_names:
+            tag = DistrictEventTag.objects.filter(
+                district=district, name__iexact=tag_name,
+            ).first()
+            if not tag:
+                tag = DistrictEventTag.objects.create(district=district, name=tag_name)
+            tag_objects.append(tag)
+        return tag_objects
 
     def clean(self):
         cleaned = super().clean()
@@ -835,3 +913,9 @@ class DistrictEventForm(forms.ModelForm):
         if start and end and end <= start:
             self.add_error('end_date', _('End time must be after the start time.'))
         return cleaned
+
+    def save(self, commit=True):
+        instance = super().save(commit=commit)
+        if 'tags' in self.cleaned_data:
+            instance.tags.set(self.cleaned_data['tags'])
+        return instance
