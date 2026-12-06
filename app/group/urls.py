@@ -2,14 +2,14 @@ from django.urls import path
 from .views import (
     GroupListView, GroupDetailView, GroupMemberListView, GroupCreateView, GroupUpdateView, GroupDeleteView,
     GroupMemberDetailView, GroupMemberCreateView, GroupMemberUpdateView, GroupMemberDeleteView,
-    GroupMeetingListView, GroupMeetingDetailView, GroupMeetingCreateView, GroupMeetingUpdateView, GroupMeetingDeleteView, GroupMeetingCancelView, GroupMeetingAgendaExportPDFView, GroupMeetingMinutesExportPDFView,
+    GroupMeetingListView, GroupMeetingDetailView, GroupMeetingCreateView, GroupMeetingUpdateView, GroupMeetingDeleteView, GroupMeetingCancelView, GroupMeetingAgendaExportPDFView, GroupMeetingMinutesExportPDFView, GroupMeetingAttachmentView,
     GroupEventListView, GroupEventCreateView, GroupEventDetailView, GroupEventUpdateView, GroupEventDeleteView,
     event_attend, event_export_ics,
     AgendaItemCreateView, AgendaItemDetailView, AgendaItemUpdateView, AgendaItemDeleteView,
     AgendaItemCreateAjaxView, AgendaItemUpdateAjaxView, AgendaItemUpdateOrderAjaxView,
     MinuteItemCreateAjaxView, MinuteItemUpdateAjaxView, MinuteItemDeleteView,
     set_group_admin, remove_group_admin, update_member_roles, send_meeting_invites, meeting_export_ics, group_meetings_export_ics,
-    invite_member, toggle_meeting_participation, meeting_excuse_self,
+    invite_member, toggle_meeting_participation, meeting_excuse_self, group_meeting_attachment_delete,
     group_calendar_export_pdf, group_meetings_export_pdf,
 )
 
@@ -54,6 +54,8 @@ urlpatterns = [
     path('meetings/<int:pk>/export-ics/', meeting_export_ics, name='meeting-export-ics'),
     path('meetings/<int:pk>/export-agenda-pdf/', GroupMeetingAgendaExportPDFView.as_view(), name='meeting-export-agenda-pdf'),
     path('meetings/<int:pk>/export-minutes-pdf/', GroupMeetingMinutesExportPDFView.as_view(), name='meeting-export-minutes-pdf'),
+    path('meetings/<int:pk>/attach/', GroupMeetingAttachmentView.as_view(), name='meeting-attach'),
+    path('meetings/<int:meeting_pk>/attachments/<int:pk>/delete/', group_meeting_attachment_delete, name='meeting-attachment-delete'),
     path('meetings/<int:meeting_pk>/participation/<int:member_pk>/toggle/', toggle_meeting_participation, name='meeting-participation-toggle'),
     path('meetings/<int:meeting_pk>/excuse/', meeting_excuse_self, name='meeting-excuse-self'),
     

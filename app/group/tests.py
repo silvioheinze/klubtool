@@ -8,11 +8,16 @@ from django import forms
 from datetime import datetime, timedelta
 import re
 
+from django.core.files.uploadedfile import SimpleUploadedFile
+
 from .forms import (
     GroupForm, GroupFilterForm, GroupMemberForm, GroupMemberFilterForm, GroupMeetingForm, AgendaItemForm,
-    MembershipPeriodFormSet,
+    MembershipPeriodFormSet, GroupMeetingAttachmentForm,
 )
-from .models import Group, GroupMember, MembershipPeriod, GroupMeeting, AgendaItem, GroupMeetingParticipation
+from .models import (
+    Group, GroupMember, MembershipPeriod, GroupMeeting, AgendaItem,
+    GroupMeetingParticipation, GroupMeetingAttachment,
+)
 from district.models import District, Party
 from user.models import Role
 
@@ -2035,3 +2040,151 @@ class MeetingParticipationCompactTests(TestCase):
         participation = GroupMeetingParticipation.objects.get(meeting=self.meeting, member=self.member_gm)
         self.assertTrue(participation.is_present)
         self.assertFalse(participation.is_excused)
+
+
+@override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class GroupMeetingAttachmentTests(TestCase):
+    """Upload, visibility, and delete for group meeting attachments."""
+
+    def setUp(self):
+        self.client = Client()
+        self.leader_role = Role.objects.get_or_create(name='Leader', defaults={'is_active': True})[0]
+        self.member_role = Role.objects.get_or_create(name='Member', defaults={'is_active': True})[0]
+        self.manager = User.objects.create_user(
+            username='attach_manager',
+            email='attach_manager@example.com',
+            password='pass123',
+        )
+        self.member_user = User.objects.create_user(
+            username='attach_member',
+            email='attach_member@example.com',
+            password='pass123',
+        )
+        self.district = District.objects.create(name='Attach Local', code='AL', description='Test')
+        self.party = Party.objects.create(name='Attach Party', district=self.district)
+        self.group = Group.objects.create(name='Attach Group', party=self.party)
+
+        manager_gm = GroupMember.objects.create(user=self.manager, group=self.group, is_active=True)
+        manager_gm.roles.add(self.leader_role)
+
+        GroupMember.objects.create(user=self.member_user, group=self.group, is_active=True)
+
+        self.meeting = GroupMeeting.objects.create(
+            group=self.group,
+            title='Attachment Meeting',
+            scheduled_date=timezone.now() + timedelta(days=1),
+            status='scheduled',
+            created_by=self.manager,
+        )
+
+    def _pdf_upload_data(self, filename='agenda.pdf'):
+        return {
+            'file': SimpleUploadedFile(
+                filename,
+                b'%PDF-1.4 minimal test content',
+                content_type='application/pdf',
+            ),
+            'file_type': 'agenda',
+            'description': 'Test attachment',
+        }
+
+    def test_manager_can_upload_attachment(self):
+        self.client.force_login(self.manager)
+        url = reverse('group:meeting-attach', kwargs={'pk': self.meeting.pk})
+        response = self.client.post(url, self._pdf_upload_data())
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(
+            response,
+            reverse('group:meeting-detail', kwargs={'pk': self.meeting.pk}),
+            fetch_redirect_response=False,
+        )
+        attachment = GroupMeetingAttachment.objects.get(meeting=self.meeting)
+        self.assertEqual(attachment.filename, 'agenda.pdf')
+        self.meeting.refresh_from_db()
+        self.assertEqual(self.meeting.status, 'scheduled')
+
+    def test_plain_member_cannot_upload_attachment(self):
+        self.client.force_login(self.member_user)
+        url = reverse('group:meeting-attach', kwargs={'pk': self.meeting.pk})
+        response = self.client.post(url, self._pdf_upload_data())
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(GroupMeetingAttachment.objects.filter(meeting=self.meeting).exists())
+
+    def test_member_sees_attachment_on_meeting_detail(self):
+        GroupMeetingAttachment.objects.create(
+            meeting=self.meeting,
+            file=SimpleUploadedFile('visible.pdf', b'%PDF-1.4', content_type='application/pdf'),
+            filename='visible.pdf',
+            file_type='other',
+            uploaded_by=self.manager,
+        )
+        self.client.force_login(self.member_user)
+        url = reverse('group:meeting-detail', kwargs={'pk': self.meeting.pk})
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'visible.pdf')
+
+    def test_manager_can_delete_attachment(self):
+        attachment = GroupMeetingAttachment.objects.create(
+            meeting=self.meeting,
+            file=SimpleUploadedFile('delete-me.pdf', b'%PDF-1.4', content_type='application/pdf'),
+            filename='delete-me.pdf',
+            file_type='other',
+            uploaded_by=self.manager,
+        )
+        self.client.force_login(self.manager)
+        url = reverse(
+            'group:meeting-attachment-delete',
+            kwargs={'meeting_pk': self.meeting.pk, 'pk': attachment.pk},
+        )
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(GroupMeetingAttachment.objects.filter(pk=attachment.pk).exists())
+
+    def test_plain_member_cannot_delete_attachment(self):
+        attachment = GroupMeetingAttachment.objects.create(
+            meeting=self.meeting,
+            file=SimpleUploadedFile('protected.pdf', b'%PDF-1.4', content_type='application/pdf'),
+            filename='protected.pdf',
+            file_type='other',
+            uploaded_by=self.manager,
+        )
+        self.client.force_login(self.member_user)
+        url = reverse(
+            'group:meeting-attachment-delete',
+            kwargs={'meeting_pk': self.meeting.pk, 'pk': attachment.pk},
+        )
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(GroupMeetingAttachment.objects.filter(pk=attachment.pk).exists())
+
+    def test_attachment_form_rejects_disallowed_extension(self):
+        form = GroupMeetingAttachmentForm(
+            data={'file_type': 'other', 'description': ''},
+            files={
+                'file': SimpleUploadedFile(
+                    'virus.exe',
+                    b'binary',
+                    content_type='application/octet-stream',
+                ),
+            },
+            meeting=self.meeting,
+            uploaded_by=self.manager,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn('file', form.errors)
+
+    def test_attachment_form_rejects_oversized_file(self):
+        oversized = SimpleUploadedFile(
+            'huge.pdf',
+            b'0' * (50 * 1024 * 1024 + 1),
+            content_type='application/pdf',
+        )
+        form = GroupMeetingAttachmentForm(
+            data={'file_type': 'other', 'description': ''},
+            files={'file': oversized},
+            meeting=self.meeting,
+            uploaded_by=self.manager,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn('file', form.errors)
