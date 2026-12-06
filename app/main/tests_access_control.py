@@ -493,6 +493,16 @@ class GroupMeetingAccessTests(AccessControlTestCase):
             (self.plain_member_user, 403),
         ])
 
+    def test_meeting_attach_form_access(self):
+        url = reverse('group:meeting-attach', kwargs={'pk': self.meeting.pk})
+        self.run_access_cases(url, [
+            (self.superuser, 200),
+            (self.regular_user, 403),
+            (self.group_leader, 200),
+            (self.deputy_leader, 200),
+            (self.plain_member_user, 403),
+        ])
+
 
 class AnonymousUserAccessTests(AccessControlTestCase):
     """Test that anonymous users are denied access to protected views."""

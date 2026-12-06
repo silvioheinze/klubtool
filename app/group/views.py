@@ -12,13 +12,19 @@ from django.conf import settings
 from django.template.loader import render_to_string
 from django.utils.translation import gettext_lazy as _
 from django.http import HttpResponse, JsonResponse
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
+from django.core.exceptions import PermissionDenied
+from django.db.models import Prefetch
 from django.utils import timezone
 import json
-from .models import Group, GroupMember, GroupMeeting, GroupEvent, GroupEventParticipation, AgendaItem, MinuteItem, GroupMeetingParticipation
+from .models import (
+    Group, GroupMember, GroupMeeting, GroupEvent, GroupEventParticipation,
+    AgendaItem, MinuteItem, GroupMeetingParticipation, GroupMeetingAttachment,
+)
 from .forms import (
     GroupForm, GroupFilterForm, GroupMemberForm, GroupMeetingForm, GroupEventForm,
     AgendaItemForm, MinuteItemForm, GroupInviteForm, MembershipPeriodFormSet,
+    GroupMeetingAttachmentForm,
 )
 
 User = get_user_model()
@@ -801,6 +807,14 @@ class GroupMeetingDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView
     context_object_name = 'meeting'
     template_name = 'group/meeting_detail.html'
 
+    def get_queryset(self):
+        return GroupMeeting.objects.select_related('group').prefetch_related(
+            Prefetch(
+                'attachments',
+                queryset=GroupMeetingAttachment.objects.select_related('uploaded_by'),
+            ),
+        )
+
     def test_func(self):
         """Allow superuser, group managers, or any active member of the meeting's group."""
         if self.request.user.is_superuser:
@@ -839,6 +853,7 @@ class GroupMeetingDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView
         context['can_view_meeting_details'] = can_manage or is_member
         context['can_send_invites'] = can_manage
         context['can_edit_meeting'] = can_manage
+        context['can_manage_attachments'] = can_manage
         context['can_manage_agenda'] = can_manage
         # Minutes can only be edited when status is 'invited' (read-only when completed)
         context['can_manage_minutes'] = can_manage and self.object.status == 'invited'
@@ -882,6 +897,69 @@ class GroupMeetingDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView
         context['user_has_excused'] = bool(user_participation and user_participation.is_excused)
 
         return context
+
+
+class GroupMeetingAttachmentView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
+    """Upload an attachment to a group meeting (managers only)."""
+    model = GroupMeetingAttachment
+    form_class = GroupMeetingAttachmentForm
+    template_name = 'group/meeting_attachment_form.html'
+
+    def test_func(self):
+        meeting = self.get_meeting()
+        if self.request.user.is_superuser:
+            return True
+        return meeting.group.can_user_manage_group(self.request.user)
+
+    def get_meeting(self):
+        return get_object_or_404(GroupMeeting, pk=self.kwargs['pk'])
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['meeting'] = self.get_meeting()
+        kwargs['uploaded_by'] = self.request.user
+        return kwargs
+
+    def get_success_url(self):
+        return reverse_lazy('group:meeting-detail', kwargs={'pk': self.get_meeting().pk})
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['meeting'] = self.get_meeting()
+        return context
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(
+            self.request,
+            _("Attachment '%(filename)s' uploaded successfully.")
+            % {'filename': form.instance.filename},
+        )
+        return response
+
+
+@login_required
+@require_POST
+def group_meeting_attachment_delete(request, meeting_pk, pk):
+    """Delete a group meeting attachment (managers only)."""
+    attachment = get_object_or_404(
+        GroupMeetingAttachment, pk=pk, meeting_id=meeting_pk,
+    )
+    meeting = attachment.meeting
+    if not (
+        request.user.is_superuser
+        or meeting.group.can_user_manage_group(request.user)
+    ):
+        raise PermissionDenied
+    name = attachment.filename
+    if attachment.file:
+        attachment.file.delete(save=False)
+    attachment.delete()
+    messages.success(
+        request,
+        _("Attachment '%(filename)s' deleted.") % {'filename': name},
+    )
+    return redirect('group:meeting-detail', pk=meeting_pk)
 
 
 @login_required

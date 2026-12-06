@@ -533,6 +533,47 @@ class GroupMeetingParticipation(models.Model):
         return f"{self.member.user.get_full_name() or self.member.user.username} - {self.meeting.title} ({status})"
 
 
+class GroupMeetingAttachment(models.Model):
+    """File attachments for a group meeting."""
+
+    ATTACHMENT_TYPE_CHOICES = [
+        ('agenda', _('Agenda')),
+        ('invitation', _('Invitation')),
+        ('minutes', _('Minutes')),
+        ('other', _('Other')),
+    ]
+
+    meeting = models.ForeignKey(
+        GroupMeeting,
+        on_delete=models.CASCADE,
+        related_name='attachments',
+    )
+    file = models.FileField(upload_to='group_meeting_attachments/%Y/%m/%d/', max_length=500)
+    filename = models.CharField(max_length=255)
+    file_type = models.CharField(
+        max_length=20, choices=ATTACHMENT_TYPE_CHOICES, default='other',
+    )
+    description = models.TextField(blank=True)
+    uploaded_by = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='group_meeting_attachments',
+    )
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-uploaded_at']
+        verbose_name = "Group Meeting Attachment"
+        verbose_name_plural = "Group Meeting Attachments"
+
+    def __str__(self):
+        return f"{self.filename} - {self.meeting.title}"
+
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse('group:meeting-detail', kwargs={'pk': self.meeting.pk})
+
+
 # Register models for audit logging
 auditlog.register(Group)
 auditlog.register(GroupMember)
@@ -543,3 +584,4 @@ auditlog.register(GroupEventParticipation)
 auditlog.register(AgendaItem)
 auditlog.register(MinuteItem)
 auditlog.register(GroupMeetingParticipation)
+auditlog.register(GroupMeetingAttachment)
