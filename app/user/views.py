@@ -253,6 +253,9 @@ class UsersListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
         context['search_query'] = self.request.GET.get('search', '')
         context['role_filter'] = self.request.GET.get('role', '')
         context['status_filter'] = self.request.GET.get('status', '')
+        context['has_filters'] = bool(
+            context['search_query'] or context['role_filter'] or context['status_filter']
+        )
         
         # Pre-calculate unique locals for each user to avoid template complexity
         for user in context['users']:
@@ -493,7 +496,7 @@ def user_remove_view(request, user_id):
     except (TypeError, ValueError):
         raise PermissionDenied
     if uid == request.user.pk:
-        messages.error(request, _("You cannot remove your own account."))
+        messages.error(request, _("You cannot deactivate your own account."))
         return redirect('user-list')
     target = get_object_or_404(CustomUser, pk=uid)
     if not target.is_active:
@@ -503,8 +506,41 @@ def user_remove_view(request, user_id):
     target.save(update_fields=['is_active'])
     messages.success(
         request,
-        _("User %(username)s has been removed. They can no longer log in.")
+        _("User %(username)s has been deactivated. They can no longer log in.")
         % {'username': target.username},
+    )
+    return redirect('user-list')
+
+
+@login_required
+@require_POST
+def user_delete_view(request, user_id):
+    """
+    Permanently delete an inactive user (superusers only). Active users must be deactivated first.
+    """
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    try:
+        uid = int(user_id)
+    except (TypeError, ValueError):
+        raise PermissionDenied
+    if uid == request.user.pk:
+        messages.error(request, _("You cannot delete your own account."))
+        return redirect('user-list')
+    target = get_object_or_404(CustomUser, pk=uid)
+    if target.is_active:
+        messages.error(
+            request,
+            _("User %(username)s is still active. Deactivate the account before deleting it.")
+            % {'username': target.username},
+        )
+        return redirect('user-list')
+    username = target.username
+    target.delete()
+    messages.success(
+        request,
+        _("User %(username)s has been permanently deleted.")
+        % {'username': username},
     )
     return redirect('user-list')
 
