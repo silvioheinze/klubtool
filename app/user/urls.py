@@ -5,7 +5,8 @@ from user.views import (
     AccountDeleteView, SettingsView, SignupPageView,
     UsersUpdateView, UsersListView, RoleListView, RoleCreateView,
     RoleUpdateView, RoleDeleteView, AdminUserCreateView, AdminSettingsView,
-    send_welcome_email, user_remove_view, CustomConfirmEmailView, calendar_subscription_create,
+    send_welcome_email, user_remove_view, user_delete_view, CustomConfirmEmailView,
+    calendar_subscription_create,
     magic_link_login_view, resend_email_verification, mcp_token_create,
 )
 
@@ -28,6 +29,7 @@ urlpatterns = [
     path('edit/password/', redirect_password_change, name='user-password-change-redirect'),
     path('send-welcome-email/<int:user_id>/', send_welcome_email, name='user-send-welcome-email'),
     path('remove/<int:user_id>/', user_remove_view, name='user-remove'),
+    path('delete/<int:user_id>/', user_delete_view, name='user-permanent-delete'),
     
     # Role Management
     path('roles/', RoleListView.as_view(), name='role-list'),

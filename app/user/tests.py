@@ -1408,7 +1408,7 @@ class UserRegistrationTests(TestCase):
 
 
 class UserRemoveViewTests(TestCase):
-    """Superuser-only POST to set target user is_active=False (labeled Remove in UI)."""
+    """Superuser-only POST to set target user is_active=False (Deactivate in UI)."""
 
     def setUp(self):
         self.client = Client()
@@ -1477,6 +1477,70 @@ class UserRemoveViewTests(TestCase):
         )
         self.other.refresh_from_db()
         self.assertTrue(self.other.is_active)
+
+
+class UserPermanentDeleteViewTests(TestCase):
+    """Superuser-only POST to delete inactive users permanently."""
+
+    def setUp(self):
+        self.client = Client()
+        self.superuser = User.objects.create_superuser(
+            username='admin',
+            email='admin@example.com',
+            password='adminpass123',
+        )
+        self.other = User.objects.create_user(
+            username='otheruser',
+            email='other@example.com',
+            password='otherpass123',
+        )
+
+    def test_superuser_deletes_inactive_user(self):
+        self.other.is_active = False
+        self.other.save(update_fields=['is_active'])
+        other_pk = self.other.pk
+        self.client.login(username='admin', password='adminpass123')
+        url = reverse('user-permanent-delete', kwargs={'user_id': other_pk})
+        response = self.client.post(url, follow=False)
+        self.assertRedirects(response, reverse('user-list'), fetch_redirect_response=False)
+        self.assertFalse(User.objects.filter(pk=other_pk).exists())
+
+    def test_rejects_active_user(self):
+        self.client.login(username='admin', password='adminpass123')
+        url = reverse('user-permanent-delete', kwargs={'user_id': self.other.pk})
+        response = self.client.post(url, follow=False)
+        self.assertRedirects(response, reverse('user-list'), fetch_redirect_response=False)
+        self.other.refresh_from_db()
+        self.assertTrue(self.other.is_active)
+
+    def test_superuser_cannot_delete_self(self):
+        self.client.login(username='admin', password='adminpass123')
+        url = reverse('user-permanent-delete', kwargs={'user_id': self.superuser.pk})
+        response = self.client.post(url, follow=False)
+        self.assertRedirects(response, reverse('user-list'), fetch_redirect_response=False)
+        self.assertTrue(User.objects.filter(pk=self.superuser.pk).exists())
+
+    def test_non_superuser_forbidden(self):
+        self.other.is_active = False
+        self.other.save(update_fields=['is_active'])
+        regular = User.objects.create_user(
+            username='regular',
+            email='regular@example.com',
+            password='regularpass123',
+        )
+        self.client.login(username='regular', password='regularpass123')
+        url = reverse('user-permanent-delete', kwargs={'user_id': self.other.pk})
+        response = self.client.post(url, follow=False)
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(User.objects.filter(pk=self.other.pk).exists())
+
+    def test_get_not_allowed(self):
+        self.other.is_active = False
+        self.other.save(update_fields=['is_active'])
+        self.client.login(username='admin', password='adminpass123')
+        url = reverse('user-permanent-delete', kwargs={'user_id': self.other.pk})
+        response = self.client.get(url, follow=False)
+        self.assertEqual(response.status_code, 405)
 
 
 class PasswordlessLoginTests(TestCase):
