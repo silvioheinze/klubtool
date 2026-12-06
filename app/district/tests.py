@@ -19,8 +19,8 @@ from .forms import (
 from .models import (
     District, Council, Committee, CommitteeMeeting, CommitteeMember, CommitteeMembershipPeriod,
     CommitteeParticipationSubstitute,
-    Session, Term, Party, TermSeatDistribution, SessionAttachment, DistrictEvent, DistrictEventAttachment,
-    DistrictEventParticipation,
+    Session, Term, Party, TermSeatDistribution, SessionAttachment, DistrictEvent, DistrictEventTag,
+    DistrictEventAttachment, DistrictEventParticipation,
 )
 from .views import (
     user_is_district_member,
@@ -3708,6 +3708,127 @@ class DistrictEventTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'District Meetup')
         self.assertContains(response, 'Past District Event')
+
+    def test_district_event_form_creates_and_reuses_tag(self):
+        start = timezone.now() + timedelta(days=5)
+        form = DistrictEventForm(
+            data={
+                'title': 'Tagged Event',
+                'scheduled_date': start.strftime('%Y-%m-%dT%H:%M'),
+                'end_date': '',
+                'location': '',
+                'description': '',
+                'external_link': '',
+                'district': self.district.pk,
+                'tags': 'Workshop, workshop',
+            },
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        event = form.save()
+        tag_names = list(event.tags.values_list('name', flat=True))
+        self.assertEqual(len(tag_names), 1)
+        self.assertEqual(DistrictEventTag.objects.filter(district=self.district).count(), 1)
+
+    def test_district_event_form_does_not_use_other_district_tag(self):
+        other_district = District.objects.create(
+            name='Other Events Local',
+            code='OEL',
+            is_active=True,
+        )
+        other_tag = DistrictEventTag.objects.create(district=other_district, name='SharedName')
+        start = timezone.now() + timedelta(days=5)
+        form = DistrictEventForm(
+            data={
+                'title': 'Local Tagged',
+                'scheduled_date': start.strftime('%Y-%m-%dT%H:%M'),
+                'end_date': '',
+                'location': '',
+                'description': '',
+                'external_link': '',
+                'district': self.district.pk,
+                'tags': 'SharedName',
+            },
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        event = form.save()
+        self.assertEqual(event.tags.count(), 1)
+        self.assertNotEqual(event.tags.get().pk, other_tag.pk)
+        self.assertEqual(event.tags.get().district_id, self.district.pk)
+
+    def _tag_event(self, event, name):
+        tag, _ = DistrictEventTag.objects.get_or_create(
+            district=self.district,
+            name=name,
+        )
+        event.tags.add(tag)
+        return tag
+
+    def test_district_detail_filters_events_by_tag(self):
+        other = DistrictEvent.objects.create(
+            title='Other Meetup',
+            district=self.district,
+            scheduled_date=timezone.now() + timedelta(days=14),
+            created_by=self.manager,
+        )
+        tag = self._tag_event(self.event, 'Workshop')
+        self.client.login(username='district_member', password='memberpass123')
+        detail_url = reverse('district:district-detail', kwargs={'pk': self.district.pk})
+        response = self.client.get(detail_url, {'tags': tag.pk})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'District Meetup')
+        self.assertNotContains(response, 'Other Meetup')
+
+    def test_event_list_filters_events_by_tag(self):
+        past_event = DistrictEvent.objects.create(
+            title='Past Workshop',
+            district=self.district,
+            scheduled_date=timezone.now() - timedelta(days=2),
+            created_by=self.manager,
+        )
+        tagged_past = DistrictEvent.objects.create(
+            title='Past Tagged Only',
+            district=self.district,
+            scheduled_date=timezone.now() - timedelta(days=4),
+            created_by=self.manager,
+        )
+        tag = self._tag_event(self.event, 'Workshop')
+        self._tag_event(tagged_past, 'Workshop')
+        self.client.login(username='district_member', password='memberpass123')
+        list_url = reverse('district:event-list', kwargs={'district_pk': self.district.pk})
+        response = self.client.get(list_url, {'tags': tag.pk})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'District Meetup')
+        self.assertContains(response, 'Past Tagged Only')
+        self.assertNotContains(response, 'Past Workshop')
+
+    def test_district_events_partial_ajax_filtered(self):
+        tag = self._tag_event(self.event, 'Workshop')
+        partial_url = reverse('district:district-events-partial', kwargs={'pk': self.district.pk})
+        self.client.login(username='district_member', password='memberpass123')
+        response = self.client.get(
+            partial_url + f'?scope=upcoming&tags={tag.pk}',
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'District Meetup')
+        self.assertContains(response, 'Workshop')
+
+    def test_district_events_partial_redirects_non_ajax(self):
+        tag = self._tag_event(self.event, 'Workshop')
+        partial_url = reverse('district:district-events-partial', kwargs={'pk': self.district.pk})
+        self.client.login(username='district_member', password='memberpass123')
+        response = self.client.get(partial_url + f'?scope=all&tags={tag.pk}')
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('tags=', response.url)
+
+    def test_district_events_partial_forbidden_without_access(self):
+        partial_url = reverse('district:district-events-partial', kwargs={'pk': self.district.pk})
+        self.client.login(username='outsider', password='outsiderpass123')
+        response = self.client.get(
+            partial_url,
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(response.status_code, 403)
 
     def test_district_detail_links_to_event_list(self):
         self.client.login(username='district_member', password='memberpass123')

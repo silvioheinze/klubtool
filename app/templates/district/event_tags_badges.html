@@ -1,0 +1,4 @@
+{% load i18n %}
+{% for tag in event.tags.all %}
+    <span class="badge bg-light text-dark border me-1">{{ tag.name }}</span>
+{% endfor %}

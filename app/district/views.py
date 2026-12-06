@@ -15,13 +15,15 @@ from django.core.paginator import Paginator
 from django.views.decorators.http import require_http_methods, require_POST
 from django.utils.translation import gettext_lazy as _, gettext
 from django.utils.http import url_has_allowed_host_and_scheme
+from urllib.parse import urlencode
 import json
 
 from .models import (
     District, Term, Council, TermSeatDistribution, Party, Session, Committee,
     CommitteeMeeting, CommitteeMeetingAttachment, CommitteeMember, CommitteeMembershipPeriod,
     CommitteeParticipationSubstitute, SessionAttachment, SessionPresence,
-    SessionExcuse, DistrictEvent, DistrictEventAttachment, DistrictEventParticipation,
+    SessionExcuse, DistrictEvent, DistrictEventTag, DistrictEventAttachment,
+    DistrictEventParticipation,
 )
 from .forms import (
     DistrictForm, DistrictFilterForm, CouncilForm, CouncilFilterForm, TermForm,
@@ -129,29 +131,16 @@ class DistrictDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
         context['can_manage_district_events'] = user_can_manage_district_events(
             self.request.user, self.object,
         )
-        local_events = DistrictEvent.objects.filter(
-            district=self.object,
-            is_active=True,
-            scheduled_date__gte=timezone.now(),
-        ).order_by('scheduled_date')
-        participations = {
-            p.event_id: p.will_attend
-            for p in DistrictEventParticipation.objects.filter(
-                user=self.request.user,
-                event__in=local_events,
+        tag_ids = _parse_district_event_tag_ids(self.request)
+        context.update(
+            _build_district_events_partial_context(
+                self.request,
+                self.object,
+                'upcoming',
+                self.request.user,
+                tag_ids,
             )
-        }
-        context['district_events_data'] = [
-            {
-                'event': event,
-                'rsvp_status': (
-                    'attending' if participations.get(event.pk)
-                    else 'declined' if event.pk in participations
-                    else 'none'
-                ),
-            }
-            for event in local_events
-        ]
+        )
 
         return context
 
@@ -503,6 +492,161 @@ def _council_party_year_statistics(council):
         'rows': rows,
         'totals': totals,
     }
+
+
+def _parse_district_event_tag_ids(request):
+    ids = []
+    for raw in request.GET.getlist('tags'):
+        try:
+            ids.append(int(raw))
+        except (TypeError, ValueError):
+            continue
+    return ids
+
+
+def _district_events_pool_queryset(district, scope):
+    """Active events in the pool used to derive available filter tags."""
+    qs = DistrictEvent.objects.filter(district=district, is_active=True)
+    now = timezone.now()
+    if scope == 'upcoming':
+        qs = qs.filter(scheduled_date__gte=now)
+    return qs
+
+
+def _district_events_display_queryset(district, scope, tag_ids):
+    """Events shown in the list after optional tag filter (OR semantics)."""
+    qs = _district_events_pool_queryset(district, scope).prefetch_related('tags')
+    if tag_ids:
+        qs = qs.filter(tags__id__in=tag_ids).distinct()
+    now = timezone.now()
+    if scope == 'upcoming':
+        return qs.order_by('scheduled_date')
+    return qs.order_by('-scheduled_date')
+
+
+def _district_event_filter_tags(district, pool_qs):
+    return DistrictEventTag.objects.filter(
+        district=district,
+        events__in=pool_qs,
+    ).distinct().order_by('name')
+
+
+def _district_events_rsvp_data(user, events):
+    event_list = list(events)
+    participations = {
+        p.event_id: p.will_attend
+        for p in DistrictEventParticipation.objects.filter(
+            user=user,
+            event__in=event_list,
+        )
+    }
+    return [
+        {
+            'event': event,
+            'rsvp_status': (
+                'attending' if participations.get(event.pk)
+                else 'declined' if event.pk in participations
+                else 'none'
+            ),
+        }
+        for event in event_list
+    ]
+
+
+def _district_events_partial_url(district_pk):
+    return reverse('district:district-events-partial', kwargs={'pk': district_pk})
+
+
+def _district_events_filter_chip_links(partial_url, scope, selected_tag_ids, tags):
+    selected = set(selected_tag_ids)
+    clear_href = f'{partial_url}?{urlencode({"scope": scope})}'
+    chips = []
+    for tag in tags:
+        new_ids = sorted(selected - {tag.pk} if tag.pk in selected else selected | {tag.pk})
+        query = [('scope', scope)] + [('tags', tag_id) for tag_id in new_ids]
+        chips.append({
+            'tag': tag,
+            'href': f'{partial_url}?{urlencode(query)}',
+            'selected': tag.pk in selected,
+        })
+    return clear_href, chips
+
+
+def _district_detail_events_next_url(district_pk, tag_ids):
+    base = reverse('district:district-detail', kwargs={'pk': district_pk})
+    if not tag_ids:
+        return base
+    return f'{base}?{urlencode([("tags", tag_id) for tag_id in tag_ids])}'
+
+
+def _build_district_events_partial_context(request, district, scope, user, tag_ids=None):
+    """Shared context for district events partial, district detail, and event list."""
+    if tag_ids is None:
+        tag_ids = _parse_district_event_tag_ids(request)
+    scope = scope if scope in ('upcoming', 'all') else 'upcoming'
+    pool_qs = _district_events_pool_queryset(district, scope)
+    filter_tags = list(_district_event_filter_tags(district, pool_qs))
+    valid_tag_ids = {tag.pk for tag in filter_tags}
+    selected_tag_ids = [tag_id for tag_id in tag_ids if tag_id in valid_tag_ids]
+    partial_url = _district_events_partial_url(district.pk)
+    clear_href, tag_chips = _district_events_filter_chip_links(
+        partial_url, scope, selected_tag_ids, filter_tags,
+    )
+
+    context = {
+        'district': district,
+        'events_scope': scope,
+        'event_filter_tags': filter_tags,
+        'selected_tag_ids': selected_tag_ids,
+        'event_filter_clear_href': clear_href,
+        'event_tag_chips': tag_chips,
+        'district_events_partial_url': partial_url,
+        'can_manage_district_events': user_can_manage_district_events(user, district),
+        'events_rsvp_next_url': _district_detail_events_next_url(district.pk, selected_tag_ids),
+        'show_event_filter_bar': bool(filter_tags),
+    }
+
+    if scope == 'upcoming':
+        upcoming_qs = _district_events_display_queryset(district, 'upcoming', selected_tag_ids)
+        context['district_events_data'] = _district_events_rsvp_data(user, upcoming_qs)
+    else:
+        now = timezone.now()
+        all_filtered = _district_events_display_queryset(district, 'all', selected_tag_ids)
+        context['upcoming_events'] = all_filtered.filter(scheduled_date__gte=now).order_by('scheduled_date')
+        context['past_events'] = all_filtered.filter(scheduled_date__lt=now).order_by('-scheduled_date')
+
+    return context
+
+
+@login_required
+def district_events_partial(request, pk):
+    """
+    HTML fragment for district events list + Schlagwort filters (AJAX).
+    Non-AJAX requests redirect to district detail or event list with tags preserved.
+    """
+    district = get_object_or_404(District, pk=pk)
+    if not user_is_district_member(request.user, district):
+        raise PermissionDenied
+
+    scope = request.GET.get('scope', 'upcoming')
+    if scope not in ('upcoming', 'all'):
+        scope = 'upcoming'
+    tag_ids = _parse_district_event_tag_ids(request)
+    tag_query = urlencode([('tags', tag_id) for tag_id in tag_ids])
+
+    if request.headers.get('X-Requested-With') != 'XMLHttpRequest':
+        if scope == 'all':
+            target = reverse('district:event-list', kwargs={'district_pk': pk})
+        else:
+            target = reverse('district:district-detail', kwargs={'pk': pk})
+        if tag_query:
+            target = f'{target}?{tag_query}'
+        return redirect(target)
+
+    context = _build_district_events_partial_context(
+        request, district, scope, request.user, tag_ids,
+    )
+    return render(request, 'district/district_events_list_partial.html', context)
 
 
 @login_required
@@ -3200,18 +3344,17 @@ class DistrictEventListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         district = get_object_or_404(District, pk=self.kwargs['district_pk'])
-        now = timezone.now()
-        base_qs = DistrictEvent.objects.filter(district=district, is_active=True)
         context['district'] = district
-        context['can_manage_district_events'] = user_can_manage_district_events(
-            self.request.user, district,
+        tag_ids = _parse_district_event_tag_ids(self.request)
+        context.update(
+            _build_district_events_partial_context(
+                self.request,
+                district,
+                'all',
+                self.request.user,
+                tag_ids,
+            )
         )
-        context['upcoming_events'] = base_qs.filter(
-            scheduled_date__gte=now,
-        ).order_by('scheduled_date')
-        context['past_events'] = base_qs.filter(
-            scheduled_date__lt=now,
-        ).order_by('-scheduled_date')
         return context
 
 
@@ -3257,6 +3400,7 @@ class DistrictEventDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailVie
 
     def get_queryset(self):
         return DistrictEvent.objects.select_related('district').prefetch_related(
+            'tags',
             Prefetch(
                 'attachments',
                 queryset=DistrictEventAttachment.objects.select_related('uploaded_by'),

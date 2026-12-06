@@ -621,6 +621,33 @@ class SessionExcuse(models.Model):
         return f"{self.session.title}: {self.user.get_full_name() or self.user.username} excused"
 
 
+class DistrictEventTag(models.Model):
+    """Keyword (Schlagwort) for categorizing district events within one district."""
+
+    district = models.ForeignKey(
+        District,
+        on_delete=models.CASCADE,
+        related_name='event_tags',
+        help_text=_("District this tag belongs to"),
+    )
+    name = models.CharField(max_length=50, help_text=_("Tag name"))
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['name']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['district', 'name'],
+                name='district_districteventtag_district_name_uniq',
+            ),
+        ]
+        verbose_name = _("District Event Tag")
+        verbose_name_plural = _("District Event Tags")
+
+    def __str__(self):
+        return self.name
+
+
 class DistrictEvent(models.Model):
     """District-wide event. Group members of the district can RSVP; attending events appear in personal calendars."""
 
@@ -644,6 +671,12 @@ class DistrictEvent(models.Model):
     )
     description = models.TextField(blank=True, help_text=_("Optional description or details"))
     external_link = models.URLField(blank=True, help_text=_("Optional external link for more information"))
+    tags = models.ManyToManyField(
+        DistrictEventTag,
+        related_name='events',
+        blank=True,
+        help_text=_("Keywords for categorizing this event"),
+    )
     is_active = models.BooleanField(default=True, help_text=_("Whether the event is currently active"))
     created_by = models.ForeignKey(
         'user.CustomUser',
@@ -769,6 +802,7 @@ auditlog.register(Session)
 auditlog.register(SessionAttachment)
 auditlog.register(SessionPresence)
 auditlog.register(SessionExcuse)
+auditlog.register(DistrictEventTag)
 auditlog.register(DistrictEvent)
 auditlog.register(DistrictEventAttachment)
 auditlog.register(DistrictEventParticipation)
