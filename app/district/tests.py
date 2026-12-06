@@ -3756,7 +3756,10 @@ class DistrictEventTests(TestCase):
         self.assertEqual(event.tags.get().district_id, self.district.pk)
 
     def _tag_event(self, event, name):
-        tag = DistrictEventTag.objects.create(district=self.district, name=name)
+        tag, _ = DistrictEventTag.objects.get_or_create(
+            district=self.district,
+            name=name,
+        )
         event.tags.add(tag)
         return tag
 

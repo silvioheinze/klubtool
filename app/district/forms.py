@@ -916,6 +916,6 @@ class DistrictEventForm(forms.ModelForm):
 
     def save(self, commit=True):
         instance = super().save(commit=commit)
-        if 'tags' in self.cleaned_data:
+        if commit and 'tags' in self.cleaned_data and instance.pk:
             instance.tags.set(self.cleaned_data['tags'])
         return instance
