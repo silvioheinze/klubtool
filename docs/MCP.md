@@ -101,6 +101,9 @@ For local development the app still listens on HTTP; Settings always shows `http
 | `upload_inquiry_attachment` | Upload file to inquiry (same permissions as motion attachments) |
 | `upload_committee_meeting_attachment` | Upload file to committee meeting (superuser or qualifying group leader; max 50 MB) |
 | `create_committee_meeting_upload_url` | One-time PUT URL for committee meeting upload (10 min, max 25 MB; no file content in the tool call) |
+| `upload_group_meeting_attachment` | Upload file to group meeting (superuser or group manager; max 50 MB) |
+| `create_group_meeting_upload_url` | One-time PUT URL for group meeting upload (10 min, max 25 MB; no file content in the tool call) |
+| `update_group_meeting_attachment` | Update group meeting attachment metadata and optionally replace the file (superuser or group manager) |
 | `list_committees` | List committees in a district (`id`, name, abbreviation) |
 | `list_committee_meetings` | List committee meetings with optional committee and date filters |
 | `list_sessions` | List council sessions in a district with optional date filters |
@@ -109,7 +112,7 @@ For local development the app still listens on HTTP; Settings always shows `http
 | `update_session` | Update council session (superuser only; omitted fields unchanged) |
 | `get_committee_meeting` | Committee meeting details (agenda, minutes/Protokoll, participants, attachments, status) |
 | `update_committee_meeting` | Update committee meeting (`title`, `location`, `agenda`, `minutes`/Protokoll); omitted fields unchanged; status not editable |
-| `list_attachments` | List attachments for a session, motion, inquiry, or committee meeting |
+| `list_attachments` | List attachments for a session, motion, inquiry, committee meeting, district event, or group meeting |
 | `delete_attachment` | Delete an attachment (same rules as web; confirm with user first) |
 
 `get_motion` and `get_inquiry` include an `attachments` array (`id`, `filename`, `file_type`, `url`, `file_size`). Upload tools return the same attachment fields.
@@ -189,6 +192,28 @@ Example `update_motion_order` (requires `session.view` or superuser; inquiries u
 ```
 
 Items omitted from the list keep their current `session_rank`. Lower rank is shown first.
+
+Example `upload_group_meeting_attachment` with `content_base64`:
+
+```json
+{
+  "group_meeting_id": 15,
+  "filename": "agenda.pdf",
+  "content_base64": "<base64>",
+  "file_type": "agenda",
+  "description": "Agenda for Klubsitzung"
+}
+```
+
+Example `update_group_meeting_attachment` (metadata only):
+
+```json
+{
+  "attachment_id": 42,
+  "file_type": "minutes",
+  "description": "Revised protocol label"
+}
+```
 
 Example `upload_motion_attachment` with `file_url` (preferred for large files; server downloads via HTTPS):
 

@@ -25,6 +25,8 @@ from district.views import (
     _invite_committee_meeting_if_invitation_uploaded,
     user_can_manage_district_events,
 )
+from group.forms import GroupMeetingAttachmentForm
+from group.models import GroupMeeting
 from motion.forms import InquiryAttachmentForm, MotionAttachmentForm
 from motion.models import Inquiry, Motion
 from motion.views import user_can_upload_inquiry_attachment, user_can_upload_motion_attachment
@@ -32,7 +34,7 @@ from motion.views import user_can_upload_inquiry_attachment, user_can_upload_mot
 User = get_user_model()
 _PROBE_SIZE = 16
 _ALLOWED_PARENTS = frozenset(
-    {'committee_meeting', 'district_event', 'motion', 'inquiry', 'session'},
+    {'committee_meeting', 'district_event', 'group_meeting', 'motion', 'inquiry', 'session'},
 )
 
 
@@ -244,6 +246,25 @@ def _finish_session_upload(request, payload, user, session):
     )
 
 
+def _user_can_upload_group_meeting_attachment(user, meeting) -> bool:
+    if user.is_superuser:
+        return True
+    return meeting.group.can_user_manage_group(user)
+
+
+def _finish_group_meeting_upload(request, payload, user, meeting):
+    return _finish_generic_upload(
+        request,
+        payload,
+        user,
+        max_bytes=UPLOAD_PUT_MAX_BYTES,
+        permission_check=_user_can_upload_group_meeting_attachment,
+        form_class=GroupMeetingAttachmentForm,
+        parent=meeting,
+        parent_kwarg='meeting',
+    )
+
+
 @csrf_exempt
 @require_http_methods(['PUT'])
 def attachment_upload_view(request, token: str):
@@ -287,6 +308,13 @@ def attachment_upload_view(request, token: str):
         except (Inquiry.DoesNotExist, KeyError, TypeError):
             return _reject(403)
         return _finish_inquiry_upload(request, payload, user, inquiry)
+
+    if parent == 'group_meeting':
+        try:
+            meeting = GroupMeeting.objects.select_related('group').get(pk=payload['parent_id'])
+        except (GroupMeeting.DoesNotExist, KeyError, TypeError):
+            return _reject(403)
+        return _finish_group_meeting_upload(request, payload, user, meeting)
 
     try:
         session = Session.objects.get(pk=payload['parent_id'])

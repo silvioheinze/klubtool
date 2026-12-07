@@ -26,7 +26,7 @@ from district.models import (
     Term,
     TermSeatDistribution,
 )
-from group.models import Group, GroupMember
+from group.models import Group, GroupMeeting, GroupMeetingAttachment, GroupMember
 from motion.models import (
     Inquiry,
     InquiryAttachment,
@@ -455,6 +455,9 @@ class McpMotionInquiryTests(TestCase):
             'upload_inquiry_attachment',
             'upload_committee_meeting_attachment',
             'create_committee_meeting_upload_url',
+            'upload_group_meeting_attachment',
+            'create_group_meeting_upload_url',
+            'update_group_meeting_attachment',
             'create_district_event_upload_url',
             'create_motion_upload_url',
             'create_inquiry_upload_url',
@@ -2746,6 +2749,260 @@ class McpAttachmentListDeleteTests(TestCase):
         self.assertFalse(is_error)
         self.assertTrue(deleted['deleted'])
         self.assertFalse(MotionAttachment.objects.filter(pk=attachment_id).exists())
+
+
+class McpGroupMeetingAttachmentTests(TestCase):
+    """MCP tools for group meeting attachments."""
+
+    PDF_BYTES = b'%PDF-1.4 gm attachment'
+
+    def setUp(self):
+        self.client = Client()
+        self.group_member = User.objects.create_user(
+            username='gm_member',
+            email='gm_member@example.com',
+            password='memberpass123',
+        )
+        self.group_manager = User.objects.create_user(
+            username='gm_manager',
+            email='gm_manager@example.com',
+            password='managerpass123',
+        )
+        self.outsider = User.objects.create_user(
+            username='gm_outsider',
+            email='gm_outsider@example.com',
+            password='outsiderpass123',
+        )
+        self.superuser = User.objects.create_superuser(
+            username='gm_super',
+            email='gm_super@example.com',
+            password='superpass123',
+        )
+        self.district = District.objects.create(
+            name='GM MCP District',
+            code='GMD',
+            description='Test',
+            is_active=True,
+        )
+        self.party = Party.objects.create(name='GM Party', district=self.district, is_active=True)
+        self.group = Group.objects.create(name='GM Group', party=self.party, is_active=True)
+        GroupMember.objects.create(user=self.group_member, group=self.group, is_active=True)
+        leader_role = Role.objects.get_or_create(name='Leader', defaults={'is_active': True})[0]
+        manager_membership = GroupMember.objects.create(
+            user=self.group_manager,
+            group=self.group,
+            is_active=True,
+        )
+        manager_membership.roles.add(leader_role)
+        self.meeting = GroupMeeting.objects.create(
+            group=self.group,
+            title='GM MCP Meeting',
+            scheduled_date=timezone.now() + timedelta(days=2),
+            status='scheduled',
+            created_by=self.group_manager,
+        )
+        _, self.member_token = McpToken.create_token(self.group_member)
+        _, self.manager_token = McpToken.create_token(self.group_manager)
+        _, self.outsider_token = McpToken.create_token(self.outsider)
+        _, self.superuser_token = McpToken.create_token(self.superuser)
+        self.pdf_base64 = base64.b64encode(self.PDF_BYTES).decode('ascii')
+
+    def _rpc(self, method, params=None, token=None, request_id=1):
+        headers = {'HTTP_AUTHORIZATION': f'Bearer {token}'} if token else {}
+        payload = {
+            'jsonrpc': '2.0',
+            'id': request_id,
+            'method': method,
+            'params': params or {},
+        }
+        return self.client.post(
+            reverse('mcp'),
+            data=json.dumps(payload),
+            content_type='application/json',
+            **headers,
+        )
+
+    def _tool_call(self, name, arguments, token):
+        response = self._rpc(
+            'tools/call',
+            {'name': name, 'arguments': arguments},
+            token=token,
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        body = response.json()
+        self.assertNotIn('error', body)
+        result = body['result']
+        text = result['content'][0]['text']
+        return json.loads(text), result.get('isError', False)
+
+    def _upload(self, token, **extra):
+        args = {
+            'group_meeting_id': self.meeting.pk,
+            'filename': 'doc.pdf',
+            'content_base64': self.pdf_base64,
+        }
+        args.update(extra)
+        return self._tool_call('upload_group_meeting_attachment', args, token)
+
+    def test_member_can_list_cannot_upload_update_or_delete(self):
+        attach = GroupMeetingAttachment.objects.create(
+            meeting=self.meeting,
+            file=SimpleUploadedFile('listed.pdf', self.PDF_BYTES, content_type='application/pdf'),
+            filename='listed.pdf',
+            file_type='agenda',
+            uploaded_by=self.group_manager,
+        )
+        list_data, list_error = self._tool_call(
+            'list_attachments',
+            {'parent_type': 'group_meeting', 'parent_id': self.meeting.pk},
+            self.member_token,
+        )
+        self.assertFalse(list_error)
+        self.assertEqual(len(list_data['attachments']), 1)
+        self.assertEqual(list_data['attachments'][0]['id'], attach.pk)
+
+        upload_data, upload_error = self._upload(self.member_token)
+        self.assertTrue(upload_error)
+        self.assertIn('permission', upload_data['error'].lower())
+
+        update_data, update_error = self._tool_call(
+            'update_group_meeting_attachment',
+            {'attachment_id': attach.pk, 'description': 'nope'},
+            self.member_token,
+        )
+        self.assertTrue(update_error)
+        self.assertIn('permission', update_data['error'].lower())
+
+        delete_data, delete_error = self._tool_call(
+            'delete_attachment',
+            {'parent_type': 'group_meeting', 'attachment_id': attach.pk},
+            self.member_token,
+        )
+        self.assertTrue(delete_error)
+        self.assertIn('permission', delete_data['error'].lower())
+        self.assertTrue(GroupMeetingAttachment.objects.filter(pk=attach.pk).exists())
+
+    def test_manager_and_superuser_can_upload(self):
+        data, is_error = self._upload(
+            self.manager_token,
+            filename='manager-agenda.pdf',
+            file_type='agenda',
+        )
+        self.assertFalse(is_error)
+        self.assertEqual(data['attachment']['filename'], 'manager-agenda.pdf')
+        self.assertEqual(data['attachment']['file_type'], 'agenda')
+
+        data, is_error = self._upload(
+            self.superuser_token,
+            filename='super-other.pdf',
+            file_type='other',
+        )
+        self.assertFalse(is_error)
+        self.assertEqual(GroupMeetingAttachment.objects.filter(meeting=self.meeting).count(), 2)
+
+    def test_manager_can_update_metadata_and_replace_file(self):
+        upload_data, upload_error = self._upload(
+            self.manager_token,
+            filename='original.pdf',
+            file_type='other',
+            description='Old text',
+        )
+        self.assertFalse(upload_error)
+        attachment_id = upload_data['attachment']['id']
+
+        meta, meta_error = self._tool_call(
+            'update_group_meeting_attachment',
+            {
+                'attachment_id': attachment_id,
+                'file_type': 'minutes',
+                'description': 'Updated notes',
+            },
+            self.manager_token,
+        )
+        self.assertFalse(meta_error)
+        self.assertEqual(meta['attachment']['file_type'], 'minutes')
+        self.assertEqual(meta['attachment']['description'], 'Updated notes')
+
+        replaced, replace_error = self._tool_call(
+            'update_group_meeting_attachment',
+            {
+                'attachment_id': attachment_id,
+                'filename': 'replacement.pdf',
+                'content_base64': self.pdf_base64,
+            },
+            self.manager_token,
+        )
+        self.assertFalse(replace_error)
+        self.assertEqual(replaced['attachment']['filename'], 'replacement.pdf')
+
+    def test_manager_can_delete_attachment(self):
+        upload_data, upload_error = self._upload(self.manager_token, filename='delete-me.pdf')
+        self.assertFalse(upload_error)
+        attachment_id = upload_data['attachment']['id']
+
+        deleted, delete_error = self._tool_call(
+            'delete_attachment',
+            {'parent_type': 'group_meeting', 'attachment_id': attachment_id},
+            self.manager_token,
+        )
+        self.assertFalse(delete_error)
+        self.assertTrue(deleted['deleted'])
+        self.assertFalse(GroupMeetingAttachment.objects.filter(pk=attachment_id).exists())
+
+    def test_outsider_denied_list_and_upload(self):
+        outsider_list, list_error = self._tool_call(
+            'list_attachments',
+            {'parent_type': 'group_meeting', 'parent_id': self.meeting.pk},
+            self.outsider_token,
+        )
+        self.assertTrue(list_error)
+        self.assertIn('permission', outsider_list['error'].lower())
+
+        upload_data, upload_error = self._upload(self.outsider_token)
+        self.assertTrue(upload_error)
+        self.assertIn('permission', upload_data['error'].lower())
+
+    def test_invalid_file_extension_returns_form_error(self):
+        data, is_error = self._tool_call(
+            'upload_group_meeting_attachment',
+            {
+                'group_meeting_id': self.meeting.pk,
+                'filename': 'virus.exe',
+                'content_base64': base64.b64encode(b'bad').decode('ascii'),
+            },
+            self.manager_token,
+        )
+        self.assertTrue(is_error)
+        self.assertIn('file', data['error'])
+        self.assertFalse(
+            GroupMeetingAttachment.objects.filter(meeting=self.meeting).exists(),
+        )
+
+    def test_create_upload_url_manager_and_member_denied(self):
+        data, is_error = self._tool_call(
+            'create_group_meeting_upload_url',
+            {
+                'group_meeting_id': self.meeting.pk,
+                'filename': 'agenda.pdf',
+                'file_type': 'agenda',
+            },
+            self.manager_token,
+        )
+        self.assertFalse(is_error, data)
+        self.assertTrue(data['upload_url'].startswith('https://'))
+        self.assertEqual(data['method'], 'PUT')
+        self.assertEqual(data['group_meeting_id'], self.meeting.pk)
+
+        denied, denied_error = self._tool_call(
+            'create_group_meeting_upload_url',
+            {
+                'group_meeting_id': self.meeting.pk,
+                'filename': 'agenda.pdf',
+            },
+            self.member_token,
+        )
+        self.assertTrue(denied_error)
+        self.assertIn('permission', denied['error'].lower())
 
 
 class McpTokenSettingsTests(TestCase):
