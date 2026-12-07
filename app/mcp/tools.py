@@ -4,11 +4,14 @@ import base64
 import binascii
 import ipaddress
 import json
+import os
 import socket
 from datetime import datetime
 from urllib.parse import urljoin, urlparse
 
 import requests
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import transaction
 from django.db.models import Case, IntegerField, Prefetch, Q, Value, When
@@ -39,6 +42,7 @@ from district.upload_tokens import (
     build_attachment_upload_url,
     build_committee_meeting_upload_payload,
     build_district_event_upload_payload,
+    build_group_meeting_upload_payload,
     build_inquiry_upload_payload,
     build_motion_upload_payload,
     build_session_upload_payload,
@@ -59,7 +63,8 @@ from district.views import (
     user_can_manage_district_events,
     user_is_district_member,
 )
-from group.models import Group
+from group.forms import GroupMeetingAttachmentForm
+from group.models import Group, GroupMeeting, GroupMeetingAttachment, GroupMember
 from motion.forms import (
     InquiryAttachmentForm,
     InquiryForm,
@@ -86,7 +91,14 @@ from motion.views import (
     user_can_view_inquiry,
 )
 
-_ATTACHMENT_PARENT_TYPES = ('session', 'motion', 'inquiry', 'committee_meeting', 'district_event')
+_ATTACHMENT_PARENT_TYPES = (
+    'session',
+    'motion',
+    'inquiry',
+    'committee_meeting',
+    'district_event',
+    'group_meeting',
+)
 _UPLOAD_MAX_BYTES_SESSION = 50 * 1024 * 1024
 _UPLOAD_MAX_BYTES_MOTION_INQUIRY = 10 * 1024 * 1024
 _FILE_URL_MAX_REDIRECTS = 5
@@ -679,6 +691,74 @@ def list_tools():
             },
         },
         {
+            'name': 'upload_group_meeting_attachment',
+            'description': (
+                'Upload a file attachment to a group meeting '
+                '(same permissions as web upload: superuser or group manager). '
+                'Provide file_url or content_base64.'
+            ),
+            'inputSchema': {
+                'type': 'object',
+                'properties': {
+                    'group_meeting_id': {'type': 'integer'},
+                    'filename': {'type': 'string', 'description': 'Original filename including extension'},
+                    **_UPLOAD_FILE_SOURCE_SCHEMA,
+                    'file_type': {
+                        'type': 'string',
+                        'enum': ['agenda', 'invitation', 'minutes', 'other'],
+                        'description': 'Defaults to other',
+                    },
+                    'description': {'type': 'string'},
+                },
+                'required': ['group_meeting_id', 'filename'],
+            },
+        },
+        {
+            'name': 'create_group_meeting_upload_url',
+            'description': (
+                'Create a one-time HTTPS PUT URL for uploading a group meeting attachment '
+                '(same permissions as web upload: superuser or group manager). '
+                'Does not accept file content; use the returned upload_url with HTTP PUT.'
+            ),
+            'inputSchema': {
+                'type': 'object',
+                'properties': {
+                    'group_meeting_id': {'type': 'integer'},
+                    'filename': {'type': 'string', 'description': 'Original filename including extension'},
+                    'file_type': {
+                        'type': 'string',
+                        'enum': ['agenda', 'invitation', 'minutes', 'other'],
+                        'description': 'Defaults to other',
+                    },
+                    'description': {'type': 'string'},
+                },
+                'required': ['group_meeting_id', 'filename'],
+            },
+        },
+        {
+            'name': 'update_group_meeting_attachment',
+            'description': (
+                'Update a group meeting attachment metadata and optionally replace the file '
+                '(superuser or group manager). Omitted fields stay unchanged; '
+                'pass description as an empty string to clear it. '
+                'To replace the file, provide filename and file_url or content_base64.'
+            ),
+            'inputSchema': {
+                'type': 'object',
+                'properties': {
+                    'attachment_id': {'type': 'integer'},
+                    'filename': {'type': 'string', 'description': 'Required when replacing the file'},
+                    **_UPLOAD_FILE_SOURCE_SCHEMA,
+                    'file_type': {
+                        'type': 'string',
+                        'enum': ['agenda', 'invitation', 'minutes', 'other'],
+                    },
+                    'description': {'type': 'string'},
+                },
+                'required': ['attachment_id'],
+            },
+        },
+        {
             'name': 'create_district_event_upload_url',
             'description': (
                 'Create a one-time HTTPS PUT URL for uploading a district event attachment '
@@ -930,7 +1010,8 @@ def list_tools():
         {
             'name': 'list_attachments',
             'description': (
-                'List file attachments for a session, motion, inquiry, committee meeting, or district event.'
+                'List file attachments for a session, motion, inquiry, committee meeting, '
+                'district event, or group meeting.'
             ),
             'inputSchema': {
                 'type': 'object',
@@ -1471,6 +1552,32 @@ def _user_can_delete_committee_meeting_attachment(user, attachment):
     return _can_user_edit_committee_meeting(user, attachment.committee_meeting)
 
 
+def _get_group_meeting_or_error(group_meeting_id):
+    try:
+        return GroupMeeting.objects.select_related('group').get(pk=group_meeting_id)
+    except GroupMeeting.DoesNotExist as exc:
+        raise McpToolError(f'Group meeting {group_meeting_id} not found.') from exc
+
+
+def _user_can_view_group_meeting(user, meeting):
+    if user.is_superuser:
+        return True
+    group = meeting.group
+    if group.can_user_manage_group(user):
+        return True
+    return GroupMember.objects.filter(user=user, group=group, is_active=True).exists()
+
+
+def _user_can_manage_group_meeting_attachments(user, meeting):
+    if user.is_superuser:
+        return True
+    return meeting.group.can_user_manage_group(user)
+
+
+def _user_can_delete_group_meeting_attachment(user, attachment):
+    return _user_can_manage_group_meeting_attachments(user, attachment.meeting)
+
+
 def _serialize_committee_ref(committee):
     return {
         'id': committee.pk,
@@ -1621,6 +1728,11 @@ def _list_attachments_for_parent(parent_type, parent_id, user, request):
         if not _user_can_view_committee_meeting(user, meeting):
             raise McpToolError('You do not have permission to view this committee meeting.')
         attachments = meeting.attachments.all()
+    elif parent_type == 'group_meeting':
+        meeting = _get_group_meeting_or_error(parent_id)
+        if not _user_can_view_group_meeting(user, meeting):
+            raise McpToolError('You do not have permission to view this group meeting.')
+        attachments = meeting.attachments.all()
     else:
         event = _get_district_event_or_error(parent_id)
         if not user_is_district_member(user, event.district):
@@ -1664,6 +1776,15 @@ def _delete_attachment_by_type(parent_type, attachment_id, user, request):
         except CommitteeMeetingAttachment.DoesNotExist as exc:
             raise McpToolError(f'Attachment {attachment_id} not found.') from exc
         if not _user_can_delete_committee_meeting_attachment(user, attachment):
+            raise McpToolError('You do not have permission to delete this attachment.')
+    elif parent_type == 'group_meeting':
+        try:
+            attachment = GroupMeetingAttachment.objects.select_related('meeting').get(
+                pk=attachment_id,
+            )
+        except GroupMeetingAttachment.DoesNotExist as exc:
+            raise McpToolError(f'Attachment {attachment_id} not found.') from exc
+        if not _user_can_delete_group_meeting_attachment(user, attachment):
             raise McpToolError('You do not have permission to delete this attachment.')
     else:
         try:
@@ -2055,6 +2176,123 @@ def _create_committee_meeting_upload_url(arguments, user, request):
         'committee_meeting_id': meeting.pk,
         **upload_url_response_fields(),
     }
+
+
+def _create_group_meeting_upload_url(arguments, user, request):
+    meeting = _get_group_meeting_or_error(arguments['group_meeting_id'])
+    if not _user_can_manage_group_meeting_attachments(user, meeting):
+        raise McpToolError('You do not have permission to upload group meeting attachments.')
+    file_type = _validate_choice(
+        arguments.get('file_type', 'other'),
+        GroupMeetingAttachment.ATTACHMENT_TYPE_CHOICES,
+        'file_type',
+    ) or 'other'
+    try:
+        safe_filename = normalize_upload_filename(arguments['filename'])
+        validate_upload_extension(safe_filename)
+    except ValueError as exc:
+        raise McpToolError(str(exc)) from exc
+    payload = build_group_meeting_upload_payload(
+        group_meeting_id=meeting.pk,
+        user_id=user.pk,
+        filename=safe_filename,
+        file_type=file_type,
+        description=arguments.get('description', ''),
+    )
+    upload_url = build_attachment_upload_url(request, payload)
+    return {
+        'upload_url': upload_url,
+        'group_meeting_id': meeting.pk,
+        **upload_url_response_fields(),
+    }
+
+
+def _upload_group_meeting_attachment(arguments, user):
+    meeting = _get_group_meeting_or_error(arguments['group_meeting_id'])
+    if not _user_can_manage_group_meeting_attachments(user, meeting):
+        raise McpToolError('You do not have permission to upload group meeting attachments.')
+    file_type = _validate_choice(
+        arguments.get('file_type', 'other'),
+        GroupMeetingAttachment.ATTACHMENT_TYPE_CHOICES,
+        'file_type',
+    ) or 'other'
+    content_bytes = _resolve_upload_content_bytes(arguments, _UPLOAD_MAX_BYTES_SESSION)
+    uploaded_file = _build_uploaded_file(arguments['filename'], content_bytes)
+    form = GroupMeetingAttachmentForm(
+        data={
+            'file_type': file_type,
+            'description': arguments.get('description', ''),
+        },
+        files={'file': uploaded_file},
+        meeting=meeting,
+        uploaded_by=user,
+    )
+    form = _validate_attachment_form(form)
+    return form.save()
+
+
+def _update_group_meeting_attachment(arguments, user):
+    try:
+        attachment = GroupMeetingAttachment.objects.select_related('meeting', 'meeting__group').get(
+            pk=arguments['attachment_id'],
+        )
+    except GroupMeetingAttachment.DoesNotExist as exc:
+        raise McpToolError(f'Attachment {arguments["attachment_id"]} not found.') from exc
+    meeting = attachment.meeting
+    if not _user_can_manage_group_meeting_attachments(user, meeting):
+        raise McpToolError('You do not have permission to update this attachment.')
+
+    if 'file_type' in arguments:
+        attachment.file_type = (
+            _validate_choice(
+                arguments['file_type'],
+                GroupMeetingAttachment.ATTACHMENT_TYPE_CHOICES,
+                'file_type',
+            )
+            or attachment.file_type
+        )
+    if 'description' in arguments:
+        attachment.description = arguments['description']
+
+    filename = arguments.get('filename')
+    file_url = arguments.get('file_url')
+    content_base64 = arguments.get('content_base64')
+    has_url = bool(file_url and str(file_url).strip())
+    has_b64 = bool(content_base64 and str(content_base64).strip())
+    wants_file = has_url or has_b64
+    if wants_file and not filename:
+        raise McpToolError('filename is required when replacing a file.')
+    if filename and wants_file:
+        if has_url and has_b64:
+            raise McpToolError('Provide either file_url or content_base64, not both.')
+        upload_args = {
+            'filename': filename,
+            'file_url': file_url,
+            'content_base64': content_base64,
+        }
+        content_bytes = _resolve_upload_content_bytes(upload_args, _UPLOAD_MAX_BYTES_SESSION)
+        uploaded_file = _build_uploaded_file(filename, content_bytes)
+        form = GroupMeetingAttachmentForm(
+            data={
+                'file_type': attachment.file_type,
+                'description': attachment.description,
+            },
+            files={'file': uploaded_file},
+            meeting=meeting,
+            uploaded_by=user,
+        )
+        _validate_attachment_form(form)
+        old_name = attachment.file.name if attachment.file else None
+        safe_name = os.path.basename(filename)
+        attachment.file.save(safe_name, ContentFile(content_bytes), save=False)
+        attachment.filename = safe_name
+        attachment.save()
+        if old_name and old_name != attachment.file.name:
+            default_storage.delete(old_name)
+        return attachment
+
+    attachment.save()
+    return attachment
 
 
 def _upload_committee_meeting_attachment(arguments, user):
@@ -2888,6 +3126,14 @@ def call_tool(name, arguments, user, request=None):
             'meeting_status': meeting.status,
         }
 
+    if name == 'upload_group_meeting_attachment':
+        attachment = _upload_group_meeting_attachment(arguments, user)
+        return {'attachment': _serialize_attachment(attachment, request)}
+
+    if name == 'update_group_meeting_attachment':
+        attachment = _update_group_meeting_attachment(arguments, user)
+        return {'attachment': _serialize_attachment(attachment, request)}
+
     if name == 'create_session_upload_url':
         if request is None:
             raise McpToolError('Request context is required to build an upload URL.')
@@ -2897,6 +3143,11 @@ def call_tool(name, arguments, user, request=None):
         if request is None:
             raise McpToolError('Request context is required to build an upload URL.')
         return _create_committee_meeting_upload_url(arguments, user, request)
+
+    if name == 'create_group_meeting_upload_url':
+        if request is None:
+            raise McpToolError('Request context is required to build an upload URL.')
+        return _create_group_meeting_upload_url(arguments, user, request)
 
     if name == 'create_district_event_upload_url':
         if request is None:

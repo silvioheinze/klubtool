@@ -120,6 +120,28 @@ def build_inquiry_upload_payload(
     }
 
 
+def build_group_meeting_upload_payload(
+    *,
+    group_meeting_id: int,
+    user_id: int,
+    filename: str,
+    file_type: str,
+    description: str = '',
+) -> dict:
+    safe_name = normalize_upload_filename(filename)
+    validate_upload_extension(safe_name)
+    desc = (description or '')[:UPLOAD_DESCRIPTION_MAX_LENGTH]
+    return {
+        'parent': 'group_meeting',
+        'parent_id': group_meeting_id,
+        'user_id': user_id,
+        'filename': safe_name,
+        'file_type': file_type,
+        'description': desc,
+        'jti': secrets.token_urlsafe(16),
+    }
+
+
 def build_district_event_upload_payload(
     *,
     event_id: int,
