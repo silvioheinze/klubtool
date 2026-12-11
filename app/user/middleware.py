@@ -1,5 +1,22 @@
+import logging
+
 from django.utils import translation
 from django.utils.deprecation import MiddlewareMixin
+
+from user.analytics import record_page_view
+
+logger = logging.getLogger(__name__)
+
+
+class PageViewMiddleware(MiddlewareMixin):
+    """Record debounced page views for authenticated GET requests."""
+
+    def process_response(self, request, response):
+        try:
+            record_page_view(request)
+        except Exception:
+            logger.exception('Failed to record page view')
+        return response
 
 
 class UserLanguageMiddleware(MiddlewareMixin):

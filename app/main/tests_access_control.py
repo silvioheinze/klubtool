@@ -228,6 +228,12 @@ class UserManagementAccessTests(AccessControlTestCase):
             (self.regular_user, 403),
         ])
 
+    def test_system_stats_access(self):
+        self.run_access_cases(reverse('system-stats'), [
+            (self.superuser, 200),
+            (self.regular_user, 403),
+        ])
+
 
 class MotionAccessTests(AccessControlTestCase):
     """Test access control for motion views."""

@@ -6,10 +6,39 @@ class AccountsConfig(AppConfig):
     name = 'user'
     
     def ready(self):
+        import logging
+
+        import sys
+
+        from django.contrib.auth.signals import user_logged_in
+        from django.core.signals import got_request_exception
         from django.db.models.signals import post_save
         from django.dispatch import receiver
         from django.contrib.auth import get_user_model
         from .models import CalendarSubscriptionToken, McpToken
+
+        analytics_logger = logging.getLogger('user.analytics')
+
+        @receiver(user_logged_in)
+        def record_login_on_sign_in(sender, request, user, **kwargs):
+            from user.analytics import record_login_event
+
+            try:
+                record_login_event(user)
+            except Exception:
+                analytics_logger.exception('Failed to record login event')
+
+        @receiver(got_request_exception)
+        def record_error_on_request_exception(sender, request, **kwargs):
+            from user.analytics import record_request_error
+
+            exc = sys.exc_info()[1]
+            if exc is None:
+                return
+            try:
+                record_request_error(request, exc)
+            except Exception:
+                analytics_logger.exception('Failed to record request error')
 
         @receiver(post_save, sender=get_user_model())
         def invalidate_tokens_on_user_deactivation(sender, instance, **kwargs):

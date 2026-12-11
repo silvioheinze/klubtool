@@ -225,6 +225,75 @@ class McpToken(models.Model):
         McpToken.objects.filter(pk=self.pk).update(last_used_at=timezone.now())
 
 
+class LoginEvent(models.Model):
+    """One row per successful login for admin statistics."""
+
+    user = models.ForeignKey(
+        'user.CustomUser',
+        on_delete=models.CASCADE,
+        related_name='login_events',
+    )
+    logged_in_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = _('Login event')
+        verbose_name_plural = _('Login events')
+        ordering = ['-logged_in_at']
+
+    def __str__(self):
+        return f"Login {self.user_id} at {self.logged_in_at}"
+
+
+class PageView(models.Model):
+    """Authenticated page views by URL name for admin statistics."""
+
+    user = models.ForeignKey(
+        'user.CustomUser',
+        on_delete=models.CASCADE,
+        related_name='page_views',
+    )
+    view_name = models.CharField(max_length=200)
+    viewed_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = _('Page view')
+        verbose_name_plural = _('Page views')
+        ordering = ['-viewed_at']
+        indexes = [
+            models.Index(fields=['user', 'view_name', 'viewed_at']),
+        ]
+
+    def __str__(self):
+        return f"{self.view_name} ({self.user_id})"
+
+
+class RequestError(models.Model):
+    """Unhandled request exception fingerprint for admin statistics."""
+
+    user = models.ForeignKey(
+        'user.CustomUser',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='request_errors',
+    )
+    view_name = models.CharField(max_length=200, blank=True)
+    exception_type = models.CharField(max_length=200)
+    message = models.CharField(max_length=500, blank=True)
+    occurred_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = _('Request error')
+        verbose_name_plural = _('Request errors')
+        ordering = ['-occurred_at']
+        indexes = [
+            models.Index(fields=['exception_type', 'view_name', 'occurred_at']),
+        ]
+
+    def __str__(self):
+        return f"{self.exception_type} at {self.occurred_at}"
+
+
 # Register models for audit logging
 auditlog.register(CustomUser)
 auditlog.register(Role)
