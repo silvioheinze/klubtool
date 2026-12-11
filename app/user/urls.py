@@ -4,7 +4,7 @@ from django.shortcuts import redirect
 from user.views import (
     AccountDeleteView, SettingsView, SignupPageView,
     UsersUpdateView, UsersListView, RoleListView, RoleCreateView,
-    RoleUpdateView, RoleDeleteView, AdminUserCreateView, AdminSettingsView,
+    RoleUpdateView, RoleDeleteView, AdminUserCreateView, AdminSettingsView, SystemStatsView,
     send_welcome_email, user_remove_view, user_delete_view, CustomConfirmEmailView,
     calendar_subscription_create,
     magic_link_login_view, resend_email_verification, mcp_token_create,
@@ -42,6 +42,7 @@ urlpatterns = [
     
     # Admin Settings
     path('admin-settings/', AdminSettingsView.as_view(), name='admin-settings'),
+    path('system-stats/', SystemStatsView.as_view(), name='system-stats'),
     
     # Custom email confirmation view (override allauth's default - must come before include)
     path('confirm-email/<str:key>/', CustomConfirmEmailView.as_view(), name='account_confirm_email'),

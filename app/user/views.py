@@ -435,6 +435,23 @@ class AdminSettingsView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
         return context
 
 
+class SystemStatsView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
+    """Superuser dashboard for logins, page views, and audit-log activity."""
+
+    template_name = 'user/system_stats.html'
+
+    def test_func(self):
+        return self.request.user.is_superuser
+
+    def get_context_data(self, **kwargs):
+        from user.stats import build_dashboard_context, parse_range
+
+        context = super().get_context_data(**kwargs)
+        range_key = parse_range(self.request.GET.get('range'))
+        context.update(build_dashboard_context(range_key))
+        return context
+
+
 @login_required
 @user_passes_test(lambda u: u.is_superuser)
 def send_welcome_email(request, user_id):

@@ -1,0 +1,376 @@
+{% extends "_base.html" %}
+{% load i18n %}
+{% load humanize %}
+
+{% block title %}{% trans "System statistics" %}{% endblock title %}
+
+{% block styles %}
+<style>
+    .stats-kpi-value {
+        font-size: 2rem;
+        font-weight: 600;
+        line-height: 1.1;
+    }
+    .stats-bar-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.35rem;
+        font-size: 0.85rem;
+    }
+    .stats-bar-track {
+        flex: 1;
+        height: 0.65rem;
+        background: var(--bs-secondary-bg, #e9ecef);
+        border-radius: 0.25rem;
+        overflow: hidden;
+    }
+    .stats-bar-fill {
+        height: 100%;
+        background: var(--bs-primary);
+        border-radius: 0.25rem;
+    }
+    .stats-bar-fill.changes {
+        background: var(--bs-info);
+    }
+    .stats-bar-fill.errors {
+        background: var(--bs-danger);
+    }
+    .stats-range-nav .btn.active {
+        pointer-events: none;
+    }
+</style>
+{% endblock styles %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 mt-5">
+    <div>
+        <h2 class="mb-1">{% trans "System statistics" %}</h2>
+        <p class="text-muted mb-0">{{ range_label }}</p>
+    </div>
+    <div class="stats-range-nav btn-group" role="group" aria-label="{% trans 'Time range' %}">
+        {% for value, label in range_choices %}
+            <a href="?range={{ value }}"
+               class="btn btn-outline-secondary{% if range_key == value %} active{% endif %}">
+                {{ label }}
+            </a>
+        {% endfor %}
+    </div>
+</div>
+
+{% if tracking_partial and tracking_started_at %}
+<div class="alert alert-secondary" role="status">
+    {% blocktrans with started=tracking_started_at|date:"SHORT_DATETIME_FORMAT" %}
+    Usage tracking (logins, page views, errors) started on {{ started }}. Counts for earlier times in this range are not available.
+    {% endblocktrans %}
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    {% for kpi in kpis %}
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">{{ kpi.name }}</div>
+                <div class="stats-kpi-value">{{ kpi.current|intcomma }}</div>
+                {% if kpi.delta is not None %}
+                    <div class="small {% if kpi.invert_delta %}{% if kpi.delta > 0 %}text-danger{% elif kpi.delta < 0 %}text-success{% else %}text-muted{% endif %}{% else %}{% if kpi.delta > 0 %}text-success{% elif kpi.delta < 0 %}text-danger{% else %}text-muted{% endif %}{% endif %}">
+                        {% if kpi.delta > 0 %}+{% endif %}{{ kpi.delta|intcomma }}
+                        {% trans "vs previous period" %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h3 class="h6 mb-0">{% trans "Page views over time" %}</h3>
+            </div>
+            <div class="card-body">
+                {% if page_series %}
+                    {% for point in page_series %}
+                    <div class="stats-bar-row">
+                        <span class="text-muted" style="min-width: 4.5rem;">
+                            {% if use_hourly_chart %}{{ point.bucket|date:"H:i" }}{% else %}{{ point.bucket|date:"d.m." }}{% endif %}
+                        </span>
+                        <div class="stats-bar-track">
+                            <div class="stats-bar-fill" style="width: {% widthratio point.count chart_max 100 %}%;"></div>
+                        </div>
+                        <span>{{ point.count|intcomma }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">{% trans "No page views in this period." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h3 class="h6 mb-0">{% trans "Changes over time" %}</h3>
+            </div>
+            <div class="card-body">
+                {% if change_series %}
+                    {% for point in change_series %}
+                    <div class="stats-bar-row">
+                        <span class="text-muted" style="min-width: 4.5rem;">
+                            {% if use_hourly_chart %}{{ point.bucket|date:"H:i" }}{% else %}{{ point.bucket|date:"d.m." }}{% endif %}
+                        </span>
+                        <div class="stats-bar-track">
+                            <div class="stats-bar-fill changes" style="width: {% widthratio point.count chart_max 100 %}%;"></div>
+                        </div>
+                        <span>{{ point.count|intcomma }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">{% trans "No changes in this period." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h3 class="h6 mb-0">{% trans "Errors over time" %}</h3>
+            </div>
+            <div class="card-body">
+                {% if error_series %}
+                    {% for point in error_series %}
+                    <div class="stats-bar-row">
+                        <span class="text-muted" style="min-width: 4.5rem;">
+                            {% if use_hourly_chart %}{{ point.bucket|date:"H:i" }}{% else %}{{ point.bucket|date:"d.m." }}{% endif %}
+                        </span>
+                        <div class="stats-bar-track">
+                            <div class="stats-bar-fill errors" style="width: {% widthratio point.count error_chart_max 100 %}%;"></div>
+                        </div>
+                        <span>{{ point.count|intcomma }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">{% trans "No errors in this period." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="h6 mb-0">{% trans "Top errors" %}</h3>
+                {% if errors_total %}<span class="badge text-bg-danger">{{ errors_total|intcomma }}</span>{% endif %}
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Exception" %}</th>
+                            <th>{% trans "View" %}</th>
+                            <th class="text-end">{% trans "Count" %}</th>
+                            <th class="text-end">{% trans "Share" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in top_errors %}
+                        <tr>
+                            <td><code>{{ row.exception_type }}</code></td>
+                            <td>
+                                {{ row.view_label }}
+                                {% if row.view_label != row.view_name %}
+                                <small class="text-muted d-block"><code>{{ row.view_name }}</code></small>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">{{ row.count|intcomma }}</td>
+                            <td class="text-end">{{ row.share|floatformat:1 }}%</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-muted">{% trans "No errors recorded." %}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="h6 mb-0">{% trans "Recent errors" %}</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Time" %}</th>
+                            <th>{% trans "Exception" %}</th>
+                            <th>{% trans "View" %}</th>
+                            <th>{% trans "User" %}</th>
+                            <th>{% trans "Message" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in recent_errors %}
+                        <tr>
+                            <td>{{ row.occurred_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+                            <td><code>{{ row.exception_type }}</code></td>
+                            <td>{{ row.view_label }}</td>
+                            <td>
+                                {% if row.user %}
+                                <a href="{% url 'user-edit' row.user.pk %}">{{ row.user.username }}</a>
+                                {% else %}
+                                <span class="text-muted">{% trans "Anonymous" %}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-break">{{ row.message|truncatechars:120 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-muted">{% trans "No errors in this period." %}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="h6 mb-0">{% trans "Top changes" %}</h3>
+                {% if changes_total %}<span class="badge text-bg-secondary">{{ changes_total|intcomma }}</span>{% endif %}
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Model" %}</th>
+                            <th>{% trans "Action" %}</th>
+                            <th class="text-end">{% trans "Count" %}</th>
+                            <th class="text-end">{% trans "Share" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in top_changes %}
+                        <tr>
+                            <td><code>{{ row.model }}</code></td>
+                            <td>{{ row.action }}</td>
+                            <td class="text-end">{{ row.count|intcomma }}</td>
+                            <td class="text-end">{{ row.share|floatformat:1 }}%</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-muted">{% trans "No changes recorded." %}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h3 class="h6 mb-0">{% trans "Top pages" %}</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Page" %}</th>
+                            <th class="text-end">{% trans "Views" %}</th>
+                            <th class="text-end">{% trans "Users" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in top_pages %}
+                        <tr>
+                            <td>
+                                {{ row.label }}
+                                {% if row.label != row.view_name %}
+                                <small class="text-muted d-block"><code>{{ row.view_name }}</code></small>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">{{ row.views|intcomma }}</td>
+                            <td class="text-end">{{ row.unique_users|intcomma }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-muted">{% trans "No page views recorded yet." %}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <h3 class="h6 mb-0">{% trans "Most active editors" %}</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>{% trans "User" %}</th>
+                            <th class="text-end">{% trans "Changes" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in top_editors %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'user-edit' row.user_id %}">{{ row.username }}</a>
+                            </td>
+                            <td class="text-end">{{ row.count|intcomma }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" class="text-muted">{% trans "No editor attribution in this period (actors are recorded for new changes only)." %}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header">
+                <h3 class="h6 mb-0">{% trans "Active users" %}</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>{% trans "User" %}</th>
+                            <th>{% trans "Email" %}</th>
+                            <th>{% trans "Last login" %}</th>
+                            <th class="text-end">{% trans "Logins" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in active_users %}
+                        <tr>
+                            <td><a href="{% url 'user-edit' row.user.pk %}">{{ row.user.get_full_name|default:row.user.username }}</a></td>
+                            <td>{{ row.user.email }}</td>
+                            <td>{{ row.user.last_login|date:"SHORT_DATETIME_FORMAT" }}</td>
+                            <td class="text-end">{{ row.login_count|intcomma }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-muted">{% trans "No users with a login in this period." %}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
