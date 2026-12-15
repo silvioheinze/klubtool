@@ -110,6 +110,10 @@ For local development the app still listens on HTTP; Settings always shows `http
 | `upload_group_meeting_attachment` | Upload file to group meeting (superuser or group manager; max 50 MB) |
 | `create_group_meeting_upload_url` | One-time PUT URL for group meeting upload (10 min, max 25 MB; no file content in the tool call) |
 | `update_group_meeting_attachment` | Update group meeting attachment metadata and optionally replace the file (superuser or group manager) |
+| `list_group_meetings` | List group meetings for a group with optional date filters (group member view access) |
+| `get_group_meeting` | Single group meeting by id (description, agenda/minute items, participants, attachments; view access) |
+| `create_group_meeting` | Create group meeting (superuser or group manager; title auto-generated; status `scheduled`) |
+| `update_group_meeting` | Update group meeting (superuser or group manager; omitted fields unchanged) |
 | `list_committees` | List committees in a district (`id`, name, abbreviation) |
 | `list_committee_meetings` | List committee meetings with optional committee and date filters |
 | `list_sessions` | List council sessions in a district with optional date filters |
@@ -270,6 +274,28 @@ Example `update_committee_meeting` arguments:
   "location": "Rathaus, Saal 2",
   "agenda": "TOP 1: Budget\nTOP 2: Berichte",
   "minutes": "Protokolltext. Weglassen lässt den bestehenden Text unverändert; \"\" löscht ihn."
+}
+```
+
+Example `create_group_meeting` arguments (group manager or superuser):
+
+```json
+{
+  "group_id": 5,
+  "scheduled_date": "2026-09-15T18:00:00+02:00",
+  "location": "Parteibüro",
+  "description": "TOP 1: Strategie\nTOP 2: Wahlvorbereitung"
+}
+```
+
+Example `update_group_meeting` arguments:
+
+```json
+{
+  "group_meeting_id": 15,
+  "location": "Parteibüro, Besprechungsraum",
+  "description": "Aktualisierte Tagesordnung",
+  "status": "invited"
 }
 ```
 

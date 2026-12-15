@@ -26,7 +26,15 @@ from district.models import (
     Term,
     TermSeatDistribution,
 )
-from group.models import Group, GroupEvent, GroupMeeting, GroupMeetingAttachment, GroupMember
+from group.models import (
+    AgendaItem,
+    Group,
+    GroupEvent,
+    GroupMeeting,
+    GroupMeetingAttachment,
+    GroupMeetingParticipation,
+    GroupMember,
+)
 from motion.models import (
     Inquiry,
     InquiryAttachment,
@@ -772,6 +780,10 @@ class McpMotionInquiryTests(TestCase):
             'upload_group_meeting_attachment',
             'create_group_meeting_upload_url',
             'update_group_meeting_attachment',
+            'list_group_meetings',
+            'get_group_meeting',
+            'create_group_meeting',
+            'update_group_meeting',
             'create_district_event_upload_url',
             'create_motion_upload_url',
             'create_inquiry_upload_url',
@@ -3317,6 +3329,235 @@ class McpGroupMeetingAttachmentTests(TestCase):
         )
         self.assertTrue(denied_error)
         self.assertIn('permission', denied['error'].lower())
+
+
+class McpGroupMeetingCrudTests(TestCase):
+    """MCP list/get/create/update tools for group meetings."""
+
+    PDF_BYTES = b'%PDF-1.4 gm crud'
+
+    def setUp(self):
+        self.client = Client()
+        self.group_member = User.objects.create_user(
+            username='gm_crud_member',
+            email='gm_crud_member@example.com',
+            password='memberpass123',
+        )
+        self.group_manager = User.objects.create_user(
+            username='gm_crud_manager',
+            email='gm_crud_manager@example.com',
+            password='managerpass123',
+        )
+        self.outsider = User.objects.create_user(
+            username='gm_crud_outsider',
+            email='gm_crud_outsider@example.com',
+            password='outsiderpass123',
+        )
+        self.district = District.objects.create(
+            name='GM CRUD District',
+            code='GMCR',
+            description='Test',
+            is_active=True,
+        )
+        self.party = Party.objects.create(name='GM CRUD Party', district=self.district, is_active=True)
+        self.group = Group.objects.create(name='GM CRUD Group', party=self.party, is_active=True)
+        self.member_membership = GroupMember.objects.create(
+            user=self.group_member,
+            group=self.group,
+            is_active=True,
+        )
+        leader_role = Role.objects.get_or_create(name='Leader', defaults={'is_active': True})[0]
+        self.manager_membership = GroupMember.objects.create(
+            user=self.group_manager,
+            group=self.group,
+            is_active=True,
+        )
+        self.manager_membership.roles.add(leader_role)
+        self.meeting_date = timezone.make_aware(datetime(2026, 11, 12, 18, 0))
+        self.meeting = GroupMeeting.objects.create(
+            group=self.group,
+            title='GM CRUD Meeting',
+            scheduled_date=self.meeting_date,
+            location='Alt location',
+            description='TOP 1: Planning',
+            status='scheduled',
+            created_by=self.group_manager,
+        )
+        self.other_meeting_date = timezone.make_aware(datetime(2027, 1, 5, 10, 0))
+        GroupMeeting.objects.create(
+            group=self.group,
+            title='Outside range',
+            scheduled_date=self.other_meeting_date,
+            status='scheduled',
+            created_by=self.group_manager,
+        )
+        AgendaItem.objects.create(
+            meeting=self.meeting,
+            title='Budget',
+            description='Discuss budget',
+            order=1,
+        )
+        GroupMeetingParticipation.objects.create(
+            meeting=self.meeting,
+            member=self.member_membership,
+            is_present=True,
+            is_excused=False,
+        )
+        GroupMeetingAttachment.objects.create(
+            meeting=self.meeting,
+            file=SimpleUploadedFile('agenda.pdf', self.PDF_BYTES, content_type='application/pdf'),
+            filename='agenda.pdf',
+            file_type='agenda',
+            uploaded_by=self.group_manager,
+        )
+        _, self.member_token = McpToken.create_token(self.group_member)
+        _, self.manager_token = McpToken.create_token(self.group_manager)
+        _, self.outsider_token = McpToken.create_token(self.outsider)
+
+    def _tool_call(self, name, arguments, token):
+        payload = {
+            'jsonrpc': '2.0',
+            'id': 1,
+            'method': 'tools/call',
+            'params': {'name': name, 'arguments': arguments},
+        }
+        response = self.client.post(
+            reverse('mcp'),
+            data=json.dumps(payload),
+            content_type='application/json',
+            HTTP_AUTHORIZATION=f'Bearer {token}',
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        body = response.json()
+        result = body['result']
+        text = result['content'][0]['text']
+        return json.loads(text), result.get('isError', False)
+
+    def test_list_group_meetings_with_date_filter(self):
+        data, is_error = self._tool_call(
+            'list_group_meetings',
+            {
+                'group_id': self.group.pk,
+                'from_date': '2026-11-01',
+                'to_date': '2026-11-30',
+            },
+            self.member_token,
+        )
+        self.assertFalse(is_error)
+        self.assertEqual(len(data['group_meetings']), 1)
+        self.assertEqual(data['group_meetings'][0]['id'], self.meeting.pk)
+        self.assertEqual(data['group_meetings'][0]['title'], 'GM CRUD Meeting')
+
+    def test_list_group_meetings_outsider_denied(self):
+        data, is_error = self._tool_call(
+            'list_group_meetings',
+            {'group_id': self.group.pk},
+            self.outsider_token,
+        )
+        self.assertTrue(is_error)
+        self.assertIn('access', data['error'].lower())
+
+    def test_get_group_meeting_includes_detail_fields(self):
+        data, is_error = self._tool_call(
+            'get_group_meeting',
+            {'group_meeting_id': self.meeting.pk},
+            self.member_token,
+        )
+        self.assertFalse(is_error)
+        meeting = data['group_meeting']
+        self.assertEqual(meeting['description'], 'TOP 1: Planning')
+        self.assertEqual(meeting['group']['name'], 'GM CRUD Group')
+        self.assertEqual(len(meeting['agenda_items']), 1)
+        self.assertEqual(meeting['agenda_items'][0]['title'], 'Budget')
+        self.assertEqual(len(meeting['participants']), 1)
+        self.assertEqual(meeting['participants'][0]['user_id'], self.group_member.pk)
+        self.assertEqual(len(meeting['attachments']), 1)
+        self.assertEqual(meeting['attachments'][0]['filename'], 'agenda.pdf')
+
+    def test_get_group_meeting_outsider_denied(self):
+        data, is_error = self._tool_call(
+            'get_group_meeting',
+            {'group_meeting_id': self.meeting.pk},
+            self.outsider_token,
+        )
+        self.assertTrue(is_error)
+        self.assertIn('permission', data['error'].lower())
+
+    def test_get_group_meeting_inactive_not_found(self):
+        self.meeting.is_active = False
+        self.meeting.save(update_fields=['is_active'])
+        data, is_error = self._tool_call(
+            'get_group_meeting',
+            {'group_meeting_id': self.meeting.pk},
+            self.member_token,
+        )
+        self.assertTrue(is_error)
+        self.assertIn('not found', data['error'].lower())
+
+    def test_manager_create_group_meeting_sets_auto_title_and_created_by(self):
+        scheduled = '2026-12-20T17:30:00+01:00'
+        data, is_error = self._tool_call(
+            'create_group_meeting',
+            {
+                'group_id': self.group.pk,
+                'scheduled_date': scheduled,
+                'location': 'Büro',
+                'description': 'New meeting agenda',
+            },
+            self.manager_token,
+        )
+        self.assertFalse(is_error, data)
+        meeting = data['group_meeting']
+        self.assertEqual(meeting['status'], 'scheduled')
+        self.assertEqual(meeting['location'], 'Büro')
+        self.assertEqual(meeting['description'], 'New meeting agenda')
+        created = GroupMeeting.objects.get(pk=meeting['id'])
+        self.assertEqual(created.title, 'Klubsitzung 20.12.2026')
+        self.assertEqual(created.created_by_id, self.group_manager.pk)
+
+    def test_member_cannot_create_group_meeting(self):
+        data, is_error = self._tool_call(
+            'create_group_meeting',
+            {
+                'group_id': self.group.pk,
+                'scheduled_date': '2026-12-21T18:00:00+01:00',
+            },
+            self.member_token,
+        )
+        self.assertTrue(is_error)
+        self.assertIn('permission', data['error'].lower())
+
+    def test_manager_update_group_meeting_partial_and_status(self):
+        data, is_error = self._tool_call(
+            'update_group_meeting',
+            {
+                'group_meeting_id': self.meeting.pk,
+                'location': 'Neuer Saal',
+                'status': 'invited',
+            },
+            self.manager_token,
+        )
+        self.assertFalse(is_error, data)
+        meeting = data['group_meeting']
+        self.assertEqual(meeting['location'], 'Neuer Saal')
+        self.assertEqual(meeting['status'], 'invited')
+        self.assertEqual(meeting['description'], 'TOP 1: Planning')
+        self.assertEqual(meeting['title'], 'GM CRUD Meeting')
+        self.meeting.refresh_from_db()
+        self.assertEqual(self.meeting.location, 'Neuer Saal')
+        self.assertEqual(self.meeting.status, 'invited')
+
+    def test_member_cannot_update_group_meeting(self):
+        data, is_error = self._tool_call(
+            'update_group_meeting',
+            {
+                'group_meeting_id': self.meeting.pk,
+                'location': 'No access',
+            },
+            self.member_token,
+        )
+        self.assertTrue(is_error)
+        self.assertIn('permission', data['error'].lower())
 
 
 class McpTokenSettingsTests(TestCase):
