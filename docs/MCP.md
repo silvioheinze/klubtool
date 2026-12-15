@@ -85,6 +85,12 @@ For local development the app still listens on HTTP; Settings always shows `http
 | `create_district_event` | Create event (district managers only) |
 | `update_district_event` | Update event (managers only) |
 | `delete_district_event` | Delete event (managers only) |
+| `list_groups` | Groups you can access (`can_manage_events` flag) |
+| `list_group_events` | Party events for a group |
+| `get_group_event` | Single party event by id |
+| `create_group_event` | Create party event (group managers only) |
+| `update_group_event` | Update party event (managers or event creator) |
+| `delete_group_event` | Delete party event (managers or event creator) |
 | `list_motions` | Search/list motions with optional filters (view access) |
 | `get_motion` | Single motion by id (view access) |
 | `create_motion` | Create motion as draft (group members / `motion.create`) |
@@ -128,6 +134,21 @@ Example `create_district_event` arguments:
   "external_link": "https://example.com"
 }
 ```
+
+Example `create_group_event` arguments:
+
+```json
+{
+  "group_id": 1,
+  "title": "Campaign stand",
+  "scheduled_date": "2026-09-15T10:00:00+02:00",
+  "location": "Main square",
+  "invited_members_only": true,
+  "invited_member_ids": [12, 15]
+}
+```
+
+Managers and leaders always see every party event; `invited_member_ids` are `GroupMember` primary keys. Only group managers can set visibility fields on create.
 
 Example `list_motions` arguments:
 

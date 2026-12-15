@@ -26,7 +26,7 @@ from district.models import (
     Term,
     TermSeatDistribution,
 )
-from group.models import Group, GroupMeeting, GroupMeetingAttachment, GroupMember
+from group.models import Group, GroupEvent, GroupMeeting, GroupMeetingAttachment, GroupMember
 from motion.models import (
     Inquiry,
     InquiryAttachment,
@@ -327,6 +327,320 @@ class McpDistrictEventTests(TestCase):
         self.assertFalse(is_error)
         self.assertTrue(deleted['deleted'])
         self.assertFalse(DistrictEventAttachment.objects.filter(pk=attachment.pk).exists())
+
+
+class McpGroupEventTests(TestCase):
+    """MCP JSON-RPC tools for party events (GroupEvent)."""
+
+    def setUp(self):
+        self.client = Client()
+        self.member = User.objects.create_user(
+            username='mcp_ge_member',
+            email='mcp_ge_member@example.com',
+            password='memberpass123',
+        )
+        self.other_member = User.objects.create_user(
+            username='mcp_ge_other',
+            email='mcp_ge_other@example.com',
+            password='memberpass123',
+        )
+        self.manager = User.objects.create_user(
+            username='mcp_ge_manager',
+            email='mcp_ge_manager@example.com',
+            password='managerpass123',
+        )
+        self.district = District.objects.create(
+            name='GE MCP District',
+            code='GEMCP',
+            description='Test',
+            is_active=True,
+        )
+        self.party = Party.objects.create(
+            name='GE MCP Party',
+            district=self.district,
+            is_active=True,
+        )
+        self.group = Group.objects.create(
+            name='GE MCP Group',
+            party=self.party,
+            is_active=True,
+        )
+        self.member_gm = GroupMember.objects.create(
+            user=self.member, group=self.group, is_active=True,
+        )
+        self.other_member_gm = GroupMember.objects.create(
+            user=self.other_member, group=self.group, is_active=True,
+        )
+        leader_role = Role.objects.get_or_create(name='Leader', defaults={'is_active': True})[0]
+        manager_membership = GroupMember.objects.create(
+            user=self.manager, group=self.group, is_active=True,
+        )
+        manager_membership.roles.add(leader_role)
+        self.outsider = User.objects.create_user(
+            username='mcp_ge_outsider',
+            email='mcp_ge_outsider@example.com',
+            password='outsiderpass123',
+        )
+        _, self.manager_token = McpToken.create_token(self.manager)
+        _, self.member_token = McpToken.create_token(self.member)
+        _, self.other_member_token = McpToken.create_token(self.other_member)
+        _, self.outsider_token = McpToken.create_token(self.outsider)
+
+    def _rpc(self, method, params=None, token=None, request_id=1):
+        headers = {'HTTP_AUTHORIZATION': f'Bearer {token}'} if token else {}
+        payload = {
+            'jsonrpc': '2.0',
+            'id': request_id,
+            'method': method,
+            'params': params or {},
+        }
+        return self.client.post(
+            reverse('mcp'),
+            data=json.dumps(payload),
+            content_type='application/json',
+            **headers,
+        )
+
+    def _tool_call(self, name, arguments, token):
+        response = self._rpc(
+            'tools/call',
+            {'name': name, 'arguments': arguments},
+            token=token,
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        body = response.json()
+        self.assertNotIn('error', body)
+        result = body['result']
+        text = result['content'][0]['text']
+        return json.loads(text), result.get('isError', False)
+
+    def test_tools_list_includes_group_event_tools(self):
+        response = self._rpc('tools/list', token=self.manager_token)
+        names = [tool['name'] for tool in response.json()['result']['tools']]
+        for tool_name in (
+            'list_groups',
+            'list_group_events',
+            'get_group_event',
+            'create_group_event',
+            'update_group_event',
+            'delete_group_event',
+        ):
+            self.assertIn(tool_name, names)
+
+    def test_list_groups_includes_can_manage_events(self):
+        data, is_error = self._tool_call('list_groups', {}, self.member_token)
+        self.assertFalse(is_error)
+        self.assertEqual(len(data['groups']), 1)
+        self.assertFalse(data['groups'][0]['can_manage_events'])
+        data_mgr, _ = self._tool_call('list_groups', {}, self.manager_token)
+        self.assertTrue(data_mgr['groups'][0]['can_manage_events'])
+
+    def test_manager_can_create_event(self):
+        scheduled = (timezone.now() + timedelta(days=3)).replace(microsecond=0)
+        data, is_error = self._tool_call(
+            'create_group_event',
+            {
+                'group_id': self.group.pk,
+                'title': 'Party Stand',
+                'scheduled_date': scheduled.isoformat(),
+                'description': 'Via MCP',
+            },
+            self.manager_token,
+        )
+        self.assertFalse(is_error)
+        event = GroupEvent.objects.get(pk=data['event']['id'])
+        self.assertEqual(event.title, 'Party Stand')
+        self.assertEqual(event.created_by, self.manager)
+
+    def test_member_cannot_create_event(self):
+        scheduled = (timezone.now() + timedelta(days=3)).isoformat()
+        data, is_error = self._tool_call(
+            'create_group_event',
+            {
+                'group_id': self.group.pk,
+                'title': 'Forbidden',
+                'scheduled_date': scheduled,
+            },
+            self.member_token,
+        )
+        self.assertTrue(is_error)
+        self.assertIn('permission', data['error'].lower())
+
+    def test_list_and_get_event(self):
+        event = GroupEvent.objects.create(
+            title='Listed Party Event',
+            group=self.group,
+            scheduled_date=timezone.now() + timedelta(days=5),
+            created_by=self.manager,
+        )
+        listed, _ = self._tool_call(
+            'list_group_events',
+            {'group_id': self.group.pk},
+            self.member_token,
+        )
+        self.assertEqual(len(listed['events']), 1)
+        fetched, _ = self._tool_call(
+            'get_group_event',
+            {'event_id': event.pk},
+            self.member_token,
+        )
+        self.assertEqual(fetched['event']['title'], 'Listed Party Event')
+        self.assertNotIn('invited_member_ids', fetched['event'])
+
+    def test_manager_sees_visibility_fields(self):
+        event = GroupEvent.objects.create(
+            title='Restricted',
+            group=self.group,
+            scheduled_date=timezone.now() + timedelta(days=5),
+            invited_members_only=True,
+            created_by=self.manager,
+        )
+        event.invited_members.add(self.member_gm)
+        fetched, _ = self._tool_call(
+            'get_group_event',
+            {'event_id': event.pk},
+            self.manager_token,
+        )
+        self.assertTrue(fetched['event']['invited_members_only'])
+        self.assertEqual(fetched['event']['invited_member_ids'], [self.member_gm.pk])
+
+    def test_restricted_event_hidden_from_non_invited_member(self):
+        event = GroupEvent.objects.create(
+            title='Secret Party',
+            group=self.group,
+            scheduled_date=timezone.now() + timedelta(days=5),
+            invited_members_only=True,
+            created_by=self.manager,
+        )
+        event.invited_members.add(self.other_member_gm)
+        listed, _ = self._tool_call(
+            'list_group_events',
+            {'group_id': self.group.pk},
+            self.member_token,
+        )
+        self.assertEqual(len(listed['events']), 0)
+        denied, is_error = self._tool_call(
+            'get_group_event',
+            {'event_id': event.pk},
+            self.member_token,
+        )
+        self.assertTrue(is_error)
+        self.assertIn('access', denied['error'].lower())
+
+    def test_upcoming_only_filter(self):
+        GroupEvent.objects.create(
+            title='Past',
+            group=self.group,
+            scheduled_date=timezone.now() - timedelta(days=2),
+            created_by=self.manager,
+        )
+        GroupEvent.objects.create(
+            title='Future',
+            group=self.group,
+            scheduled_date=timezone.now() + timedelta(days=2),
+            created_by=self.manager,
+        )
+        listed, _ = self._tool_call(
+            'list_group_events',
+            {'group_id': self.group.pk, 'upcoming_only': True},
+            self.member_token,
+        )
+        titles = [e['title'] for e in listed['events']]
+        self.assertEqual(titles, ['Future'])
+
+    def test_manager_can_update_and_delete(self):
+        event = GroupEvent.objects.create(
+            title='Old Party Title',
+            group=self.group,
+            scheduled_date=timezone.now() + timedelta(days=5),
+            created_by=self.manager,
+        )
+        updated, is_error = self._tool_call(
+            'update_group_event',
+            {'event_id': event.pk, 'title': 'New Party Title'},
+            self.manager_token,
+        )
+        self.assertFalse(is_error)
+        event.refresh_from_db()
+        self.assertEqual(event.title, 'New Party Title')
+
+        deleted, is_error = self._tool_call(
+            'delete_group_event',
+            {'event_id': event.pk},
+            self.manager_token,
+        )
+        self.assertFalse(is_error)
+        self.assertFalse(GroupEvent.objects.filter(pk=event.pk).exists())
+
+    def test_member_cannot_delete_manager_event(self):
+        event = GroupEvent.objects.create(
+            title='Protected Party',
+            group=self.group,
+            scheduled_date=timezone.now() + timedelta(days=5),
+            created_by=self.manager,
+        )
+        _, is_error = self._tool_call(
+            'delete_group_event',
+            {'event_id': event.pk},
+            self.member_token,
+        )
+        self.assertTrue(is_error)
+        self.assertTrue(GroupEvent.objects.filter(pk=event.pk).exists())
+
+    def test_creator_can_update_and_delete_without_manage_role(self):
+        event = GroupEvent.objects.create(
+            title='Creator Event',
+            group=self.group,
+            scheduled_date=timezone.now() + timedelta(days=5),
+            created_by=self.member,
+        )
+        updated, is_error = self._tool_call(
+            'update_group_event',
+            {'event_id': event.pk, 'title': 'Creator Updated'},
+            self.member_token,
+        )
+        self.assertFalse(is_error)
+        event.refresh_from_db()
+        self.assertEqual(event.title, 'Creator Updated')
+
+        deleted, is_error = self._tool_call(
+            'delete_group_event',
+            {'event_id': event.pk},
+            self.member_token,
+        )
+        self.assertFalse(is_error)
+        self.assertFalse(GroupEvent.objects.filter(pk=event.pk).exists())
+
+    def test_creator_cannot_change_visibility_via_update(self):
+        event = GroupEvent.objects.create(
+            title='Visibility Test',
+            group=self.group,
+            scheduled_date=timezone.now() + timedelta(days=5),
+            invited_members_only=False,
+            created_by=self.member,
+        )
+        _, is_error = self._tool_call(
+            'update_group_event',
+            {
+                'event_id': event.pk,
+                'invited_members_only': True,
+                'invited_member_ids': [self.other_member_gm.pk],
+            },
+            self.member_token,
+        )
+        self.assertFalse(is_error)
+        event.refresh_from_db()
+        self.assertFalse(event.invited_members_only)
+        self.assertEqual(event.invited_members.count(), 0)
+
+    def test_outsider_denied_list_group_events(self):
+        data, is_error = self._tool_call(
+            'list_group_events',
+            {'group_id': self.group.pk},
+            self.outsider_token,
+        )
+        self.assertTrue(is_error)
+        self.assertIn('access', data['error'].lower())
 
 
 class McpMotionInquiryTests(TestCase):
