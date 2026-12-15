@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ inquiry.title }}</title>
 </head>
-<body>
-    {% if inquiry.parties.exists %}
+<body{% if use_gruene_ci %} class="gruene-ci"{% endif %}>
+    {% if use_gruene_ci %}
+        {% include "motion/gruene_pdf_header.html" %}
+    {% elif inquiry.parties.exists %}
     <div class="section parties-section">
         <div style="margin-bottom: 16px; text-align: center; white-space: nowrap;">
             {% for party_data in parties_with_logos %}
                 {% if party_data.logo_name %}
-                    <img src="{{ party_data.logo_name }}" alt="{{ party_data.party.name }}" style="max-height: 50px; max-width: 120px; margin: 2px 5px; vertical-align: middle; display: inline-block;">
+                    <img src="{{ party_data.logo_name }}" alt="{{ party_data.party.name }} logo" style="max-height: 50px; max-width: 120px; margin: 2px 5px; vertical-align: middle; display: inline-block;">
                 {% else %}
                     <span style="display: inline-block; background-color: {{ party_data.party.color }}; color: white; padding: 4px 8px; margin: 2px 5px; border-radius: 4px; vertical-align: middle;">
                         {{ party_data.party.name }}
@@ -24,8 +26,9 @@
 
     <div class="header">
         <h1>{{ inquiry.title }}</h1>
+        {% if use_gruene_ci %}<div class="title-accent"></div>{% endif %}
         {% if inquiry.file_number %}
-        <p style="margin-top: 8px;"><strong>Aktenzahl:</strong> {{ inquiry.file_number }}</p>
+        <p class="file-number"><strong>Aktenzahl:</strong> {{ inquiry.file_number }}</p>
         {% endif %}
     </div>
 
@@ -121,6 +124,10 @@
             {% endfor %}
         </ul>
     </div>
+    {% endif %}
+
+    {% if use_gruene_ci %}
+        {% include "motion/gruene_pdf_footer.html" %}
     {% endif %}
 </body>
 </html>

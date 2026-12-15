@@ -1,0 +1,15 @@
+<div class="gruene-top-bar"></div>
+{% if parties_with_logos %}
+<div class="gruene-header-logos">
+    {% for party_data in parties_with_logos %}
+        {% if party_data.logo_name %}
+            <img src="{{ party_data.logo_name }}" alt="{{ party_data.party.name }}">
+        {% else %}
+            <span class="party-name-fallback">{{ party_data.party.name }}</span>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+{% if document_stoerer_label %}
+<div class="stoerer">{{ document_stoerer_label }}</div>
+{% endif %}

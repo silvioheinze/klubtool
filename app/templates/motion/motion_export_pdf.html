@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ motion.title }}</title>
 </head>
-<body>
+<body{% if use_gruene_ci %} class="gruene-ci"{% endif %}>
     <div class="motion-info">
-        {% if motion.parties.exists %}
+        {% if use_gruene_ci %}
+            {% include "motion/gruene_pdf_header.html" %}
+        {% elif motion.parties.exists %}
         <div class="parties-section">
             <div style="margin-bottom: 20px; text-align: center; white-space: nowrap;">
                 {% for party_data in parties_with_logos %}
@@ -25,8 +27,9 @@
 
     <div class="header">
         <h1>{{ motion.title }}</h1>
+        {% if use_gruene_ci %}<div class="title-accent"></div>{% endif %}
         {% if motion.file_number %}
-        <p style="margin-top: 8px;"><strong>Aktenzahl:</strong> {{ motion.file_number }}</p>
+        <p class="file-number"><strong>Aktenzahl:</strong> {{ motion.file_number }}</p>
         {% endif %}
     </div>
 
@@ -45,5 +48,9 @@
         <p>{{ motion.rationale|linebreaks }}</p>
         {% endif %}
     </div>
+    </div>
+    {% if use_gruene_ci %}
+        {% include "motion/gruene_pdf_footer.html" %}
+    {% endif %}
 </body>
 </html>

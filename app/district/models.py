@@ -446,6 +446,16 @@ class Party(models.Model):
         from django.urls import reverse
         return reverse('district:party-detail', kwargs={'pk': self.pk})
 
+    @property
+    def is_gruene(self):
+        """True if this party is Die Grünen (name or short_name contains GRÜNE/GRUNE)."""
+        party_name = self.name.upper()
+        party_short = self.short_name.upper() if self.short_name else ""
+        return (
+            'GRÜNE' in party_name or 'GRÜNE' in party_short
+            or 'GRUNE' in party_name or 'GRUNE' in party_short
+        )
+
 
 class TermSeatDistribution(models.Model):
     """Model representing seat distribution for parties within terms"""

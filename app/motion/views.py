@@ -1876,7 +1876,14 @@ class MotionExportPDFView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
         context['parties_with_logos'] = parties_with_logos
         # Also provide ordered parties list for use in text
         context['ordered_parties'] = parties
-        
+
+        from motion.pdf_export import gruene_footer_label, use_gruene_ci_for_parties
+
+        context['use_gruene_ci'] = use_gruene_ci_for_parties(parties)
+        if context['use_gruene_ci']:
+            context['gruene_footer_label'] = gruene_footer_label(parties)
+            context['document_stoerer_label'] = self.object.get_motion_type_display()
+
         return context
 
     def render_to_response(self, context, **response_kwargs):
@@ -1885,6 +1892,7 @@ class MotionExportPDFView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
         from django.http import HttpResponse
         from weasyprint import HTML, CSS
         from django.conf import settings
+        from motion.pdf_export import GRUENE_CI_CSS, MOTION_NEUTRAL_CSS
         import os
         
         # Render the template to HTML
@@ -1892,27 +1900,8 @@ class MotionExportPDFView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
         
         # Create PDF using WeasyPrint
         # Use MEDIA_ROOT as base_url so WeasyPrint can find images via file paths
-        css = CSS(string='''
-            body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
-            p { line-height: 1.6; }
-            h1 { font-size: 20px; }
-            h2 { font-size: 16px; text-align: center; }
-            .header { text-align: center; margin-bottom: 30px; }
-            .motion-info { margin-bottom: 30px; }
-            .motion-text { margin-bottom: 20px; }
-            .votes-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-            .votes-table th, .votes-table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-            .votes-table th { background-color: #f2f2f2; }
-            .vote-badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; }
-            .vote-yes { background-color: #28a745; color: white; }
-            .vote-no { background-color: #dc3545; color: white; }
-            .vote-abstain { background-color: #ffc107; color: black; }
-            .vote-absent { background-color: #6c757d; color: white; }
-            .comments-section { margin-top: 20px; }
-            .comment { margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; background-color: #f9f9f9; }
-            .attachments-section { margin-top: 20px; }
-            .attachment { margin-bottom: 10px; padding: 8px; border: 1px solid #ddd; }
-        ''')
+        css_string = GRUENE_CI_CSS if context.get('use_gruene_ci') else MOTION_NEUTRAL_CSS
+        css = CSS(string=css_string)
         
         if settings.MEDIA_ROOT:
             # Use file:// protocol with absolute path for WeasyPrint
@@ -1997,6 +1986,14 @@ class InquiryExportPDFView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
             })
         context['parties_with_logos'] = parties_with_logos
         context['ordered_parties'] = parties
+
+        from motion.pdf_export import gruene_footer_label, use_gruene_ci_for_parties
+
+        context['use_gruene_ci'] = use_gruene_ci_for_parties(parties)
+        if context['use_gruene_ci']:
+            context['gruene_footer_label'] = gruene_footer_label(parties)
+            context['document_stoerer_label'] = 'Anfrage'
+
         return context
 
     def render_to_response(self, context, **response_kwargs):
@@ -2004,22 +2001,12 @@ class InquiryExportPDFView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
         from django.http import HttpResponse
         from django.conf import settings
         from weasyprint import HTML, CSS
+        from motion.pdf_export import GRUENE_CI_CSS, INQUIRY_NEUTRAL_CSS
         import os
 
         html_string = render_to_string(self.template_name, context)
-        css = CSS(string='''
-            body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
-            p { line-height: 1.6; }
-            h1 { font-size: 20px; }
-            h2 { font-size: 16px; }
-            .header { text-align: center; margin-bottom: 20px; }
-            .section { margin-bottom: 20px; }
-            .meta-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-            .meta-table th, .meta-table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-            .meta-table th { background-color: #f2f2f2; }
-            .attachments-section { margin-top: 16px; }
-            .timeline-entry { margin-bottom: 10px; padding: 8px; border-left: 3px solid #ccc; padding-left: 12px; }
-        ''')
+        css_string = GRUENE_CI_CSS if context.get('use_gruene_ci') else INQUIRY_NEUTRAL_CSS
+        css = CSS(string=css_string)
 
         if settings.MEDIA_ROOT:
             base_url = f"file://{os.path.abspath(settings.MEDIA_ROOT)}/"
