@@ -63,8 +63,8 @@ from district.views import (
     user_can_manage_district_events,
     user_is_district_member,
 )
-from group.forms import GroupMeetingAttachmentForm
-from group.models import Group, GroupMeeting, GroupMeetingAttachment, GroupMember
+from group.forms import GroupEventForm, GroupMeetingAttachmentForm
+from group.models import Group, GroupEvent, GroupMeeting, GroupMeetingAttachment, GroupMember
 from motion.forms import (
     InquiryAttachmentForm,
     InquiryForm,
@@ -209,6 +209,97 @@ def list_tools():
         {
             'name': 'delete_district_event',
             'description': 'Delete a district event (district managers only).',
+            'inputSchema': {
+                'type': 'object',
+                'properties': {
+                    'event_id': {'type': 'integer'},
+                },
+                'required': ['event_id'],
+            },
+        },
+        {
+            'name': 'list_groups',
+            'description': (
+                'List groups the authenticated user can access, with party-event management permission.'
+            ),
+            'inputSchema': {'type': 'object', 'properties': {}},
+        },
+        {
+            'name': 'list_group_events',
+            'description': 'List party events (GroupEvent) for a group the user belongs to.',
+            'inputSchema': {
+                'type': 'object',
+                'properties': {
+                    'group_id': {'type': 'integer', 'description': 'Group primary key'},
+                    'upcoming_only': {
+                        'type': 'boolean',
+                        'description': 'If true, only return future events (default false)',
+                    },
+                },
+                'required': ['group_id'],
+            },
+        },
+        {
+            'name': 'get_group_event',
+            'description': 'Get one party event by id.',
+            'inputSchema': {
+                'type': 'object',
+                'properties': {
+                    'event_id': {'type': 'integer', 'description': 'Group event primary key'},
+                },
+                'required': ['event_id'],
+            },
+        },
+        {
+            'name': 'create_group_event',
+            'description': 'Create a party event (group managers only).',
+            'inputSchema': {
+                'type': 'object',
+                'properties': {
+                    'group_id': {'type': 'integer'},
+                    'title': {'type': 'string'},
+                    'scheduled_date': {
+                        'type': 'string',
+                        'description': 'ISO 8601 datetime, e.g. 2026-09-15T18:00:00+02:00',
+                    },
+                    'location': {'type': 'string', 'description': 'Optional place or venue'},
+                    'description': {'type': 'string'},
+                    'invited_members_only': {
+                        'type': 'boolean',
+                        'description': 'When true, only invited_member_ids (and managers) can see the event',
+                    },
+                    'invited_member_ids': {
+                        'type': 'array',
+                        'items': {'type': 'integer'},
+                        'description': 'GroupMember primary keys allowed to see the event when restricted',
+                    },
+                },
+                'required': ['group_id', 'title', 'scheduled_date'],
+            },
+        },
+        {
+            'name': 'update_group_event',
+            'description': 'Update a party event (group managers or event creator).',
+            'inputSchema': {
+                'type': 'object',
+                'properties': {
+                    'event_id': {'type': 'integer'},
+                    'title': {'type': 'string'},
+                    'scheduled_date': {'type': 'string', 'description': 'ISO 8601 datetime'},
+                    'location': {'type': 'string', 'description': 'Optional place or venue'},
+                    'description': {'type': 'string'},
+                    'invited_members_only': {'type': 'boolean'},
+                    'invited_member_ids': {
+                        'type': 'array',
+                        'items': {'type': 'integer'},
+                    },
+                },
+                'required': ['event_id'],
+            },
+        },
+        {
+            'name': 'delete_group_event',
+            'description': 'Delete a party event (group managers or event creator).',
             'inputSchema': {
                 'type': 'object',
                 'properties': {
@@ -1073,6 +1164,31 @@ def _serialize_event(event, request=None):
     return payload
 
 
+def _serialize_group_event(event, user, request=None):
+    url = event.get_absolute_url()
+    if request is not None:
+        url = request.build_absolute_uri(url)
+    payload = {
+        'id': event.pk,
+        'title': event.title,
+        'scheduled_date': event.scheduled_date.isoformat(),
+        'group_id': event.group_id,
+        'description': event.description,
+        'location': event.location,
+        'is_active': event.is_active,
+        'url': url,
+    }
+    group = event.group
+    if user.is_superuser or group.can_user_manage_group(user):
+        payload['invited_members_only'] = event.invited_members_only
+        if hasattr(event, '_prefetched_objects_cache') and 'invited_members' in event._prefetched_objects_cache:
+            member_ids = [m.pk for m in event.invited_members.all()]
+        else:
+            member_ids = list(event.invited_members.values_list('pk', flat=True))
+        payload['invited_member_ids'] = member_ids
+    return payload
+
+
 def _parse_scheduled_date(value):
     if isinstance(value, datetime):
         dt = value
@@ -1102,6 +1218,87 @@ def _get_district_or_error(user, district_id):
 def _require_manage(user, district):
     if not user_can_manage_district_events(user, district):
         raise McpToolError('You do not have permission to manage events in this district.')
+
+
+def _get_group_for_party_events(user, group_id):
+    try:
+        group = Group.objects.get(pk=group_id, is_active=True)
+    except Group.DoesNotExist as exc:
+        raise McpToolError(f'Group {group_id} not found.') from exc
+    if user.is_superuser:
+        return group
+    if group.can_user_manage_group(user):
+        return group
+    if GroupMember.objects.filter(user=user, group=group, is_active=True).exists():
+        return group
+    raise McpToolError('You do not have access to this group.')
+
+
+def _require_manage_group_party_events(user, group):
+    if not (user.is_superuser or group.can_user_manage_group(user)):
+        raise McpToolError('You do not have permission to manage party events in this group.')
+
+
+def _user_can_edit_group_event(user, event):
+    if user.is_superuser:
+        return True
+    if event.group.can_user_manage_group(user):
+        return True
+    return event.created_by_id == user.pk
+
+
+def _group_events_queryset_for_user(user, group):
+    qs = (
+        GroupEvent.objects.filter(group=group, is_active=True)
+        .select_related('group', 'created_by')
+        .prefetch_related('invited_members')
+        .order_by('-scheduled_date')
+    )
+    if user.is_superuser or group.can_user_manage_group(user):
+        return qs
+    member = GroupMember.objects.filter(user=user, group=group, is_active=True).first()
+    if not member:
+        return GroupEvent.objects.none()
+    return qs.filter(Q(invited_members_only=False) | Q(invited_members=member)).distinct()
+
+
+def _validate_group_event_fields(data, *, group, instance=None, can_manage_event=False):
+    form_data = {
+        'title': data.get('title', getattr(instance, 'title', '')),
+        'scheduled_date': data.get('scheduled_date', getattr(instance, 'scheduled_date', '')),
+        'description': data.get('description', getattr(instance, 'description', '')),
+        'location': data.get('location', getattr(instance, 'location', '')),
+        'group': group.pk,
+    }
+    if 'scheduled_date' in data and not isinstance(form_data['scheduled_date'], datetime):
+        form_data['scheduled_date'] = _parse_scheduled_date(form_data['scheduled_date']).strftime(
+            '%Y-%m-%dT%H:%M',
+        )
+    elif instance is not None and instance.pk and 'scheduled_date' not in data:
+        form_data['scheduled_date'] = instance.scheduled_date.strftime('%Y-%m-%dT%H:%M')
+
+    if can_manage_event:
+        if 'invited_members_only' in data:
+            form_data['invited_members_only'] = data.get('invited_members_only', False)
+        elif instance is not None and instance.pk:
+            form_data['invited_members_only'] = instance.invited_members_only
+        if 'invited_member_ids' in data:
+            raw_ids = data.get('invited_member_ids')
+            if raw_ids is None:
+                form_data['invited_members'] = []
+            else:
+                form_data['invited_members'] = [int(pk) for pk in raw_ids]
+        elif instance is not None and instance.pk:
+            form_data['invited_members'] = list(instance.invited_members.values_list('pk', flat=True))
+
+    form = GroupEventForm(
+        data=form_data,
+        instance=instance,
+        can_manage_event=can_manage_event,
+    )
+    if not form.is_valid():
+        raise McpToolError(json.dumps(form.errors, ensure_ascii=False))
+    return form
 
 
 def _validate_event_fields(data, *, district, instance=None):
@@ -2952,6 +3149,96 @@ def call_tool(name, arguments, user, request=None):
             raise McpToolError(f'Event {arguments["event_id"]} not found.') from exc
         _require_manage(user, event.district)
         payload = _serialize_event(event, request)
+        event.delete()
+        return {'deleted': True, 'event': payload}
+
+    if name == 'list_groups':
+        group_ids = _get_user_accessible_group_ids(user)
+        if group_ids is None:
+            groups = Group.objects.filter(is_active=True).order_by('name')
+        else:
+            groups = Group.objects.filter(pk__in=group_ids, is_active=True).order_by('name')
+        return {
+            'groups': [
+                {
+                    'id': group.pk,
+                    'name': group.name,
+                    'can_manage_events': user.is_superuser or group.can_user_manage_group(user),
+                }
+                for group in groups
+            ],
+        }
+
+    if name == 'list_group_events':
+        group = _get_group_for_party_events(user, arguments['group_id'])
+        qs = _group_events_queryset_for_user(user, group)
+        if arguments.get('upcoming_only'):
+            qs = qs.filter(scheduled_date__gte=timezone.now())
+        return {
+            'events': [_serialize_group_event(event, user, request) for event in qs],
+        }
+
+    if name == 'get_group_event':
+        try:
+            event = GroupEvent.objects.select_related('group', 'created_by').prefetch_related(
+                'invited_members',
+            ).get(pk=arguments['event_id'], is_active=True)
+        except GroupEvent.DoesNotExist as exc:
+            raise McpToolError(f'Event {arguments["event_id"]} not found.') from exc
+        if not event.can_user_see(user):
+            raise McpToolError('You do not have access to this event.')
+        return {'event': _serialize_group_event(event, user, request)}
+
+    if name == 'create_group_event':
+        group = _get_group_for_party_events(user, arguments['group_id'])
+        _require_manage_group_party_events(user, group)
+        can_manage = user.is_superuser or group.can_user_manage_group(user)
+        form = _validate_group_event_fields(arguments, group=group, can_manage_event=can_manage)
+        event = form.save(commit=False)
+        event.group = group
+        event.created_by = user
+        event.save()
+        if can_manage and 'invited_members' in form.cleaned_data:
+            event.invited_members.set(form.cleaned_data['invited_members'])
+        event = GroupEvent.objects.select_related('group').prefetch_related('invited_members').get(
+            pk=event.pk,
+        )
+        return {'event': _serialize_group_event(event, user, request)}
+
+    if name == 'update_group_event':
+        try:
+            event = GroupEvent.objects.select_related('group', 'created_by').prefetch_related(
+                'invited_members',
+            ).get(pk=arguments['event_id'])
+        except GroupEvent.DoesNotExist as exc:
+            raise McpToolError(f'Event {arguments["event_id"]} not found.') from exc
+        if not _user_can_edit_group_event(user, event):
+            raise McpToolError('You do not have permission to edit this event.')
+        can_manage = user.is_superuser or event.group.can_user_manage_group(user)
+        form = _validate_group_event_fields(
+            arguments,
+            group=event.group,
+            instance=event,
+            can_manage_event=can_manage,
+        )
+        event = form.save()
+        if can_manage and 'invited_members' in form.cleaned_data:
+            event.invited_members.set(form.cleaned_data['invited_members'])
+        event = GroupEvent.objects.select_related('group').prefetch_related('invited_members').get(
+            pk=event.pk,
+        )
+        return {'event': _serialize_group_event(event, user, request)}
+
+    if name == 'delete_group_event':
+        try:
+            event = GroupEvent.objects.select_related('group', 'created_by').prefetch_related(
+                'invited_members',
+            ).get(pk=arguments['event_id'])
+        except GroupEvent.DoesNotExist as exc:
+            raise McpToolError(f'Event {arguments["event_id"]} not found.') from exc
+        if not _user_can_edit_group_event(user, event):
+            raise McpToolError('You do not have permission to delete this event.')
+        payload = _serialize_group_event(event, user, request)
         event.delete()
         return {'deleted': True, 'event': payload}
 
