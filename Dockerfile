@@ -26,6 +26,7 @@ RUN apt-get update && \
         libgstreamer1.0-0 \
         libgstreamer-plugins-base1.0-0 \
         shared-mime-info \
+        fonts-liberation \
     && rm -rf /var/lib/apt/lists/*
 
 # Set timezone
