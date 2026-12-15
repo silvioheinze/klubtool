@@ -63,8 +63,14 @@ from district.views import (
     user_can_manage_district_events,
     user_is_district_member,
 )
-from group.forms import GroupEventForm, GroupMeetingAttachmentForm
-from group.models import Group, GroupEvent, GroupMeeting, GroupMeetingAttachment, GroupMember
+from group.forms import GroupEventForm, GroupMeetingAttachmentForm, GroupMeetingForm
+from group.models import (
+    Group,
+    GroupEvent,
+    GroupMeeting,
+    GroupMeetingAttachment,
+    GroupMember,
+)
 from motion.forms import (
     InquiryAttachmentForm,
     InquiryForm,
@@ -1099,6 +1105,85 @@ def list_tools():
             },
         },
         {
+            'name': 'list_group_meetings',
+            'description': (
+                'List group meetings for a group the user belongs to, '
+                'optionally filtered by date range.'
+            ),
+            'inputSchema': {
+                'type': 'object',
+                'properties': {
+                    'group_id': {'type': 'integer', 'description': 'Group primary key'},
+                    'from_date': {'type': 'string', 'description': 'Inclusive start date YYYY-MM-DD'},
+                    'to_date': {'type': 'string', 'description': 'Inclusive end date YYYY-MM-DD'},
+                },
+                'required': ['group_id'],
+            },
+        },
+        {
+            'name': 'get_group_meeting',
+            'description': (
+                'Get one group meeting by id: description, agenda and minute items, '
+                'participants, attachments, and status. Same view access as the web meeting page.'
+            ),
+            'inputSchema': {
+                'type': 'object',
+                'properties': {
+                    'group_meeting_id': {
+                        'type': 'integer',
+                        'description': 'Group meeting primary key',
+                    },
+                },
+                'required': ['group_meeting_id'],
+            },
+        },
+        {
+            'name': 'create_group_meeting',
+            'description': (
+                'Create a group meeting (superuser or group manager). Title is set automatically '
+                '(Klubsitzung + date). Status is always scheduled.'
+            ),
+            'inputSchema': {
+                'type': 'object',
+                'properties': {
+                    'group_id': {'type': 'integer', 'description': 'Group primary key'},
+                    'scheduled_date': {
+                        'type': 'string',
+                        'description': 'ISO 8601 datetime, e.g. 2026-09-15T18:00:00+02:00',
+                    },
+                    'location': {'type': 'string'},
+                    'description': {
+                        'type': 'string',
+                        'description': 'Free-text agenda or meeting details',
+                    },
+                },
+                'required': ['group_id', 'scheduled_date'],
+            },
+        },
+        {
+            'name': 'update_group_meeting',
+            'description': (
+                'Update a group meeting (superuser or group manager). Writable fields: title, '
+                'scheduled_date, location, description, status. Omitted fields stay unchanged. '
+                'Changing status does not send invitations or copy agenda items into minutes.'
+            ),
+            'inputSchema': {
+                'type': 'object',
+                'properties': {
+                    'group_meeting_id': {'type': 'integer'},
+                    'title': {'type': 'string'},
+                    'scheduled_date': {'type': 'string', 'description': 'ISO 8601 datetime'},
+                    'location': {'type': 'string'},
+                    'description': {'type': 'string'},
+                    'status': {
+                        'type': 'string',
+                        'enum': ['scheduled', 'invited', 'completed', 'cancelled'],
+                    },
+                },
+                'required': ['group_meeting_id'],
+            },
+        },
+        {
             'name': 'list_attachments',
             'description': (
                 'List file attachments for a session, motion, inquiry, committee meeting, '
@@ -1769,6 +1854,139 @@ def _user_can_manage_group_meeting_attachments(user, meeting):
     if user.is_superuser:
         return True
     return meeting.group.can_user_manage_group(user)
+
+
+def _require_manage_group_meeting(user, meeting):
+    if not _user_can_manage_group_meeting_attachments(user, meeting):
+        raise McpToolError('You do not have permission to manage this group meeting.')
+
+
+def _group_meeting_scheduled_date_form_value(meeting):
+    local_dt = timezone.localtime(meeting.scheduled_date)
+    return local_dt.strftime('%Y-%m-%dT%H:%M')
+
+
+def _serialize_group_meeting_list_item(meeting, request=None):
+    return {
+        'id': meeting.pk,
+        'title': meeting.title,
+        'group_id': meeting.group_id,
+        'scheduled_date': meeting.scheduled_date.isoformat(),
+        'location': meeting.location or '',
+        'status': meeting.status,
+        'attachments': [
+            _serialize_attachment(attachment, request)
+            for attachment in meeting.attachments.all()
+        ],
+    }
+
+
+def _serialize_group_meeting_agenda_or_minute_item(item):
+    return {
+        'id': item.pk,
+        'title': item.title,
+        'description': item.description or '',
+        'parent_id': item.parent_item_id,
+        'order': item.order,
+    }
+
+
+def _serialize_group_meeting_detail(meeting, request=None):
+    url = meeting.get_absolute_url()
+    if request is not None:
+        url = request.build_absolute_uri(url)
+    agenda_items = [
+        _serialize_group_meeting_agenda_or_minute_item(item)
+        for item in meeting.agenda_items.filter(is_active=True).order_by('order', 'pk')
+    ]
+    minute_items = [
+        _serialize_group_meeting_agenda_or_minute_item(item)
+        for item in meeting.minute_items.filter(is_active=True).order_by('order', 'pk')
+    ]
+    participations = (
+        meeting.participations.select_related('member', 'member__user')
+        .order_by('member__user__last_name', 'member__user__first_name')
+    )
+    participants = []
+    for participation in participations:
+        member = participation.member
+        user = member.user
+        participants.append({
+            'member_id': member.pk,
+            'user_id': user.pk,
+            'name': user.get_full_name() or user.username,
+            'is_present': participation.is_present,
+            'is_excused': participation.is_excused,
+        })
+    group = meeting.group
+    return {
+        'id': meeting.pk,
+        'title': meeting.title,
+        'group_id': meeting.group_id,
+        'group': {'id': group.pk, 'name': group.name},
+        'scheduled_date': meeting.scheduled_date.isoformat(),
+        'location': meeting.location or '',
+        'status': meeting.status,
+        'description': meeting.description or '',
+        'url': url,
+        'attachments': [
+            _serialize_attachment(attachment, request)
+            for attachment in meeting.attachments.all()
+        ],
+        'agenda_items': agenda_items,
+        'minute_items': minute_items,
+        'participants': participants,
+    }
+
+
+def _reload_group_meeting_for_detail(meeting_pk):
+    return (
+        GroupMeeting.objects.filter(pk=meeting_pk)
+        .select_related('group')
+        .prefetch_related('attachments', 'agenda_items', 'minute_items', 'participations')
+        .get()
+    )
+
+
+def _build_group_meeting_form_data_create(arguments, *, group):
+    data = QueryDict(mutable=True)
+    data['group'] = str(group.pk)
+    scheduled = _parse_scheduled_date(arguments['scheduled_date'])
+    data['scheduled_date'] = _session_scheduled_date_form_value(scheduled)
+    data['location'] = arguments.get('location', '')
+    data['description'] = arguments.get('description', '')
+    return data
+
+
+def _build_group_meeting_form_data_update(arguments, *, instance):
+    data = QueryDict(mutable=True)
+    data['group'] = str(instance.group_id)
+    data['title'] = arguments.get('title', instance.title)
+    if 'scheduled_date' in arguments:
+        scheduled = _parse_scheduled_date(arguments['scheduled_date'])
+        data['scheduled_date'] = _session_scheduled_date_form_value(scheduled)
+    else:
+        data['scheduled_date'] = _group_meeting_scheduled_date_form_value(instance)
+    data['location'] = arguments.get('location', instance.location or '')
+    data['description'] = arguments.get('description', instance.description or '')
+    data['status'] = arguments.get('status', instance.status)
+    return data
+
+
+def _validate_group_meeting_form_create(arguments, *, group):
+    form_data = _build_group_meeting_form_data_create(arguments, group=group)
+    form = GroupMeetingForm(data=form_data)
+    if not form.is_valid():
+        raise McpToolError(json.dumps(form.errors, ensure_ascii=False))
+    return form
+
+
+def _validate_group_meeting_form_update(arguments, *, instance):
+    form_data = _build_group_meeting_form_data_update(arguments, instance=instance)
+    form = GroupMeetingForm(data=form_data, instance=instance)
+    if not form.is_valid():
+        raise McpToolError(json.dumps(form.errors, ensure_ascii=False))
+    return form
 
 
 def _user_can_delete_group_meeting_attachment(user, attachment):
@@ -3586,6 +3804,53 @@ def call_tool(name, arguments, user, request=None):
             .get()
         )
         return {'committee_meeting': _serialize_committee_meeting_detail(meeting, request)}
+
+    if name == 'list_group_meetings':
+        group = _get_group_for_party_events(user, arguments['group_id'])
+        queryset = (
+            GroupMeeting.objects.filter(group=group, is_active=True)
+            .prefetch_related('attachments')
+            .order_by('-scheduled_date')
+        )
+        queryset = _apply_scheduled_date_filters(queryset, arguments)
+        return {
+            'group_meetings': [
+                _serialize_group_meeting_list_item(meeting, request)
+                for meeting in queryset
+            ],
+        }
+
+    if name == 'get_group_meeting':
+        meeting = _get_group_meeting_or_error(arguments['group_meeting_id'])
+        if not meeting.is_active:
+            raise McpToolError(f'Group meeting {arguments["group_meeting_id"]} not found.')
+        if not _user_can_view_group_meeting(user, meeting):
+            raise McpToolError('You do not have permission to view this group meeting.')
+        meeting = _reload_group_meeting_for_detail(meeting.pk)
+        return {'group_meeting': _serialize_group_meeting_detail(meeting, request)}
+
+    if name == 'create_group_meeting':
+        group = Group.objects.filter(pk=arguments['group_id'], is_active=True).first()
+        if group is None:
+            raise McpToolError(f'Group {arguments["group_id"]} not found.')
+        if not _user_can_manage_group_meeting_attachments(user, GroupMeeting(group=group)):
+            raise McpToolError('You do not have permission to create a group meeting in this group.')
+        form = _validate_group_meeting_form_create(arguments, group=group)
+        meeting = form.save(commit=False)
+        meeting.created_by = user
+        meeting.save()
+        meeting = _reload_group_meeting_for_detail(meeting.pk)
+        return {'group_meeting': _serialize_group_meeting_detail(meeting, request)}
+
+    if name == 'update_group_meeting':
+        meeting = _get_group_meeting_or_error(arguments['group_meeting_id'])
+        if not meeting.is_active:
+            raise McpToolError(f'Group meeting {arguments["group_meeting_id"]} not found.')
+        _require_manage_group_meeting(user, meeting)
+        form = _validate_group_meeting_form_update(arguments, instance=meeting)
+        meeting = form.save()
+        meeting = _reload_group_meeting_for_detail(meeting.pk)
+        return {'group_meeting': _serialize_group_meeting_detail(meeting, request)}
 
     if name == 'list_attachments':
         return _list_attachments_for_parent(
