@@ -1,6 +1,7 @@
 {% extends "_base.html" %}
 {% load i18n %}
 {% load static %}
+{% load motion_extras %}
 
 {% block title %}{% trans "Delete Motion" %} - {{ object.title }}{% endblock title %}
 
@@ -77,13 +78,13 @@
                             {% if object.text %}
                                 <hr>
                                 <h6>{% trans "Motion Text" %}</h6>
-                                <p>{{ object.text|linebreaks }}</p>
+                                <div class="motion-richtext">{{ object.text|sanitize_richtext }}</div>
                             {% endif %}
                             
                             {% if object.rationale %}
                                 <hr>
                                 <h6>{% trans "Rationale" %}</h6>
-                                <p>{{ object.rationale|linebreaks }}</p>
+                                <div class="motion-richtext">{{ object.rationale|sanitize_richtext }}</div>
                             {% endif %}
                         </div>
                     </div>

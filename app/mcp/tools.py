@@ -10,6 +10,7 @@ from datetime import datetime
 from urllib.parse import urljoin, urlparse
 
 import requests
+from django.core.exceptions import PermissionDenied
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -3539,6 +3540,19 @@ def call_tool(name, arguments, user, request=None):
         form = _validate_motion_form(form_args, user)
         form.instance.submitted_by = user
         motion = form.save()
+        if 'text' in arguments or 'rationale' in arguments:
+            from motion.versioning import apply_motion_text_from_api
+
+            try:
+                apply_motion_text_from_api(
+                    user,
+                    motion,
+                    text=arguments['text'] if 'text' in arguments else None,
+                    rationale=arguments['rationale'] if 'rationale' in arguments else None,
+                )
+            except PermissionDenied as exc:
+                raise McpToolError(str(exc)) from exc
+            motion.refresh_from_db()
         return {'motion': _serialize_motion(motion, request)}
 
     if name == 'update_motion':
@@ -3550,6 +3564,19 @@ def call_tool(name, arguments, user, request=None):
                 raise McpToolError('You do not have permission to change this motion status.')
         form = _validate_motion_form(arguments, user, instance=motion)
         motion = form.save()
+        if 'text' in arguments or 'rationale' in arguments:
+            from motion.versioning import apply_motion_text_from_api
+
+            try:
+                apply_motion_text_from_api(
+                    user,
+                    motion,
+                    text=arguments['text'] if 'text' in arguments else None,
+                    rationale=arguments['rationale'] if 'rationale' in arguments else None,
+                )
+            except PermissionDenied as exc:
+                raise McpToolError(str(exc)) from exc
+            motion.refresh_from_db()
         if 'status_change' in arguments and arguments['status_change'] is not None:
             _apply_motion_status_change(motion, user, arguments['status_change'])
             motion = _get_motion_or_error(motion.pk)

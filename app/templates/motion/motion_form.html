@@ -60,39 +60,11 @@
                             {% endif %}
                         </div>
 
-                        <div class="mb-3">
-                            <label for="{{ form.text.id_for_label }}" class="form-label">
-                                {% trans "Motion Text" %} <span class="text-danger">*</span>
-                            </label>
-                            {{ form.text }}
-                            {% if form.text.errors %}
-                                <div class="invalid-feedback d-block">
-                                    {% for error in form.text.errors %}
-                                        {{ error }}
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                            {% if form.text.help_text %}
-                                <div class="form-text">{{ form.text.help_text }}</div>
-                            {% endif %}
+                        {% if not object %}
+                        <div class="alert alert-info" role="alert">
+                            {% trans "Add motion text and rationale on the motion detail page after creating the motion." %}
                         </div>
-
-                        <div class="mb-3">
-                            <label for="{{ form.rationale.id_for_label }}" class="form-label">
-                                {% trans "Rationale" %}
-                            </label>
-                            {{ form.rationale }}
-                            {% if form.rationale.errors %}
-                                <div class="invalid-feedback d-block">
-                                    {% for error in form.rationale.errors %}
-                                        {{ error }}
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                            {% if form.rationale.help_text %}
-                                <div class="form-text">{{ form.rationale.help_text }}</div>
-                            {% endif %}
-                        </div>
+                        {% endif %}
 
                         <div class="row">
                             <div class="col-md-6">

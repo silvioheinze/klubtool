@@ -80,14 +80,12 @@ class MotionForm(forms.ModelForm):
     class Meta:
         model = Motion
         fields = [
-            'title', 'file_number', 'text', 'rationale', 'motion_type', 'status',
+            'title', 'file_number', 'motion_type', 'status',
             'session', 'committee', 'group', 'parties', 'interventions', 'tags'
         ]
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control'}),
             'file_number': forms.TextInput(attrs={'class': 'form-control'}),
-            'text': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
-            'rationale': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
             'motion_type': forms.Select(attrs={'class': 'form-select'}),
             'status': forms.HiddenInput(),
             'session': forms.Select(attrs={'class': 'form-select'}),

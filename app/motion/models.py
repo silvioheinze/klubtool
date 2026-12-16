@@ -184,6 +184,41 @@ class Motion(models.Model):
         super().save(*args, **kwargs)
 
 
+class MotionTextVersion(models.Model):
+    """Append-only snapshot of motion text and rationale (rich HTML)."""
+
+    motion = models.ForeignKey(
+        Motion,
+        on_delete=models.CASCADE,
+        related_name='text_versions',
+    )
+    number = models.PositiveIntegerField()
+    text = models.TextField(blank=True)
+    rationale = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='motion_text_versions',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-number']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['motion', 'number'],
+                name='motion_motiontextversion_motion_number_uniq',
+            ),
+        ]
+        verbose_name = _('Motion text version')
+        verbose_name_plural = _('Motion text versions')
+
+    def __str__(self):
+        return f'{self.motion_id} v{self.number}'
+
+
 class MotionVote(models.Model):
     """Model representing votes on motions by parties"""
     
@@ -752,6 +787,7 @@ class InquiryAttachment(models.Model):
 # Register models for audit logging
 auditlog.register(Tag)
 auditlog.register(Motion)
+auditlog.register(MotionTextVersion)
 auditlog.register(MotionVote)
 auditlog.register(MotionComment)
 auditlog.register(MotionAttachment)

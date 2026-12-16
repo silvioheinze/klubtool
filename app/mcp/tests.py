@@ -823,6 +823,9 @@ class McpMotionInquiryTests(TestCase):
         self.assertEqual(motion.status, 'draft')
         self.assertEqual(motion.submitted_by, self.member)
         self.assertEqual(motion.interventions.count(), 0)
+        self.assertIn('Motion text', motion.text)
+        from motion.models import MotionTextVersion
+        self.assertTrue(MotionTextVersion.objects.filter(motion=motion, number=1).exists())
 
         inquiry_data, inquiry_error = self._tool_call(
             'create_inquiry',
@@ -1661,6 +1664,18 @@ class McpMotionStatusChangeTests(TestCase):
         self.assertEqual(motion.title, 'Renamed only')
         self.assertEqual(motion.status, 'draft')
         self.assertEqual(data['motion']['status_history'], [])
+
+    def test_update_text_on_non_draft_motion_rejected(self):
+        motion = self._create_motion(status='submitted')
+        data, is_error = self._tool_call(
+            'update_motion',
+            {'motion_id': motion.pk, 'text': 'Should not apply'},
+            self.member_token,
+        )
+        self.assertTrue(is_error)
+        self.assertIn('entwurf', data['error'].lower())
+        motion.refresh_from_db()
+        self.assertNotIn('Should not apply', motion.text or '')
 
 
 class McpAttachmentTests(TestCase):

@@ -1,9 +1,20 @@
 from django.contrib import admin
 from .models import (
-    Tag, Motion, MotionVote, MotionComment, MotionAttachment, MotionStatus,
-    MotionStatusAnswerFile, Inquiry, InquiryStatus, InquiryStatusAnswerFile,
-    InquiryAttachment,
+    Tag, Motion, MotionTextVersion, MotionVote, MotionComment, MotionAttachment,
+    MotionStatus, MotionStatusAnswerFile, Inquiry, InquiryStatus,
+    InquiryStatusAnswerFile, InquiryAttachment,
 )
+
+
+class MotionTextVersionInline(admin.TabularInline):
+    model = MotionTextVersion
+    extra = 0
+    can_delete = False
+    readonly_fields = ['number', 'text', 'rationale', 'created_by', 'created_at']
+    ordering = ['-number']
+
+    def has_add_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Tag)
@@ -41,13 +52,17 @@ class MotionAdmin(admin.ModelAdmin):
         'session__council', 'submitted_date', 'is_active'
     ]
     search_fields = ['title', 'file_number', 'text', 'rationale', 'group__name', 'submitted_by__username']
-    readonly_fields = ['submitted_date', 'last_modified', 'created_at', 'updated_at']
+    readonly_fields = [
+        'text', 'rationale', 'submitted_date', 'last_modified', 'created_at', 'updated_at',
+    ]
     filter_horizontal = ['parties', 'tags']
     date_hierarchy = 'submitted_date'
-    
+    inlines = [MotionTextVersionInline]
+
     fieldsets = (
         ('Basic Information', {
-            'fields': ('title', 'file_number', 'text', 'rationale', 'motion_type', 'status')
+            'fields': ('title', 'file_number', 'text', 'rationale', 'motion_type', 'status'),
+            'description': 'Text and rationale reflect the latest version; edit via the web UI.',
         }),
         ('Relationships', {
             'fields': ('session', 'group', 'parties', 'tags')
