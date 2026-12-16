@@ -1,6 +1,15 @@
 from django import template
+from django.utils.safestring import mark_safe
+
+from main.richtext import sanitize_richtext_html
 
 register = template.Library()
+
+
+@register.filter
+def sanitize_richtext(value):
+    """Sanitize HTML from motion rich text for safe display."""
+    return mark_safe(sanitize_richtext_html(value))
 
 
 @register.filter

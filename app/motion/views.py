@@ -18,6 +18,11 @@ from .models import (
     MotionStatusAnswerFile, MotionGroupDecision, Inquiry, InquiryStatus,
     InquiryStatusAnswerFile, InquiryAttachment,
 )
+from .versioning import (
+    MotionVersionSaveError,
+    save_motion_text_version,
+    user_can_add_motion_text_version,
+)
 from .forms import MotionForm, MotionFilterForm, MotionVoteForm, MotionVoteFormSetFactory, MotionVoteTypeForm, MotionCommentForm, MotionAttachmentForm, MotionStatusForm, MotionGroupDecisionForm, InquiryForm, InquiryFilterForm, InquiryStatusForm, InquiryAttachmentForm
 from user.models import CustomUser
 from district.models import Session, Party
@@ -532,7 +537,12 @@ class MotionDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
 
     def get_queryset(self):
         """Prefetch related objects for better performance"""
-        return Motion.objects.prefetch_related('interventions', 'parties', 'group_decisions')
+        return Motion.objects.prefetch_related(
+            'interventions',
+            'parties',
+            'group_decisions',
+            'text_versions__created_by',
+        )
 
     def get_context_data(self, **kwargs):
         """Add additional context data"""
@@ -726,8 +736,45 @@ class MotionDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
         context['intervention_delete_url'] = reverse(
             'motion:motion-intervention-delete', kwargs={'pk': motion.pk}
         )
-        
+
+        text_versions = list(
+            motion.text_versions.select_related('created_by').order_by('-number')
+        )
+        context['motion_text_versions'] = text_versions
+        context['older_motion_text_versions'] = text_versions[1:] if len(text_versions) > 1 else []
+        context['can_add_motion_text_version'] = user_can_add_motion_text_version(
+            user, motion
+        )
+        context['motion_text_version_save_url'] = reverse(
+            'motion:motion-text-version-save',
+            kwargs={'pk': motion.pk},
+        )
+
         return context
+
+
+@login_required
+@require_POST
+def motion_text_version_save_view(request, pk):
+    """Save a new append-only motion text/rationale version (draft only)."""
+    motion = get_object_or_404(Motion, pk=pk)
+    if not user_can_add_motion_text_version(request.user, motion):
+        raise PermissionDenied
+    text = request.POST.get('text', '')
+    rationale = request.POST.get('rationale', '')
+    try:
+        version = save_motion_text_version(motion, request.user, text, rationale)
+    except MotionVersionSaveError as exc:
+        messages.error(request, str(exc))
+        return redirect('motion:motion-detail', pk=pk)
+    if version:
+        messages.success(
+            request,
+            _('Version %(number)s saved.') % {'number': version.number},
+        )
+    else:
+        messages.info(request, _('No changes to save.'))
+    return redirect('motion:motion-detail', pk=pk)
 
 
 class MotionCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):

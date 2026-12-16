@@ -8,6 +8,7 @@ urlpatterns = [
     path('', views.MotionListView.as_view(), name='motion-list'),
     path('create/', views.MotionCreateView.as_view(), name='motion-create'),
     path('<int:pk>/', views.MotionDetailView.as_view(), name='motion-detail'),
+    path('<int:pk>/text-version/', views.motion_text_version_save_view, name='motion-text-version-save'),
     path('<int:pk>/edit/', views.MotionUpdateView.as_view(), name='motion-edit'),
     path('<int:pk>/delete/', views.MotionDeleteView.as_view(), name='motion-delete'),
     

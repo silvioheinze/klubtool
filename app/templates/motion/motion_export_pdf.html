@@ -1,3 +1,4 @@
+{% load motion_extras %}
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -40,12 +41,12 @@
 
     <div class="motion-text">
         <h2>{{ motion.get_motion_type_display }}</h2>
-        <p>{{ motion.text|linebreaks }}</p>
+        <div class="motion-text-content">{{ motion.text|sanitize_richtext }}</div>
     </div>
     <div class="motion-rationale">
         {% if motion.rationale %}
         <h2>Begründung</h2>
-        <p>{{ motion.rationale|linebreaks }}</p>
+        <div class="motion-rationale-content">{{ motion.rationale|sanitize_richtext }}</div>
         {% endif %}
     </div>
     </div>
