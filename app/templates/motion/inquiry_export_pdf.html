@@ -1,3 +1,4 @@
+{% load motion_extras %}
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -57,7 +58,7 @@
     {% if inquiry.text %}
     <div class="section">
         <h2>Text der Anfrage</h2>
-        <p>{{ inquiry.text|linebreaks }}</p>
+        <div class="inquiry-text-content">{{ inquiry.text|sanitize_richtext }}</div>
     </div>
     {% endif %}
 

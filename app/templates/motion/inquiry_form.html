@@ -60,22 +60,13 @@
                             {% endif %}
                         </div>
 
-                        <div class="mb-3">
-                            <label for="{{ form.text.id_for_label }}" class="form-label">
-                                {% trans "Inquiry Text" %} <span class="text-danger">*</span>
-                            </label>
-                            {{ form.text }}
-                            {% if form.text.errors %}
-                                <div class="invalid-feedback d-block">
-                                    {% for error in form.text.errors %}
-                                        {{ error }}
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                            {% if form.text.help_text %}
-                                <div class="form-text">{{ form.text.help_text }}</div>
-                            {% endif %}
+                        {% if object %}
+                        <div class="alert alert-info">
+                            {% trans "Inquiry text is edited on the inquiry detail page (new versions while the inquiry is a draft)." %}
                         </div>
+                        {% else %}
+                        <p class="text-muted small">{% trans "After creating the inquiry, add inquiry text on the detail page while it is still a draft." %}</p>
+                        {% endif %}
 
                         <div class="mb-3">
                             <label for="{{ form.answer.id_for_label }}" class="form-label">
@@ -228,7 +219,7 @@
                 <div class="card-body">
                     <ul class="list-unstyled">
                         <li><strong>{% trans "Title" %}:</strong> {% trans "Enter a clear, descriptive title for the question." %}</li>
-                        <li><strong>{% trans "Inquiry Text" %}:</strong> {% trans "Provide the detailed text and content of the question." %}</li>
+                        <li><strong>{% trans "Inquiry Text" %}:</strong> {% trans "Add and version the inquiry text on the detail page while the inquiry is a draft." %}</li>
                         <li><strong>{% trans "Answer" %}:</strong> {% trans "Provide the answer to the question (optional)." %}</li>
                         <li><strong>{% trans "Session" %}:</strong> {% trans "Select the council session where this question will be presented." %}</li>
                         <li><strong>{% trans "Supporting Parties" %}:</strong> {% trans "Select parties that support this question (optional)." %}</li>

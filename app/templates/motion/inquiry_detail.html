@@ -1,10 +1,18 @@
 {% extends "_base.html" %}
 {% load i18n %}
 {% load static %}
+{% load motion_extras %}
 
 {% block title %}
     {{ inquiry.title }} - {% trans "Inquiry Details" %}
 {% endblock title %}
+
+{% block styles %}
+{{ block.super }}
+{% if can_add_inquiry_text_version %}
+<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+{% endif %}
+{% endblock styles %}
 
 {% block content %}
 <div class="container-fluid">
@@ -112,10 +120,79 @@
                         </div>
                     </div>
                     
-                    {% if inquiry.text %}
+                    {% if can_add_inquiry_text_version %}
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0">{% trans "Inquiry Text" %}</h6>
+                        <button type="button" class="btn btn-outline-primary btn-sm" id="inquiry-text-new-version-btn">
+                            <i class="bi bi-plus-lg"></i> {% trans "New version" %}
+                        </button>
+                    </div>
+                    {% endif %}
+
+                    <div id="inquiry-text-readonly">
+                        {% if inquiry.text %}
+                        {% if not can_add_inquiry_text_version %}
                         <hr>
                         <h6 class="fw-bold">{% trans "Inquiry Text" %}</h6>
-                        <p>{{ inquiry.text|linebreaks }}</p>
+                        {% endif %}
+                        <div class="motion-richtext mb-3">{{ inquiry.text|sanitize_richtext }}</div>
+                        {% endif %}
+                        {% if not inquiry.text %}
+                            {% if not can_add_inquiry_text_version %}
+                            <p class="text-muted">{% trans "No inquiry text has been added yet." %}</p>
+                            {% else %}
+                            <p class="text-muted">{% trans "Use “New version” to add inquiry text." %}</p>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+
+                    {% if can_add_inquiry_text_version %}
+                    <div id="inquiry-text-edit" class="d-none">
+                        <form method="post" action="{{ inquiry_text_version_save_url }}" id="inquiry-text-version-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="text" id="inquiry_text_field">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">{% trans "Inquiry Text" %}</label>
+                                <div id="inquiry_text_editor" class="motion-richtext-editor" style="min-height: 160px; background: #fff;"></div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-save"></i> {% trans "Save version" %}
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" id="inquiry-text-cancel-btn">
+                                    {% trans "Cancel" %}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    {% endif %}
+
+                    {% if older_inquiry_text_versions %}
+                    <hr>
+                    <h6 class="fw-bold">{% trans "Previous versions" %}</h6>
+                    <div class="accordion" id="inquiryTextVersionAccordion">
+                        {% for version in older_inquiry_text_versions %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="inquiry-version-heading-{{ version.number }}">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#inquiry-version-collapse-{{ version.number }}" aria-expanded="false" aria-controls="inquiry-version-collapse-{{ version.number }}">
+                                    {% blocktrans with num=version.number %}Version {{ num }}{% endblocktrans %}
+                                    <span class="text-muted small ms-2">
+                                        {% if version.created_by %}{{ version.created_by.get_full_name|default:version.created_by.username }}{% else %}{% trans "Unknown" %}{% endif %}
+                                        · {{ version.created_at|date:"SHORT_DATETIME_FORMAT" }}
+                                    </span>
+                                </button>
+                            </h2>
+                            <div id="inquiry-version-collapse-{{ version.number }}" class="accordion-collapse collapse" aria-labelledby="inquiry-version-heading-{{ version.number }}" data-bs-parent="#inquiryTextVersionAccordion">
+                                <div class="accordion-body">
+                                    {% if version.text %}
+                                    <div class="motion-richtext">{{ version.text|sanitize_richtext }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
                     {% endif %}
                     
                     {% if inquiry.answer %}
@@ -256,9 +333,6 @@
                                             <div class="d-flex justify-content-between align-items-start">
                                                 <div>
                                                     <strong>{{ status_entry.get_status_display }}</strong>
-                                                    {% if status_entry.changed_by %}
-                                                        <br><small class="text-muted">{% trans "by" %} {{ status_entry.changed_by.get_full_name|default:status_entry.changed_by.username }}</small>
-                                                    {% endif %}
                                                 </div>
                                                 <div class="d-flex align-items-center gap-2">
                                                     <small class="text-muted">{{ status_entry.changed_at|date:"d.m.Y H:i" }}</small>
@@ -305,5 +379,66 @@
         </div>
     </div>
 </div>
+
+{% if can_add_inquiry_text_version %}
+{{ inquiry.text|default_if_none:""|json_script:"inquiry-text-prefill" }}
+<script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+<script>
+(function() {
+    const newVersionBtn = document.getElementById('inquiry-text-new-version-btn');
+    const readonlyBlock = document.getElementById('inquiry-text-readonly');
+    const editBlock = document.getElementById('inquiry-text-edit');
+    const cancelBtn = document.getElementById('inquiry-text-cancel-btn');
+    const form = document.getElementById('inquiry-text-version-form');
+    if (!newVersionBtn || !editBlock) return;
+
+    const quillToolbar = [
+        ['bold', 'italic', 'underline'],
+        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+        ['link'],
+    ];
+    let quillText = null;
+
+    function getPrefill(id) {
+        const el = document.getElementById(id);
+        if (!el || !el.textContent) return '';
+        try {
+            return JSON.parse(el.textContent);
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function ensureEditor() {
+        if (!quillText) {
+            quillText = new Quill('#inquiry_text_editor', {
+                theme: 'snow',
+                modules: { toolbar: quillToolbar },
+            });
+        }
+    }
+
+    function openEditMode() {
+        ensureEditor();
+        quillText.root.innerHTML = getPrefill('inquiry-text-prefill') || '';
+        readonlyBlock.classList.add('d-none');
+        editBlock.classList.remove('d-none');
+        newVersionBtn.classList.add('d-none');
+    }
+
+    function closeEditMode() {
+        editBlock.classList.add('d-none');
+        readonlyBlock.classList.remove('d-none');
+        newVersionBtn.classList.remove('d-none');
+    }
+
+    newVersionBtn.addEventListener('click', openEditMode);
+    cancelBtn.addEventListener('click', closeEditMode);
+    form.addEventListener('submit', function() {
+        document.getElementById('inquiry_text_field').value = quillText.root.innerHTML;
+    });
+})();
+</script>
+{% endif %}
 {% endblock content %}
 

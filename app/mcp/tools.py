@@ -542,7 +542,10 @@ def list_tools():
                     'file_number': {'type': 'string', 'description': 'Optional file / case number (Aktenzahl)'},
                     'session_id': {'type': 'integer'},
                     'group_id': {'type': 'integer', 'description': 'Optional; defaults to first accessible group'},
-                    'text': {'type': 'string'},
+                    'text': {
+                        'type': 'string',
+                        'description': 'Inquiry text (creates version 1 on draft; HTML or plain)',
+                    },
                     'answer': {'type': 'string'},
                     'party_ids': {'type': 'array', 'items': {'type': 'integer'}},
                     'intervention_ids': {'type': 'array', 'items': {'type': 'integer'}},
@@ -565,7 +568,10 @@ def list_tools():
                     'file_number': {'type': 'string', 'description': 'Optional file / case number (Aktenzahl)'},
                     'session_id': {'type': 'integer'},
                     'group_id': {'type': 'integer'},
-                    'text': {'type': 'string'},
+                    'text': {
+                        'type': 'string',
+                        'description': 'Inquiry text (new version while inquiry is draft only)',
+                    },
                     'answer': {'type': 'string'},
                     'party_ids': {'type': 'array', 'items': {'type': 'integer'}},
                     'intervention_ids': {'type': 'array', 'items': {'type': 'integer'}},
@@ -3089,7 +3095,6 @@ def _build_inquiry_form_data(arguments, *, instance=None):
             data['file_number'] = arguments['file_number'] or ''
         else:
             data['file_number'] = instance.file_number or ''
-        data['text'] = arguments.get('text', instance.text or '')
         data['answer'] = arguments.get('answer', instance.answer or '')
         data['status'] = instance.status
         data['session'] = str(arguments.get('session_id', instance.session_id))
@@ -3112,7 +3117,6 @@ def _build_inquiry_form_data(arguments, *, instance=None):
     else:
         data['title'] = arguments.get('title', '')
         data['file_number'] = arguments.get('file_number', '') or ''
-        data['text'] = arguments.get('text', '')
         data['answer'] = arguments.get('answer', '')
         data['status'] = 'draft'
         data['session'] = str(arguments['session_id'])
@@ -3598,6 +3602,14 @@ def call_tool(name, arguments, user, request=None):
         form = _validate_inquiry_form(form_args, user)
         form.instance.submitted_by = user
         inquiry = form.save()
+        if 'text' in arguments:
+            from motion.versioning import apply_inquiry_text_from_api
+
+            try:
+                apply_inquiry_text_from_api(user, inquiry, text=arguments['text'])
+            except PermissionDenied as exc:
+                raise McpToolError(str(exc)) from exc
+            inquiry.refresh_from_db()
         return {'inquiry': _serialize_inquiry(inquiry, request)}
 
     if name == 'update_inquiry':
@@ -3609,6 +3621,14 @@ def call_tool(name, arguments, user, request=None):
                 raise McpToolError('You do not have permission to change this inquiry status.')
         form = _validate_inquiry_form(arguments, user, instance=inquiry)
         inquiry = form.save()
+        if 'text' in arguments:
+            from motion.versioning import apply_inquiry_text_from_api
+
+            try:
+                apply_inquiry_text_from_api(user, inquiry, text=arguments['text'])
+            except PermissionDenied as exc:
+                raise McpToolError(str(exc)) from exc
+            inquiry.refresh_from_db()
         if 'status_change' in arguments and arguments['status_change'] is not None:
             _apply_inquiry_status_change(inquiry, user, arguments['status_change'])
             inquiry = _get_inquiry_or_error(inquiry.pk)

@@ -854,6 +854,9 @@ class McpMotionInquiryTests(TestCase):
         inquiry = Inquiry.objects.get(pk=inquiry_data['inquiry']['id'])
         self.assertEqual(inquiry.title, 'MCP Inquiry')
         self.assertEqual(inquiry.submitted_by, self.member)
+        self.assertIn('Inquiry text', inquiry.text)
+        from motion.models import InquiryTextVersion
+        self.assertTrue(InquiryTextVersion.objects.filter(inquiry=inquiry, number=1).exists())
 
     def test_outsider_cannot_create_motion(self):
         data, is_error = self._tool_call(
@@ -1676,6 +1679,25 @@ class McpMotionStatusChangeTests(TestCase):
         self.assertIn('entwurf', data['error'].lower())
         motion.refresh_from_db()
         self.assertNotIn('Should not apply', motion.text or '')
+
+    def test_update_text_on_non_draft_inquiry_rejected(self):
+        inquiry = Inquiry.objects.create(
+            title='Submitted inquiry',
+            text='<p>Original</p>',
+            session=self.session,
+            group=self.group,
+            submitted_by=self.member,
+            status='submitted',
+        )
+        data, is_error = self._tool_call(
+            'update_inquiry',
+            {'inquiry_id': inquiry.pk, 'text': 'Should not apply'},
+            self.member_token,
+        )
+        self.assertTrue(is_error)
+        self.assertIn('entwurf', data['error'].lower())
+        inquiry.refresh_from_db()
+        self.assertNotIn('Should not apply', inquiry.text or '')
 
 
 class McpAttachmentTests(TestCase):

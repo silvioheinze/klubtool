@@ -8,6 +8,7 @@ urlpatterns = [
     path('', views.InquiryListView.as_view(), name='inquiry-list'),
     path('create/', views.InquiryCreateView.as_view(), name='inquiry-create'),
     path('<int:pk>/', views.InquiryDetailView.as_view(), name='inquiry-detail'),
+    path('<int:pk>/text-version/', views.inquiry_text_version_save_view, name='inquiry-text-version-save'),
     path('<int:pk>/edit/', views.InquiryUpdateView.as_view(), name='inquiry-edit'),
     path('<int:pk>/delete/', views.InquiryDeleteView.as_view(), name='inquiry-delete'),
     path('<int:pk>/export-pdf/', views.InquiryExportPDFView.as_view(), name='inquiry-export-pdf'),

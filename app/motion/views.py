@@ -19,8 +19,11 @@ from .models import (
     InquiryStatusAnswerFile, InquiryAttachment,
 )
 from .versioning import (
+    InquiryVersionSaveError,
     MotionVersionSaveError,
+    save_inquiry_text_version,
     save_motion_text_version,
+    user_can_add_inquiry_text_version,
     user_can_add_motion_text_version,
 )
 from .forms import MotionForm, MotionFilterForm, MotionVoteForm, MotionVoteFormSetFactory, MotionVoteTypeForm, MotionCommentForm, MotionAttachmentForm, MotionStatusForm, MotionGroupDecisionForm, InquiryForm, InquiryFilterForm, InquiryStatusForm, InquiryAttachmentForm
@@ -2185,7 +2188,10 @@ class InquiryDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
         return user_can_view_inquiry(self.request.user, self.kwargs.get('pk'))
 
     def get_queryset(self):
-        return Inquiry.objects.prefetch_related('interventions', 'parties', 'group', 'attachments')
+        return Inquiry.objects.prefetch_related(
+            'interventions', 'parties', 'group', 'attachments',
+            'text_versions__created_by',
+        )
     
     def get_context_data(self, **kwargs):
         """Add additional context data"""
@@ -2214,8 +2220,44 @@ class InquiryDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
         context['intervention_delete_url'] = reverse(
             'inquiry:inquiry-intervention-delete', kwargs={'pk': inquiry.pk}
         )
+
+        text_versions = list(
+            inquiry.text_versions.select_related('created_by').order_by('-number')
+        )
+        context['inquiry_text_versions'] = text_versions
+        context['older_inquiry_text_versions'] = text_versions[1:] if len(text_versions) > 1 else []
+        context['can_add_inquiry_text_version'] = user_can_add_inquiry_text_version(
+            user, inquiry
+        )
+        context['inquiry_text_version_save_url'] = reverse(
+            'inquiry:inquiry-text-version-save',
+            kwargs={'pk': inquiry.pk},
+        )
         
         return context
+
+
+@login_required
+@require_POST
+def inquiry_text_version_save_view(request, pk):
+    """Save a new append-only inquiry text version (draft only)."""
+    inquiry = get_object_or_404(Inquiry, pk=pk)
+    if not user_can_add_inquiry_text_version(request.user, inquiry):
+        raise PermissionDenied
+    text = request.POST.get('text', '')
+    try:
+        version = save_inquiry_text_version(inquiry, request.user, text)
+    except InquiryVersionSaveError as exc:
+        messages.error(request, str(exc))
+        return redirect('inquiry:inquiry-detail', pk=pk)
+    if version:
+        messages.success(
+            request,
+            _('Version %(number)s saved.') % {'number': version.number},
+        )
+    else:
+        messages.info(request, _('No changes to save.'))
+    return redirect('inquiry:inquiry-detail', pk=pk)
 
 
 class InquiryCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):

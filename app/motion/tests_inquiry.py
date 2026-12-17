@@ -633,7 +633,6 @@ class InquiryUpdateViewTests(TestCase):
         
         inquiry_data = {
             'title': 'Updated Inquiry',
-            'text': 'Updated inquiry text',
             'status': 'draft',
             'session': self.session.pk,
             'group': self.group.pk,
@@ -647,6 +646,7 @@ class InquiryUpdateViewTests(TestCase):
         # Check that inquiry was updated
         self.inquiry.refresh_from_db()
         self.assertEqual(self.inquiry.title, 'Updated Inquiry')
+        self.assertEqual(self.inquiry.text, 'Test inquiry text')
     
     def test_inquiry_update_template_used(self):
         """Test that inquiry update view uses correct template"""
