@@ -124,69 +124,7 @@
                             </dl>
                         </div>
                     </div>
-                    
-                    <!-- Status Action Buttons (use status_for_buttons when status is 'deleted' so we show last status's buttons) -->
-                    {% if can_change_status %}
-                        <hr>
-                        <div class="d-flex flex-wrap gap-2">
-                            {% if status_for_buttons == 'draft' %}
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=submitted" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-send"></i> {% trans "Submit" %}
-                                </a>
-                            {% elif status_for_buttons == 'submitted' %}
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=tabled" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-table"></i> {% trans "Table" %}
-                                </a>
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=withdrawn" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-x-circle"></i> {% trans "Withdraw" %}
-                                </a>
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=not_admitted" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-x-octagon"></i> {% trans "Not Admitted" %}
-                                </a>
-                            {% elif status_for_buttons == 'tabled' or status_for_buttons == 'refer_no_majority' %}
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=approved" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-check-circle"></i> {% trans "Approve" %}
-                                </a>
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=rejected" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-x-circle"></i> {% trans "Reject" %}
-                                </a>
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=refer_to_committee" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-arrow-right-circle"></i> {% trans "Refer to Committee" %}
-                                </a>
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=withdrawn" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-x-circle"></i> {% trans "Withdraw" %}
-                                </a>
-                            {% elif status_for_buttons == 'refer_to_committee' %}
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=voted_in_committee" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-check-circle"></i> {% trans "Voted in Committee" %}
-                                </a>
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=committee_voted" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-check-circle"></i> {% trans "Voted in Committee/Commission" %}
-                                </a>
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=withdrawn" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-x-circle"></i> {% trans "Withdraw" %}
-                                </a>
-                            {% elif status_for_buttons == 'voted_in_committee' or status_for_buttons == 'committee_voted' %}
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=tabled" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-table"></i> {% trans "Table" %}
-                                </a>
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=withdrawn" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-x-circle"></i> {% trans "Withdraw" %}
-                                </a>
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=rejected" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-x-circle"></i> {% trans "Reject" %}
-                                </a>
-                            {% elif status_for_buttons == 'approved' %}
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=answered" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-check2-all"></i> {% trans "Mark as Answered" %}
-                                </a>
-                                <a href="{% url 'motion:motion-status-change' motion.pk %}?status=declared_done" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-check2-all"></i> {% trans "Declare done" %}
-                                </a>
-                            {% endif %}
-                        </div>
-                    {% endif %}
-                    
+
                     {% if can_add_motion_text_version %}
                     <hr>
                     <div class="d-flex justify-content-between align-items-center mb-2">
@@ -374,8 +312,78 @@
         <!-- Quick Info Sidebar -->
         <div class="col-lg-4">
 
-            <!-- Files -->
+            {# Status actions (status_for_buttons when status is 'deleted' shows last status's buttons) #}
+            {% if can_change_status %}
+                {% if status_for_buttons == 'draft' or status_for_buttons == 'submitted' or status_for_buttons == 'tabled' or status_for_buttons == 'refer_no_majority' or status_for_buttons == 'refer_to_committee' or status_for_buttons == 'voted_in_committee' or status_for_buttons == 'committee_voted' or status_for_buttons == 'approved' %}
             <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{% trans "Actions" %}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if status_for_buttons == 'draft' %}
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=submitted" class="btn btn-warning btn-sm">
+                                <i class="bi bi-send"></i> {% trans "Submit" %}
+                            </a>
+                        {% elif status_for_buttons == 'submitted' %}
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=tabled" class="btn btn-warning btn-sm">
+                                <i class="bi bi-table"></i> {% trans "Table" %}
+                            </a>
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=withdrawn" class="btn btn-warning btn-sm">
+                                <i class="bi bi-x-circle"></i> {% trans "Withdraw" %}
+                            </a>
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=not_admitted" class="btn btn-warning btn-sm">
+                                <i class="bi bi-x-octagon"></i> {% trans "Not Admitted" %}
+                            </a>
+                        {% elif status_for_buttons == 'tabled' or status_for_buttons == 'refer_no_majority' %}
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=approved" class="btn btn-warning btn-sm">
+                                <i class="bi bi-check-circle"></i> {% trans "Approve" %}
+                            </a>
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=rejected" class="btn btn-warning btn-sm">
+                                <i class="bi bi-x-circle"></i> {% trans "Reject" %}
+                            </a>
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=refer_to_committee" class="btn btn-warning btn-sm">
+                                <i class="bi bi-arrow-right-circle"></i> {% trans "Refer to Committee" %}
+                            </a>
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=withdrawn" class="btn btn-warning btn-sm">
+                                <i class="bi bi-x-circle"></i> {% trans "Withdraw" %}
+                            </a>
+                        {% elif status_for_buttons == 'refer_to_committee' %}
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=voted_in_committee" class="btn btn-warning btn-sm">
+                                <i class="bi bi-check-circle"></i> {% trans "Voted in Committee" %}
+                            </a>
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=committee_voted" class="btn btn-warning btn-sm">
+                                <i class="bi bi-check-circle"></i> {% trans "Voted in Committee/Commission" %}
+                            </a>
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=withdrawn" class="btn btn-warning btn-sm">
+                                <i class="bi bi-x-circle"></i> {% trans "Withdraw" %}
+                            </a>
+                        {% elif status_for_buttons == 'voted_in_committee' or status_for_buttons == 'committee_voted' %}
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=tabled" class="btn btn-warning btn-sm">
+                                <i class="bi bi-table"></i> {% trans "Table" %}
+                            </a>
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=withdrawn" class="btn btn-warning btn-sm">
+                                <i class="bi bi-x-circle"></i> {% trans "Withdraw" %}
+                            </a>
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=rejected" class="btn btn-warning btn-sm">
+                                <i class="bi bi-x-circle"></i> {% trans "Reject" %}
+                            </a>
+                        {% elif status_for_buttons == 'approved' %}
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=answered" class="btn btn-warning btn-sm">
+                                <i class="bi bi-check2-all"></i> {% trans "Mark as Answered" %}
+                            </a>
+                            <a href="{% url 'motion:motion-status-change' motion.pk %}?status=declared_done" class="btn btn-warning btn-sm">
+                                <i class="bi bi-check2-all"></i> {% trans "Declare done" %}
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+                {% endif %}
+            {% endif %}
+
+            <!-- Files -->
+            <div class="card{% if can_change_status %}{% if status_for_buttons == 'draft' or status_for_buttons == 'submitted' or status_for_buttons == 'tabled' or status_for_buttons == 'refer_no_majority' or status_for_buttons == 'refer_to_committee' or status_for_buttons == 'voted_in_committee' or status_for_buttons == 'committee_voted' or status_for_buttons == 'approved' %} mt-3{% endif %}{% endif %}">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">{% trans "Files" %}</h5>
                     <a href="{% url 'motion:motion-attach' motion.pk %}" class="btn btn-sm btn-primary">
