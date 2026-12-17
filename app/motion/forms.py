@@ -244,13 +244,12 @@ class InquiryForm(forms.ModelForm):
     class Meta:
         model = Inquiry
         fields = [
-            'title', 'file_number', 'text', 'answer', 'status',
+            'title', 'file_number', 'answer', 'status',
             'session', 'group', 'parties', 'interventions', 'tags'
         ]
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control'}),
             'file_number': forms.TextInput(attrs={'class': 'form-control'}),
-            'text': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
             'answer': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
             'status': forms.HiddenInput(),
             'session': forms.Select(attrs={'class': 'form-select'}),

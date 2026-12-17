@@ -716,6 +716,40 @@ class Inquiry(models.Model):
         super().save(*args, **kwargs)
 
 
+class InquiryTextVersion(models.Model):
+    """Append-only snapshot of inquiry text (rich HTML)."""
+
+    inquiry = models.ForeignKey(
+        Inquiry,
+        on_delete=models.CASCADE,
+        related_name='text_versions',
+    )
+    number = models.PositiveIntegerField()
+    text = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='inquiry_text_versions',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-number']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['inquiry', 'number'],
+                name='motion_inquirytextversion_inquiry_number_uniq',
+            ),
+        ]
+        verbose_name = _('Inquiry text version')
+        verbose_name_plural = _('Inquiry text versions')
+
+    def __str__(self):
+        return f'{self.inquiry_id} v{self.number}'
+
+
 class InquiryStatus(models.Model):
     """Model representing status changes for inquiries"""
     

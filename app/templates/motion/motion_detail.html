@@ -487,9 +487,6 @@
                                             <div class="d-flex justify-content-between align-items-start">
                                                 <div>
                                                     <strong>{{ status_entry.get_status_display }}</strong>
-                                                    {% if status_entry.changed_by %}
-                                                        <br><small class="text-muted">{% trans "by" %} {{ status_entry.changed_by.get_full_name|default:status_entry.changed_by.username }}</small>
-                                                    {% endif %}
                                                 </div>
                                                 <div class="d-flex align-items-center gap-2">
                                                     {% if status_entry.votes.all %}
