@@ -23,7 +23,7 @@
 </head>    
 <body>
     <!-- Navigation Bar -->
-    <nav class="navbar navbar-expand-md navbar-light fixed-top">
+    <nav class="navbar navbar-expand-md navbar-light fixed-top kt-navbar">
         <div class="container-fluid">
             <a class="navbar-brand" href="{% url 'home' %}">
                 {% trans "Klubtool" %}
@@ -63,18 +63,18 @@
 
                     {% if user.is_authenticated and next_session %}
                         <li class="nav-item">
-                            <a class="nav-link text-warning" href="{% url 'district:session-detail' next_session.pk %}">
+                            <a class="nav-link" href="{% url 'district:session-detail' next_session.pk %}">
                                 <i class="bi bi-calendar-event"></i> {% trans "Next Session" %}
-                                <span class="badge bg-warning ms-1">{{ next_session.scheduled_date|date:"M d" }}</span>
+                                <span class="badge badge-stoerer ms-1">{{ next_session.scheduled_date|date:"M d" }}</span>
                             </a>
                         </li>
                     {% endif %}
                     
                     {% if user.is_authenticated and next_group_meeting %}
                         <li class="nav-item">
-                            <a class="nav-link text-info" href="{% url 'group:meeting-detail' next_group_meeting.pk %}">
+                            <a class="nav-link" href="{% url 'group:meeting-detail' next_group_meeting.pk %}">
                                 <i class="bi bi-calendar-check"></i> {% trans "Next Group Meeting" %}
-                                <span class="badge bg-info ms-1">{{ next_group_meeting.scheduled_date|date:"M d" }}</span>
+                                <span class="badge bg-primary ms-1">{{ next_group_meeting.scheduled_date|date:"M d" }}</span>
                             </a>
                         </li>
                     {% endif %}

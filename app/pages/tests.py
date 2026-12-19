@@ -78,19 +78,22 @@ class HomepageTests(TestCase):
         )
     
     def test_url_exists_at_correct_location(self):
-        """Test that home URL exists and returns 200"""
+        """Anonymous visitors are redirected to email sign-in"""
         url = reverse("home")
         response = self.client.get(url)
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("account_request_login_code"))
 
     def test_homepage_template(self):
         """Test that home page uses correct template"""
+        self.client.login(username='testuser', password='testpass123')
         url = reverse("home")
         response = self.client.get(url)
         self.assertTemplateUsed(response, "home.html")
 
     def test_homepage_contains_correct_html(self):
         """Test that home page contains expected content"""
+        self.client.login(username='testuser', password='testpass123')
         url = reverse("home")
         response = self.client.get(url)
         self.assertContains(response, 'Klubtool')
@@ -101,6 +104,7 @@ class HomepageTests(TestCase):
 
     def test_homepage_does_not_contain_incorrect_html(self):
         """Test that home page does not contain unexpected content"""
+        self.client.login(username='testuser', password='testpass123')
         url = reverse("home")
         response = self.client.get(url)
         self.assertNotContains(response, "Hi there! I should not be on the page.")
@@ -111,13 +115,12 @@ class HomepageTests(TestCase):
         self.assertEqual(view.func.__name__, HomePageView.as_view().__name__)
     
     def test_homepage_unauthenticated_no_motion_stats(self):
-        """Test that unauthenticated users don't see motion statistics"""
+        """Test that unauthenticated users are sent to sign-in, not the dashboard"""
         url = reverse("home")
         response = self.client.get(url)
-        # Check that statistics section is not rendered
-        self.assertNotContains(response, 'motionStatusChart')
-        self.assertNotContains(response, 'motionTypeChart')
-        self.assertNotContains(response, 'Total Motions')
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("account_request_login_code"))
+
     
     def test_homepage_authenticated_no_motions_no_stats(self):
         """Test that authenticated users with no motions don't see statistics section"""
