@@ -30,46 +30,46 @@ class CustomColorsTests(TestCase):
         self.assertTrue(os.path.exists(css_path), "custom-colors.css file should exist")
     
     def test_custom_colors_css_contains_primary_color(self):
-        """Test that custom-colors.css contains the primary color #5e833c"""
+        """Test that custom-colors.css contains Dunkelgrün as primary"""
         css_path = os.path.join('static', 'css', 'custom-colors.css')
         with open(css_path, 'r') as f:
             css_content = f.read()
-        
-        self.assertIn('#5e833c', css_content, "CSS should contain primary color #5e833c")
-    
+
+        self.assertIn('#257639', css_content, "CSS should contain primary Dunkelgrün #257639")
+
     def test_custom_colors_css_contains_success_color(self):
-        """Test that custom-colors.css contains the success color #7da130"""
+        """Test that custom-colors.css contains Hellgrün"""
         css_path = os.path.join('static', 'css', 'custom-colors.css')
         with open(css_path, 'r') as f:
             css_content = f.read()
-        
-        self.assertIn('#7da130', css_content, "CSS should contain success color #7da130")
-    
+
+        self.assertIn('#56af31', css_content, "CSS should contain Hellgrün #56af31")
+
     def test_custom_colors_css_contains_warning_color(self):
-        """Test that custom-colors.css contains the softer warning accent"""
+        """Test that custom-colors.css contains Gelb headline accent"""
         css_path = os.path.join('static', 'css', 'custom-colors.css')
         with open(css_path, 'r') as f:
             css_content = f.read()
-        
-        self.assertIn('#d4a017', css_content, "CSS should contain warning color #d4a017")
-    
+
+        self.assertIn('#ffed00', css_content, "CSS should contain Gelb #ffed00")
+
     def test_custom_colors_css_contains_danger_color(self):
-        """Test that custom-colors.css contains the danger color #ce2c77"""
+        """Test that custom-colors.css uses a non-brand red for danger"""
         css_path = os.path.join('static', 'css', 'custom-colors.css')
         with open(css_path, 'r') as f:
             css_content = f.read()
-        
-        self.assertIn('#ce2c77', css_content, "CSS should contain danger color #ce2c77")
-    
+
+        self.assertIn('#b91c1c', css_content, "CSS should contain danger color #b91c1c")
+
     def test_custom_colors_css_contains_navbar_styling(self):
-        """Test that custom-colors.css uses light navbar chrome"""
+        """Test that custom-colors.css uses Dunkelgrün navbar chrome"""
         css_path = os.path.join('static', 'css', 'custom-colors.css')
         with open(css_path, 'r') as f:
             css_content = f.read()
-        
-        self.assertIn('.navbar {', css_content, "CSS should contain navbar styling")
-        self.assertIn('var(--kt-surface)', css_content, "Navbar should use light surface token")
-        self.assertNotIn('background-color: #7da130', css_content, "Navbar should not use solid green bar")
+
+        self.assertIn('.navbar.kt-navbar', css_content, "CSS should contain kt-navbar styling")
+        self.assertIn('var(--gruene-dunkelgruen)', css_content, "Navbar should use Dunkelgrün")
+        self.assertIn('var(--gruene-gelb)', css_content, "Navbar should use Gelb active underline")
     
     def test_custom_colors_css_contains_css_variables(self):
         """Test that custom-colors.css contains CSS custom properties"""
@@ -108,7 +108,8 @@ class CustomColorsTests(TestCase):
         self.assertLess(custom_colors_pos, base_css_pos, "custom-colors.css should load before base.css")
     
     def test_home_page_loads_with_custom_colors(self):
-        """Test that home page loads successfully with custom colors"""
+        """Test that home page loads successfully with custom colors when authenticated"""
+        self.client.login(username='testuser', password='testpass123')
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'custom-colors.css')
@@ -179,25 +180,23 @@ class CustomColorsTests(TestCase):
         self.assertIn('.form-select:focus', css_content, "CSS should contain .form-select:focus styling")
     
     def test_custom_colors_css_contains_navbar_text_colors(self):
-        """Test that custom-colors.css contains light navbar text colors"""
+        """Test that custom-colors.css contains white-on-green navbar text"""
         css_path = os.path.join('static', 'css', 'custom-colors.css')
         with open(css_path, 'r') as f:
             css_content = f.read()
-        
-        self.assertIn('.navbar-brand {', css_content, "CSS should contain .navbar-brand styling")
-        self.assertIn('.navbar-nav .nav-link {', css_content, "CSS should contain .navbar-nav .nav-link styling")
-        self.assertIn('var(--kt-text)', css_content, "CSS should use dark text token for navbar brand")
-        self.assertIn('var(--kt-muted)', css_content, "CSS should use muted text token for nav links")
+
+        self.assertIn('.navbar.kt-navbar .navbar-brand', css_content)
+        self.assertIn('.navbar.kt-navbar .navbar-nav .nav-link', css_content)
+        self.assertIn('color: #fff !important', css_content)
     
     def test_custom_colors_css_contains_dropdown_styling(self):
         """Test that custom-colors.css contains dropdown menu styling"""
         css_path = os.path.join('static', 'css', 'custom-colors.css')
         with open(css_path, 'r') as f:
             css_content = f.read()
-        
-        # Check for dropdown styling
-        self.assertIn('.navbar .dropdown-menu {', css_content, "CSS should contain dropdown menu styling")
-        self.assertIn('.navbar .dropdown-item {', css_content, "CSS should contain dropdown item styling")
+
+        self.assertIn('.navbar.kt-navbar .dropdown-menu', css_content)
+        self.assertIn('.navbar.kt-navbar .dropdown-item', css_content)
     
     def test_custom_colors_css_contains_hover_effects(self):
         """Test that custom-colors.css contains hover effects"""
@@ -235,7 +234,7 @@ class CustomColorsTests(TestCase):
         with open(css_path, 'r') as f:
             css_content = f.read()
         
-        expected_colors = ['#5e833c', '#7da130', '#d4a017', '#ce2c77', '#f4f3ef']
+        expected_colors = ['#257639', '#56af31', '#ffed00', '#e6007e', '#f7f6f2', '#b91c1c']
         
         for color in expected_colors:
             with self.subTest(color=color):
@@ -276,10 +275,11 @@ class CustomColorsTests(TestCase):
         css_path = os.path.join('static', 'css', 'custom-colors.css')
         with open(css_path, 'r') as f:
             css_content = f.read()
-        
-        self.assertIn('.navbar', css_content, "CSS should contain navbar styling")
-        self.assertIn('.navbar-nav .nav-link', css_content, "CSS should style navbar links")
-        self.assertIn('.navbar .dropdown-item', css_content, "CSS should contain dropdown item styling")
+
+        self.assertIn('.navbar.kt-navbar', css_content)
+        self.assertIn('.navbar.kt-navbar .navbar-nav .nav-link', css_content)
+        self.assertIn('.navbar.kt-navbar .dropdown-item', css_content)
+        self.assertIn('.badge-stoerer', css_content)
     
     def test_custom_colors_css_contains_button_text_colors(self):
         """Test that custom-colors.css contains button text color overrides"""
@@ -301,8 +301,8 @@ class CustomColorsTests(TestCase):
         # Check for primary color and canvas footer styling
         self.assertIn('--bs-primary:', css_content, "CSS should define primary color")
         self.assertIn('.footer', css_content, "CSS should contain footer styling")
-        self.assertIn('#f4f3ef', css_content, "Footer should use canvas background #f4f3ef")
-        self.assertIn('var(--bs-primary)', css_content, "CSS should use primary variable")
+        self.assertIn('var(--kt-canvas)', css_content, "Footer should use canvas background token")
+        self.assertIn('var(--gruene-hellgruen)', css_content, "Footer should use Hellgrün top border")
 
     def test_card_list_group_items_are_transparent(self):
         """Test that list items inside cards match card body background."""
@@ -328,7 +328,7 @@ class CustomColorsTests(TestCase):
         self.assertIn('dashboard-membership-card', template_content)
 
     def test_custom_colors_css_contains_theme_surface_tokens(self):
-        """Test that custom-colors.css defines melytics-like surface tokens"""
+        """Test that custom-colors.css defines CI surface tokens"""
         css_path = os.path.join('static', 'css', 'custom-colors.css')
         with open(css_path, 'r') as f:
             css_content = f.read()
@@ -336,24 +336,27 @@ class CustomColorsTests(TestCase):
         self.assertIn('--kt-canvas', css_content)
         self.assertIn('--kt-surface', css_content)
         self.assertIn('--kt-border', css_content)
+        self.assertIn('--gruene-dunkelgruen', css_content)
         self.assertNotIn('.bg-light {', css_content, "Should not hijack .bg-light with green")
 
-    def test_base_css_uses_inter_font(self):
-        """Test that base.css loads Inter instead of Nunito Sans"""
+    def test_base_css_uses_ci_fonts(self):
+        """Test that base.css uses Tahoma stack and Vollkorn for emphasis"""
         css_path = os.path.join('static', 'css', 'base.css')
         with open(css_path, 'r') as f:
             css_content = f.read()
 
-        self.assertIn('Inter', css_content, "base.css should import Inter font")
-        self.assertNotIn('Nunito Sans', css_content, "base.css should not use Nunito Sans")
+        self.assertIn('Tahoma', css_content)
+        self.assertIn('Vollkorn', css_content)
+        self.assertNotIn('Inter', css_content)
 
-    def test_base_template_uses_light_navbar(self):
-        """Test that _base.html uses navbar-light without green bg-light"""
+    def test_base_template_uses_gruene_navbar(self):
+        """Test that _base.html uses kt-navbar on navbar-light"""
         template_path = os.path.join('templates', '_base.html')
         with open(template_path, 'r') as f:
             template_content = f.read()
 
         self.assertIn('navbar-light', template_content)
+        self.assertIn('kt-navbar', template_content)
         self.assertNotIn('navbar bg-light', template_content)
         self.assertNotIn('footer bg-dark', template_content)
         self.assertIn('class="footer', template_content)
@@ -375,6 +378,7 @@ class ThemeLayoutTests(TestCase):
     def _assert_theme_chrome(self, response):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'navbar-light')
+        self.assertContains(response, 'kt-navbar')
         self.assertContains(response, 'custom-colors.css')
         self.assertContains(response, 'base.css')
         self.assertNotContains(response, 'navbar bg-light')

@@ -65,7 +65,36 @@ docker compose exec app python manage.py test --noinput --verbosity=1
 
 CI runs the same test command on the host ([`.github/workflows/test.yml`](.github/workflows/test.yml)); locally always use the `docker compose exec app` form above.
 
-5. For **UI, URL, or template** changes, also verify the flow at http://localhost.
+5. For **UI, URL, or template** changes, also verify the flow at http://localhost. Sign in first with the browser user below.
+
+## Browser login
+
+The homepage login form only asks for an email and sends a one-time code. For browser checks, use the password form at http://localhost/user/login/ so you do not need mail from the container logs.
+
+The stack must be running. Create or reset a local superuser (safe to re-run; local development only):
+
+```bash
+docker compose exec app python manage.py shell -c "
+from django.contrib.auth import get_user_model
+from allauth.account.models import EmailAddress
+User = get_user_model()
+email, password = 'agent@localhost', 'agent-browser-test'
+user, _ = User.objects.get_or_create(username='agent', defaults={'email': email})
+user.email = email
+user.is_active = user.is_staff = user.is_superuser = True
+user.set_password(password)
+user.save()
+EmailAddress.objects.update_or_create(
+    user=user, email=email,
+    defaults={'primary': True, 'verified': True},
+)
+print('browser user ready', email)
+"
+```
+
+Then open http://localhost/user/login/. The UI is German: fill **E-Mail-Adresse** with `agent@localhost`, **Passwort** with `agent-browser-test`, and submit **Anmelden**. From the homepage, the same form is behind **Mit Passwort anmelden**. Success is the authenticated home page, with the login card gone.
+
+Reuse this user for later checks. It is a superuser, so permission-gated pages are reachable. For a non-admin flow, create a second user the same way with `is_superuser=False`.
 
 ## Definition of done
 

@@ -1,27 +1,72 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@1,900&display=swap');
 
 * {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-}
-
-h1, .h1 {
-    font-size: 1.75rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--kt-text, #1e293b);
-}
-
-h2, .h2, h3, .h3, h4, .h4, h5, .h5 {
-    letter-spacing: -0.01em;
-    color: var(--kt-text, #1e293b);
+    font-family: Tahoma, "Liberation Sans", "Arial Narrow", Arial, sans-serif;
 }
 
 body {
     display: flex;
     flex-direction: column;
-    background-color: var(--kt-canvas, #f4f3ef);
-    color: var(--kt-text, #1e293b);
+    background-color: var(--kt-canvas, #f7f6f2);
+    color: var(--kt-text, #1a1a1a);
+    line-height: 1.3;
     -webkit-font-smoothing: antialiased;
+}
+
+h1, .h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--gruene-dunkelgruen, #257639);
+    text-transform: none;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+}
+
+h1::after,
+.h1::after {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: 5px;
+    background-color: var(--gruene-gelb, #ffed00);
+    margin-top: 0.5rem;
+}
+
+/* Page headers in flex rows: accent on title only */
+.d-flex > h1::after,
+.d-flex > .h1::after,
+.d-flex > div > h1::after {
+    margin-top: 0.5rem;
+}
+
+h2, .h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--gruene-dunkelgruen, #257639);
+    padding-bottom: 0.35rem;
+    border-bottom: 3px solid var(--gruene-hellgruen, #56af31);
+    margin-bottom: 0.75rem;
+}
+
+h3, .h3, h4, .h4, h5, .h5 {
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--gruene-dunkelgruen, #257639);
+}
+
+p, .form-text, .card-text {
+    line-height: 1.3;
+}
+
+.lead.text-gruene-emphasis,
+.home-lead {
+    font-family: "Vollkorn", Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 900;
+    color: var(--kt-text, #1a1a1a);
+    line-height: 1.3;
 }
 
 .form-white.input-group > .form-control:focus {
@@ -68,9 +113,9 @@ html {
 .color-demo {
     padding: 20px;
     margin: 10px 0;
-    border-radius: var(--kt-radius-sm, 0.5rem);
+    border-radius: var(--kt-radius-sm, 2px);
     text-align: center;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 /* Monthly calendar */
@@ -87,16 +132,16 @@ html {
 }
 
 table.calendar-month-table td.calendar-day.calendar-day-today {
-    background-color: rgba(var(--bs-success-rgb), 0.12) !important;
+    background-color: rgba(var(--gruene-hellgruen-rgb), 0.18) !important;
 }
 
 table.calendar-month-table td.calendar-day.calendar-day-has-events {
-    background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
+    background-color: rgba(var(--gruene-dunkelgruen-rgb), 0.1) !important;
     cursor: pointer;
 }
 
 table.calendar-month-table td.calendar-day.calendar-day-today.calendar-day-has-events {
-    background-color: rgba(var(--bs-success-rgb), 0.18) !important;
+    background-color: rgba(var(--gruene-hellgruen-rgb), 0.28) !important;
 }
 
 .calendar-day-num {
@@ -113,8 +158,8 @@ table.calendar-month-table td.calendar-day.calendar-day-today.calendar-day-has-e
 .calendar-loading-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(244, 243, 239, 0.85);
-    border-radius: var(--kt-radius, 0.75rem);
+    background: rgba(247, 246, 242, 0.9);
+    border-radius: var(--kt-radius, 2px);
 }
 
 .calendar-events-popup {
@@ -123,15 +168,15 @@ table.calendar-month-table td.calendar-day.calendar-day-today.calendar-day-has-e
     max-width: 320px;
     padding: 0.75rem 1rem;
     background: var(--kt-surface, #fff);
-    border: 1px solid var(--kt-border, rgba(15, 23, 42, 0.08));
-    border-radius: var(--kt-radius-sm, 0.5rem);
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+    border: 1px solid var(--kt-border, rgba(26, 26, 26, 0.1));
+    border-radius: var(--kt-radius-sm, 2px);
+    box-shadow: 0 4px 16px rgba(26, 26, 26, 0.1);
     pointer-events: auto;
 }
 
 .calendar-popup-event {
     padding: 0.35rem 0;
-    border-bottom: 1px solid var(--kt-border, rgba(15, 23, 42, 0.08));
+    border-bottom: 1px solid var(--kt-border, rgba(26, 26, 26, 0.1));
     font-size: 0.875rem;
 }
 

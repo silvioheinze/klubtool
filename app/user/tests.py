@@ -864,6 +864,42 @@ class PasswordResetEmailTests(TestCase):
         self.assertIn('password/reset/key', body, 'Body should contain reset link')
 
 
+class PasswordResetTemplateTests(TestCase):
+    """Password reset pages use site layout, not django-allauth defaults."""
+
+    def setUp(self):
+        self.client = Client()
+
+    def _assert_site_layout(self, content):
+        self.assertIn('bootstrap.min.css', content)
+        self.assertIn('kt-navbar', content)
+        self.assertIn('class="card"', content)
+        self.assertNotIn('<strong>Menü</strong>', content)
+
+    def test_password_reset_get_uses_site_layout(self):
+        response = self.client.get(reverse('account_reset_password'))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self._assert_site_layout(content)
+        self.assertIn('password/reset/', content)
+
+    def test_password_reset_done_uses_site_layout(self):
+        response = self.client.get(reverse('account_reset_password_done'))
+        self.assertEqual(response.status_code, 200)
+        self._assert_site_layout(response.content.decode())
+
+    def test_password_reset_from_key_invalid_uses_site_layout(self):
+        url = reverse('account_reset_password_from_key', kwargs={'uidb36': 'bogus', 'key': 'invalid-key'})
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self._assert_site_layout(response.content.decode())
+
+    def test_password_reset_from_key_done_uses_site_layout(self):
+        response = self.client.get(reverse('account_reset_password_from_key_done'))
+        self.assertEqual(response.status_code, 200)
+        self._assert_site_layout(response.content.decode())
+
+
 class UserConfirmDeleteTemplateTests(TestCase):
     """Test cases for user confirm delete template"""
     
@@ -1387,7 +1423,7 @@ class UserRegistrationTests(TestCase):
         self.assertTrue('Confirm Password' in response_text or 'Passwort bestätigen' in response_text)
     
     def test_registration_success_redirect(self):
-        """Test that successful registration redirects to home page"""
+        """Successful registration targets home; anonymous users continue to sign-in"""
         form_data = {
             'email': 'newuser@example.com',
             'first_name': 'New',
@@ -1395,16 +1431,12 @@ class UserRegistrationTests(TestCase):
             'password1': 'testpass123',
             'password2': 'testpass123'
         }
-        
+
         response = self.client.post(reverse('user-signup'), form_data, follow=True)
-        
-        # Should redirect to home page
+
         self.assertEqual(response.status_code, 200)
-        response_text = response.content.decode()
-        self.assertTrue(
-            'Welcome' in response_text or 'Willkommen' in response_text,
-            "Home page should show welcome message"
-        )
+        self.assertEqual(response.redirect_chain[0][0], reverse('home'))
+        self.assertEqual(response.request['PATH_INFO'], reverse('account_request_login_code'))
 
 
 class UserRemoveViewTests(TestCase):
@@ -1629,8 +1661,7 @@ class PasswordlessLoginTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn('_auth_user_id', self.client.session)
 
-    def test_homepage_shows_email_only_login(self):
+    def test_homepage_redirects_anonymous_to_login_code(self):
         response = self.client.get(reverse('home'))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'name="email"')
-        self.assertNotContains(response, 'name="password"')
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse('account_request_login_code'))

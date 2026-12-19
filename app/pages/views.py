@@ -25,6 +25,11 @@ class HelpPageView(TemplateView):
 class HomePageView(TemplateView):
     template_name = "home.html"
 
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect(reverse('account_request_login_code'))
+        return super().dispatch(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['host'] = self.request.get_host()
@@ -77,18 +82,6 @@ class HomePageView(TemplateView):
                 context['group_memberships'] = []
                 context['districts_from_memberships'] = []
                 context['councils_from_memberships'] = []
-        else:
-            context['group_memberships'] = []
-            context['districts_from_memberships'] = []
-            context['councils_from_memberships'] = []
-            # Email sign-in form for unauthenticated users
-            from allauth.account.forms import RequestLoginCodeForm
-            from django.contrib.auth import REDIRECT_FIELD_NAME
-            from django.urls import reverse as reverse_fn
-            context['login_form'] = RequestLoginCodeForm()
-            context['redirect_field_name'] = REDIRECT_FIELD_NAME
-            context['redirect_field_value'] = reverse('home')
-        
         # Personal calendar: sessions (council + committee) and group meetings (always when authenticated)
         if self.request.user.is_authenticated:
             try:
