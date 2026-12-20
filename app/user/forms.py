@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm, AuthenticationForm
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
-from .models import Role
+from .models import Role, SystemSettings
 
 CustomUser = get_user_model()
 
@@ -335,3 +335,33 @@ class AdminUserCreationForm(forms.ModelForm):
         if commit:
             user.save()
         return user
+
+
+class SystemSettingsForm(forms.ModelForm):
+    """Form for the public admin contact shown on the privacy page."""
+
+    class Meta:
+        model = SystemSettings
+        fields = ['admin_contact_name', 'admin_contact_email']
+        widgets = {
+            'admin_contact_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'admin_contact_email': forms.EmailInput(attrs={'class': 'form-control'}),
+        }
+        labels = {
+            'admin_contact_name': _('Name'),
+            'admin_contact_email': _('Email'),
+        }
+        help_texts = {
+            'admin_contact_name': _('Name of the administrator responsible for this installation'),
+            'admin_contact_email': _('Email address shown on the privacy page'),
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        name = (cleaned_data.get('admin_contact_name') or '').strip()
+        email = (cleaned_data.get('admin_contact_email') or '').strip()
+        cleaned_data['admin_contact_name'] = name
+        cleaned_data['admin_contact_email'] = email
+        if bool(name) != bool(email):
+            raise forms.ValidationError(_('Enter both a name and an email address for the admin contact.'))
+        return cleaned_data

@@ -22,8 +22,8 @@ from allauth.account.forms import RequestLoginCodeForm
 from user.login_links import consume_magic_link_token
 from user.email_verification import ensure_primary_email_address, sync_email_change
 
-from .forms import CustomUserCreationForm, CustomUserEditForm, RoleForm, RoleFilterForm, LanguageSelectionForm, UserSettingsForm, AdminUserCreationForm
-from .models import Role, CalendarSubscriptionToken, McpToken
+from .forms import CustomUserCreationForm, CustomUserEditForm, RoleForm, RoleFilterForm, LanguageSelectionForm, UserSettingsForm, AdminUserCreationForm, SystemSettingsForm
+from .models import Role, CalendarSubscriptionToken, McpToken, SystemSettings
 
 CustomUser = get_user_model()
 
@@ -389,7 +389,15 @@ class AdminSettingsView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
         return self.request.user.is_superuser
 
     def post(self, request, *args, **kwargs):
-        """Handle POST request for sending test email"""
+        """Handle POST request for saving admin contact or sending test email"""
+        if 'save_admin_contact' in request.POST:
+            form = SystemSettingsForm(request.POST, instance=SystemSettings.load())
+            if form.is_valid():
+                form.save()
+                messages.success(request, _("Admin contact saved."))
+                return redirect('admin-settings')
+            return self.render_to_response(self.get_context_data(admin_contact_form=form))
+
         if 'send_test_email' in request.POST:
             user = request.user
             if not user.email:
@@ -432,6 +440,8 @@ class AdminSettingsView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
         context['user'] = self.request.user
         # Add email backend info for display
         context['email_backend'] = settings.EMAIL_BACKEND.split('.')[-2] if hasattr(settings, 'EMAIL_BACKEND') else 'Not configured'
+        if 'admin_contact_form' not in context:
+            context['admin_contact_form'] = SystemSettingsForm(instance=SystemSettings.load())
         return context
 
 
