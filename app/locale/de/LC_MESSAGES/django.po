@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 00:32+0100\n"
+"POT-Creation-Date: 2026-12-21 00:52+0100\n"
 "PO-Revision-Date: 2026-03-24 15:33+0100\n"
 "Last-Translator: Silvio Heinze <s.heinze@dataplexity.eu>\n"
 "Language-Team: \n"
@@ -25,9 +25,9 @@ msgstr ""
 #: district/forms.py:23 motion/forms.py:453 motion/forms.py:490
 #: templates/district/district_events_list_partial.html:4
 #: templates/district/event_detail.html:67
-#: templates/motion/inquiry_detail.html:64
+#: templates/motion/inquiry_detail.html:59
 #: templates/motion/inquiry_form.html:159 templates/motion/inquiry_list.html:91
-#: templates/motion/motion_detail.html:63 templates/motion/motion_form.html:160
+#: templates/motion/motion_detail.html:58 templates/motion/motion_form.html:160
 #: templates/motion/motion_list.html:101
 msgid "Tags"
 msgstr "Schlagwörter"
@@ -776,11 +776,11 @@ msgstr ""
 #: templates/group/meeting_detail.html:566
 #: templates/group/meeting_minutes_export_pdf.html:35
 #: templates/motion/inquiry_confirm_delete.html:44
-#: templates/motion/inquiry_detail.html:55
+#: templates/motion/inquiry_detail.html:50
 #: templates/motion/inquiry_form.html:34 templates/motion/inquiry_form.html:221
 #: templates/motion/inquiry_list.html:151
 #: templates/motion/motion_confirm_delete.html:44
-#: templates/motion/motion_detail.html:49 templates/motion/motion_form.html:34
+#: templates/motion/motion_detail.html:44 templates/motion/motion_form.html:34
 #: templates/motion/motion_form.html:222 templates/motion/motion_list.html:161
 #: templates/pages/personal_calendar_export_pdf.html:18
 msgid "Title"
@@ -900,11 +900,11 @@ msgstr "Tagesordnung oder weitere Infos"
 #: templates/group/member_confirm_delete.html:61
 #: templates/group/member_detail.html:94 templates/group/member_list.html:46
 #: templates/motion/inquiry_confirm_delete.html:47
-#: templates/motion/inquiry_detail.html:99
+#: templates/motion/inquiry_detail.html:94
 #: templates/motion/inquiry_list.html:73 templates/motion/inquiry_list.html:152
 #: templates/motion/inquiry_status_confirm_delete.html:41
 #: templates/motion/motion_confirm_delete.html:47
-#: templates/motion/motion_detail.html:85 templates/motion/motion_list.html:83
+#: templates/motion/motion_detail.html:80 templates/motion/motion_list.html:83
 #: templates/motion/motion_list.html:162
 #: templates/motion/motion_status_confirm_delete.html:41
 #: templates/user/list.html:42 templates/user/list.html:85
@@ -1105,7 +1105,7 @@ msgstr "Keine Stimme"
 
 #: motion/forms.py:500 motion/models.py:231 motion/models.py:236
 #: motion/models.py:331 motion/models.py:340 motion/models.py:571
-#: templates/motion/motion_detail.html:340
+#: templates/motion/motion_detail.html:343
 #: templates/motion/motion_status_change.html:254
 #: templates/motion/motion_vote.html:150
 msgid "Approve"
@@ -1113,8 +1113,8 @@ msgstr "Zustimmen"
 
 #: motion/forms.py:501 motion/models.py:232 motion/models.py:237
 #: motion/models.py:333 motion/models.py:342 motion/models.py:572
-#: templates/motion/motion_detail.html:343
-#: templates/motion/motion_detail.html:369
+#: templates/motion/motion_detail.html:346
+#: templates/motion/motion_detail.html:372
 #: templates/motion/motion_status_change.html:255
 #: templates/motion/motion_vote.html:151
 msgid "Reject"
@@ -1181,11 +1181,11 @@ msgstr "Abstimmungssitzungen"
 
 #: motion/forms.py:909 templates/district/session_cancel_confirm.html:40
 #: templates/motion/inquiry_confirm_delete.html:53
-#: templates/motion/inquiry_detail.html:88
+#: templates/motion/inquiry_detail.html:83
 #: templates/motion/inquiry_form.html:94 templates/motion/inquiry_form.html:224
 #: templates/motion/inquiry_list.html:79
 #: templates/motion/motion_confirm_delete.html:56
-#: templates/motion/motion_detail.html:74 templates/motion/motion_form.html:93
+#: templates/motion/motion_detail.html:69 templates/motion/motion_form.html:93
 #: templates/motion/motion_form.html:226 templates/motion/motion_list.html:89
 #: templates/motion/motion_status_change.html:142
 msgid "Session"
@@ -1232,8 +1232,8 @@ msgstr "Die Datei darf maximal 20 MB groß sein."
 
 #: motion/migrations/0038_motion_inquiry_file_number.py:20
 #: motion/migrations/0038_motion_inquiry_file_number.py:31 motion/models.py:67
-#: motion/models.py:612 templates/motion/inquiry_detail.html:59
-#: templates/motion/inquiry_form.html:48 templates/motion/motion_detail.html:53
+#: motion/models.py:612 templates/motion/inquiry_detail.html:54
+#: templates/motion/inquiry_form.html:48 templates/motion/motion_detail.html:48
 #: templates/motion/motion_form.html:48
 msgid "Aktenzahl"
 msgstr "Aktenzahl"
@@ -1242,10 +1242,10 @@ msgstr "Aktenzahl"
 #: templates/district/committee_motions_list_partial.html:25
 #: templates/district/session_detail.html:147
 #: templates/district/session_detail.html:256
-#: templates/motion/inquiry_detail.html:102
+#: templates/motion/inquiry_detail.html:97
 #: templates/motion/inquiry_list.html:166
 #: templates/motion/inquiry_status_change.html:36
-#: templates/motion/motion_detail.html:88 templates/motion/motion_list.html:176
+#: templates/motion/motion_detail.html:83 templates/motion/motion_list.html:176
 msgid "Draft"
 msgstr "Entwurf"
 
@@ -1253,17 +1253,17 @@ msgstr "Entwurf"
 #: templates/district/committee_motions_list_partial.html:27
 #: templates/district/session_detail.html:149
 #: templates/district/session_detail.html:258
-#: templates/motion/inquiry_detail.html:104
+#: templates/motion/inquiry_detail.html:99
 #: templates/motion/inquiry_list.html:168
 #: templates/motion/inquiry_status_change.html:38
-#: templates/motion/motion_detail.html:90 templates/motion/motion_list.html:178
+#: templates/motion/motion_detail.html:85 templates/motion/motion_list.html:178
 msgid "Submitted"
 msgstr "Eingereicht"
 
 #: motion/models.py:43
 #: templates/district/committee_motions_list_partial.html:29
 #: templates/district/session_detail.html:151
-#: templates/motion/motion_detail.html:92 templates/motion/motion_list.html:180
+#: templates/motion/motion_detail.html:87 templates/motion/motion_list.html:180
 msgid "Tabled"
 msgstr "Zugelassen"
 
@@ -1272,11 +1272,11 @@ msgstr "Zugelassen"
 #: templates/district/committee_motions_list_partial.html:31
 #: templates/district/session_detail.html:153
 #: templates/district/session_detail.html:260
-#: templates/motion/inquiry_detail.html:106
+#: templates/motion/inquiry_detail.html:101
 #: templates/motion/inquiry_list.html:170
 #: templates/motion/inquiry_status_change.html:40
-#: templates/motion/motion_detail.html:94
-#: templates/motion/motion_detail.html:346
+#: templates/motion/motion_detail.html:89
+#: templates/motion/motion_detail.html:349
 #: templates/motion/motion_list.html:182
 #: templates/motion/motion_vote_confirm_delete.html:45
 msgid "Refer to Committee"
@@ -1285,14 +1285,14 @@ msgstr "An Ausschuss verweisen"
 #: motion/models.py:45
 #: templates/district/committee_motions_list_partial.html:33
 #: templates/district/session_detail.html:155
-#: templates/motion/motion_detail.html:96 templates/motion/motion_list.html:184
+#: templates/motion/motion_detail.html:91 templates/motion/motion_list.html:184
 msgid "Refer to Committee (no majority)"
 msgstr "An Ausschuss verweisen"
 
 #: motion/models.py:46
 #: templates/district/committee_motions_list_partial.html:35
 #: templates/district/session_detail.html:157
-#: templates/motion/motion_detail.html:98 templates/motion/motion_list.html:186
+#: templates/motion/motion_detail.html:93 templates/motion/motion_list.html:186
 msgid "Voted upon in Committee"
 msgstr "Kommissionen und Ausschüsse"
 
@@ -1301,8 +1301,8 @@ msgstr "Kommissionen und Ausschüsse"
 #: templates/district/session_detail.html:159
 #: templates/district/session_detail.html:305
 #: templates/district/session_detail.html:330
-#: templates/motion/motion_detail.html:100
-#: templates/motion/motion_detail.html:356
+#: templates/motion/motion_detail.html:95
+#: templates/motion/motion_detail.html:359
 #: templates/motion/motion_list.html:188
 msgid "Voted in Committee/Commission"
 msgstr "Im Ausschuss/Kommission abgestimmt"
@@ -1311,11 +1311,10 @@ msgstr "Im Ausschuss/Kommission abgestimmt"
 #: templates/district/committee_motions_list_partial.html:39
 #: templates/district/session_detail.html:161
 #: templates/district/session_detail.html:262
-#: templates/motion/inquiry_detail.html:108
+#: templates/motion/inquiry_detail.html:103
 #: templates/motion/inquiry_list.html:172
 #: templates/motion/inquiry_status_change.html:42
-#: templates/motion/motion_detail.html:102
-#: templates/motion/motion_list.html:190
+#: templates/motion/motion_detail.html:97 templates/motion/motion_list.html:190
 msgid "Approved"
 msgstr "Angenommen"
 
@@ -1323,11 +1322,10 @@ msgstr "Angenommen"
 #: templates/district/committee_motions_list_partial.html:41
 #: templates/district/session_detail.html:163
 #: templates/district/session_detail.html:264
-#: templates/motion/inquiry_detail.html:110
+#: templates/motion/inquiry_detail.html:105
 #: templates/motion/inquiry_list.html:174
 #: templates/motion/inquiry_status_change.html:44
-#: templates/motion/motion_detail.html:104
-#: templates/motion/motion_list.html:192
+#: templates/motion/motion_detail.html:99 templates/motion/motion_list.html:192
 msgid "Rejected"
 msgstr "Abgelehnt"
 
@@ -1335,10 +1333,10 @@ msgstr "Abgelehnt"
 #: templates/district/committee_motions_list_partial.html:43
 #: templates/district/session_detail.html:165
 #: templates/district/session_detail.html:268
-#: templates/motion/inquiry_detail.html:114
+#: templates/motion/inquiry_detail.html:109
 #: templates/motion/inquiry_list.html:178
 #: templates/motion/inquiry_status_change.html:48
-#: templates/motion/motion_detail.html:106
+#: templates/motion/motion_detail.html:101
 #: templates/motion/motion_list.html:194
 msgid "Withdrawn"
 msgstr "Zurückgezogen"
@@ -1347,10 +1345,10 @@ msgstr "Zurückgezogen"
 #: templates/district/committee_motions_list_partial.html:45
 #: templates/district/session_detail.html:167
 #: templates/district/session_detail.html:270
-#: templates/motion/inquiry_detail.html:116
+#: templates/motion/inquiry_detail.html:111
 #: templates/motion/inquiry_list.html:180
 #: templates/motion/inquiry_status_change.html:50
-#: templates/motion/motion_detail.html:108
+#: templates/motion/motion_detail.html:103
 #: templates/motion/motion_list.html:196
 msgid "Nicht zugelassen"
 msgstr "Nicht zugelassen"
@@ -1359,10 +1357,10 @@ msgstr "Nicht zugelassen"
 #: templates/district/committee_motions_list_partial.html:47
 #: templates/district/session_detail.html:169
 #: templates/district/session_detail.html:266
-#: templates/motion/inquiry_detail.html:112
+#: templates/motion/inquiry_detail.html:107
 #: templates/motion/inquiry_list.html:176
 #: templates/motion/inquiry_status_change.html:46
-#: templates/motion/motion_detail.html:110
+#: templates/motion/motion_detail.html:105
 #: templates/motion/motion_list.html:198
 msgid "Answered"
 msgstr "Beantwortet"
@@ -1370,7 +1368,7 @@ msgstr "Beantwortet"
 #: motion/models.py:53
 #: templates/district/committee_motions_list_partial.html:49
 #: templates/district/session_detail.html:171
-#: templates/motion/motion_detail.html:119
+#: templates/motion/motion_detail.html:114
 #: templates/motion/motion_list.html:200
 msgid "Declared done"
 msgstr "Für erledigt erklärt"
@@ -1378,7 +1376,7 @@ msgstr "Für erledigt erklärt"
 #: motion/models.py:54
 #: templates/district/committee_motions_list_partial.html:51
 #: templates/district/session_detail.html:173
-#: templates/motion/motion_detail.html:121
+#: templates/motion/motion_detail.html:116
 #: templates/motion/motion_list.html:202
 msgid "Deleted"
 msgstr "Löschen"
@@ -1420,10 +1418,10 @@ msgstr "Erste Stimmen aufzeichnen"
 msgid "Abstain"
 msgstr "Enthalten"
 
-#: motion/models.py:574 templates/motion/motion_detail.html:333
-#: templates/motion/motion_detail.html:349
-#: templates/motion/motion_detail.html:359
-#: templates/motion/motion_detail.html:366
+#: motion/models.py:574 templates/motion/motion_detail.html:336
+#: templates/motion/motion_detail.html:352
+#: templates/motion/motion_detail.html:362
+#: templates/motion/motion_detail.html:369
 msgid "Withdraw"
 msgstr "Zurückziehen"
 
@@ -1931,7 +1929,7 @@ msgstr "Wirklich abmelden?"
 #: templates/group/member_list.html:196
 #: templates/motion/inquiry_attachment.html:75
 #: templates/motion/inquiry_confirm_delete.html:93
-#: templates/motion/inquiry_detail.html:164
+#: templates/motion/inquiry_detail.html:158
 #: templates/motion/inquiry_form.html:180
 #: templates/motion/inquiry_form.html:191
 #: templates/motion/inquiry_form.html:195
@@ -1940,8 +1938,8 @@ msgstr "Wirklich abmelden?"
 #: templates/motion/motion_attachment.html:75
 #: templates/motion/motion_comment_edit.html:60
 #: templates/motion/motion_confirm_delete.html:96
-#: templates/motion/motion_detail.html:175
-#: templates/motion/motion_detail.html:647
+#: templates/motion/motion_detail.html:187
+#: templates/motion/motion_detail.html:646
 #: templates/motion/motion_form.html:181 templates/motion/motion_form.html:192
 #: templates/motion/motion_form.html:196
 #: templates/motion/motion_group_decision.html:101
@@ -2187,7 +2185,7 @@ msgstr "Name"
 #: templates/district/session_confirm_delete.html:53
 #: templates/district/session_detail.html:42
 #: templates/group/meeting_confirm_delete.html:30
-#: templates/motion/motion_detail.html:57
+#: templates/motion/motion_detail.html:52
 msgid "Type"
 msgstr "Typ"
 
@@ -2196,9 +2194,9 @@ msgstr "Typ"
 #: templates/district/committee_detail.html:144
 #: templates/district/committee_list.html:129
 #: templates/district/session_confirm_delete.html:96
-#: templates/motion/inquiry_detail.html:84
-#: templates/motion/inquiry_detail.html:95
-#: templates/motion/motion_detail.html:81
+#: templates/motion/inquiry_detail.html:79
+#: templates/motion/inquiry_detail.html:90
+#: templates/motion/motion_detail.html:76
 msgid "Not assigned"
 msgstr "Nicht zugewiesen"
 
@@ -2273,8 +2271,9 @@ msgstr ""
 #: templates/group/member_confirm_delete.html:100
 #: templates/group/member_detail.html:124 templates/group/member_list.html:49
 #: templates/motion/inquiry_confirm_delete.html:107
+#: templates/motion/inquiry_detail.html:233
 #: templates/motion/motion_confirm_delete.html:110
-#: templates/motion/motion_detail.html:320 templates/user/list.html:87
+#: templates/motion/motion_detail.html:316 templates/user/list.html:87
 #: templates/user/role_list.html:77
 msgid "Actions"
 msgstr "Aktionen"
@@ -2370,9 +2369,9 @@ msgstr "Ausschussdetails"
 #: templates/group/meeting_detail.html:234
 #: templates/group/meeting_detail.html:351
 #: templates/group/meeting_list.html:119 templates/group/member_detail.html:16
-#: templates/motion/inquiry_detail.html:29
-#: templates/motion/motion_detail.html:29
-#: templates/motion/motion_detail.html:628 templates/user/list.html:159
+#: templates/motion/inquiry_detail.html:239
+#: templates/motion/motion_detail.html:322
+#: templates/motion/motion_detail.html:627 templates/user/list.html:159
 #: templates/user/list.html:160 templates/user/role_list.html:105
 msgid "Edit"
 msgstr "Bearbeiten"
@@ -2400,7 +2399,7 @@ msgstr "Ausschusssitzungen"
 #: templates/group/group_detail.html:32 templates/group/group_detail.html:101
 #: templates/group/meeting_detail.html:127
 #: templates/group/meeting_detail.html:202 templates/group/member_list.html:34
-#: templates/motion/motion_detail.html:237
+#: templates/motion/motion_detail.html:233
 msgid "Add"
 msgstr "Hinzufügen"
 
@@ -2746,8 +2745,8 @@ msgstr "Zurück zur Sitzung"
 #: templates/group/meeting_attachment_form.html:28
 #: templates/group/meeting_attachment_form.html:90
 #: templates/group/meeting_detail.html:290
-#: templates/motion/inquiry_detail.html:234
-#: templates/motion/motion_detail.html:390
+#: templates/motion/inquiry_detail.html:254
+#: templates/motion/motion_detail.html:396
 msgid "Upload File"
 msgstr "Datei hochladen"
 
@@ -2889,7 +2888,7 @@ msgstr "Hochgeladen von"
 #: templates/district/committee_meeting_detail.html:121
 #: templates/district/event_detail.html:134
 #: templates/group/meeting_detail.html:317
-#: templates/motion/inquiry_detail.html:264
+#: templates/motion/inquiry_detail.html:277
 msgid "Download"
 msgstr "Herunterladen"
 
@@ -2938,7 +2937,7 @@ msgstr ""
 "der Sitzung teilnimmt."
 
 #: templates/district/committee_meeting_detail.html:214
-#: templates/motion/motion_detail.html:646 templates/user/edit.html:134
+#: templates/motion/motion_detail.html:645 templates/user/edit.html:134
 msgid "Save"
 msgstr "Speichern"
 
@@ -3005,8 +3004,8 @@ msgstr "Notizen"
 #: templates/group/member_form.html:181
 #: templates/motion/_wortmeldung_editor.html:17
 #: templates/motion/_wortmeldung_editor.html:101
-#: templates/motion/inquiry_detail.html:270
-#: templates/motion/motion_detail.html:411
+#: templates/motion/inquiry_detail.html:283
+#: templates/motion/motion_detail.html:410
 msgid "Remove"
 msgstr "Entfernen"
 
@@ -3095,7 +3094,7 @@ msgstr "Noch keine Mitgliedschaftsperioden erfasst."
 #: templates/group/group_list.html:55
 #: templates/group/member_confirm_delete.html:53
 #: templates/group/member_detail.html:52 templates/motion/inquiry_list.html:85
-#: templates/motion/motion_detail.html:561 templates/motion/motion_list.html:95
+#: templates/motion/motion_detail.html:560 templates/motion/motion_list.html:95
 #: templates/motion/motion_status_change.html:216
 #: templates/motion/motion_status_change.html:247
 #: templates/motion/motion_vote.html:129
@@ -3392,7 +3391,7 @@ msgstr "Bist du sicher, dass du diesen Rat löschen möchtest?"
 #: templates/group/meeting_detail.html:237
 #: templates/group/meeting_detail.html:323
 #: templates/group/meeting_list.html:123
-#: templates/motion/motion_detail.html:631 templates/user/list.html:183
+#: templates/motion/motion_detail.html:630 templates/user/list.html:183
 #: templates/user/role_list.html:110 templates/user/role_list.html:115
 #: user/stats.py:27
 msgid "Delete"
@@ -4061,8 +4060,8 @@ msgstr "Mach deine erste Party, um loszulegen."
 #: templates/district/session_confirm_delete.html:19
 #: templates/district/session_invitation_form.html:20
 #: templates/district/session_minutes_form.html:20
-#: templates/motion/inquiry_detail.html:34
-#: templates/motion/motion_detail.html:33
+#: templates/motion/inquiry_detail.html:29
+#: templates/motion/motion_detail.html:28
 msgid "Back to Session"
 msgstr "Zurück zur Sitzung"
 
@@ -4283,15 +4282,15 @@ msgid "Session Attachments"
 msgstr "Sitzungsanhänge"
 
 #: templates/district/session_detail.html:576
-#: templates/motion/inquiry_detail.html:267
-#: templates/motion/motion_detail.html:409
+#: templates/motion/inquiry_detail.html:280
+#: templates/motion/motion_detail.html:408
 #, fuzzy
 #| msgid "Meeting Attachments"
 msgid "Remove this attachment?"
 msgstr "Soll dieser Anhang entfernt werden?"
 
 #: templates/district/session_detail.html:578
-#: templates/motion/motion_detail.html:411
+#: templates/motion/motion_detail.html:410
 #, fuzzy
 #| msgid "Meeting Attachments"
 msgid "Remove attachment"
@@ -5860,6 +5859,7 @@ msgid "Loading…"
 msgstr "Lade…"
 
 #: templates/motion/_wortmeldung_editor.html:8
+#: templates/motion/inquiry_detail.html:221
 #: templates/motion/inquiry_form.html:142 templates/motion/motion_form.html:142
 #, fuzzy
 msgid "Wortmeldung"
@@ -5935,15 +5935,14 @@ msgid "Submitted Date"
 msgstr "Eingereicht"
 
 #: templates/motion/inquiry_confirm_delete.html:77
-#: templates/motion/inquiry_detail.html:126
-#: templates/motion/inquiry_detail.html:137
-#: templates/motion/inquiry_detail.html:156
+#: templates/motion/inquiry_detail.html:123
+#: templates/motion/inquiry_detail.html:150
 #: templates/motion/inquiry_form.html:222
 msgid "Inquiry Text"
 msgstr "Anfragetext"
 
 #: templates/motion/inquiry_confirm_delete.html:83
-#: templates/motion/inquiry_detail.html:200
+#: templates/motion/inquiry_detail.html:194
 #: templates/motion/inquiry_form.html:73 templates/motion/inquiry_form.html:223
 msgid "Answer"
 msgstr "Antwort"
@@ -5966,91 +5965,89 @@ msgstr "Sitzung anzeigen"
 msgid "Inquiry"
 msgstr "Anfrage"
 
-#: templates/motion/inquiry_detail.html:38
+#: templates/motion/inquiry_detail.html:33
 msgid "Back to Inquirys"
 msgstr "Zurück zu den Anfragen"
 
-#: templates/motion/inquiry_detail.html:49
+#: templates/motion/inquiry_detail.html:44
 msgid "Inquiry Information"
 msgstr "Anfrageinformation"
 
-#: templates/motion/inquiry_detail.html:75
+#: templates/motion/inquiry_detail.html:70
 #: templates/motion/inquiry_form.html:125
 #: templates/motion/inquiry_form.html:225
-#: templates/motion/motion_detail.html:216
+#: templates/motion/motion_detail.html:125
 #: templates/motion/motion_form.html:124 templates/motion/motion_form.html:227
 msgid "Supporting Parties"
 msgstr "Einbringende Partei(en)"
 
-#: templates/motion/inquiry_detail.html:128
-#: templates/motion/motion_detail.html:133
+#: templates/motion/inquiry_detail.html:126
+#: templates/motion/motion_detail.html:145
 msgid "New version"
 msgstr "Neue Version"
 
-#: templates/motion/inquiry_detail.html:143
+#: templates/motion/inquiry_detail.html:137
 msgid "No inquiry text has been added yet."
 msgstr "Es wurde noch kein Anfragetext hinzugefügt."
 
-#: templates/motion/inquiry_detail.html:145
+#: templates/motion/inquiry_detail.html:139
 msgid "Use “New version” to add inquiry text."
 msgstr "Nutzen Sie „Neue Version“, um Anfragetext hinzuzufügen."
 
-#: templates/motion/inquiry_detail.html:161
-#: templates/motion/motion_detail.html:172
+#: templates/motion/inquiry_detail.html:155
+#: templates/motion/motion_detail.html:184
 msgid "Save version"
 msgstr "Version speichern"
 
-#: templates/motion/inquiry_detail.html:173
-#: templates/motion/motion_detail.html:184
+#: templates/motion/inquiry_detail.html:167
+#: templates/motion/motion_detail.html:196
 msgid "Previous versions"
 msgstr "Frühere Versionen"
 
-#: templates/motion/inquiry_detail.html:179
-#: templates/motion/motion_detail.html:190
+#: templates/motion/inquiry_detail.html:173
+#: templates/motion/motion_detail.html:202
 #, python-format
 msgid "Version %(num)s"
 msgstr "Version %(num)s"
 
-#: templates/motion/inquiry_detail.html:181
-#: templates/motion/motion_detail.html:192 user/stats.py:161 user/stats.py:162
+#: templates/motion/inquiry_detail.html:175
+#: templates/motion/motion_detail.html:204 user/stats.py:161 user/stats.py:162
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: templates/motion/inquiry_detail.html:208
+#: templates/motion/inquiry_detail.html:202
 #, fuzzy
 #| msgid "Written answer (PDF)"
 msgid "Written answers"
 msgstr "Schriftliche Antwort (PDF)"
 
-#: templates/motion/inquiry_detail.html:232
-#: templates/motion/motion_detail.html:388
-msgid "Files"
-msgstr "Dateien"
-
-#: templates/motion/inquiry_detail.html:240
-#, fuzzy
-#| msgid "Export Minutes as PDF"
+#: templates/motion/inquiry_detail.html:243
 msgid "Export Inquiry as PDF"
 msgstr "Anfrage als PDF exportieren"
 
-#: templates/motion/inquiry_detail.html:246
-#: templates/motion/motion_detail.html:402
+#: templates/motion/inquiry_detail.html:252
+#: templates/motion/motion_detail.html:394
+msgid "Files"
+msgstr "Dateien"
+
+#: templates/motion/inquiry_detail.html:259
+#: templates/motion/motion_detail.html:401
 msgid "Attachments"
 msgstr "Anhänge"
 
-#: templates/motion/inquiry_detail.html:281
-#: templates/motion/motion_detail.html:430
+#: templates/motion/inquiry_detail.html:294
+#: templates/motion/motion_detail.html:429
 msgid "No attachments uploaded."
 msgstr "Keine Anhänge hochgeladen."
 
-#: templates/motion/inquiry_detail.html:289
+#: templates/motion/inquiry_detail.html:302
 #: templates/motion/inquiry_status_change.html:137
-#: templates/motion/motion_detail.html:438
+#: templates/motion/motion_detail.html:437
 #: templates/motion/motion_status_change.html:291
 msgid "Status History"
 msgstr "Statusverlauf"
 
-#: templates/motion/inquiry_detail.html:292
+#: templates/motion/inquiry_detail.html:305
 #: templates/motion/inquiry_status_change.html:5
 #: templates/motion/inquiry_status_change.html:70
 #: templates/motion/inquiry_status_change.html:126
@@ -6060,19 +6057,19 @@ msgstr "Statusverlauf"
 msgid "Change Status"
 msgstr "Status ändern"
 
-#: templates/motion/inquiry_detail.html:342
-#: templates/motion/motion_detail.html:513
+#: templates/motion/inquiry_detail.html:355
+#: templates/motion/motion_detail.html:512
 msgid "Delete status entry"
 msgstr "Status-Eintrag löschen"
 
-#: templates/motion/inquiry_detail.html:356
+#: templates/motion/inquiry_detail.html:369
 #: templates/motion/inquiry_status_change.html:192
-#: templates/motion/motion_detail.html:295
-#: templates/motion/motion_detail.html:527
+#: templates/motion/motion_detail.html:291
+#: templates/motion/motion_detail.html:526
 msgid "Referred to"
 msgstr "Verwiesen an"
 
-#: templates/motion/inquiry_detail.html:375
+#: templates/motion/inquiry_detail.html:388
 msgid "No status changes recorded yet."
 msgstr "Keine Statusänderungen aufgezeichnet."
 
@@ -6182,7 +6179,7 @@ msgstr "Status der Anfrage ändern"
 
 #: templates/motion/inquiry_status_change.html:57
 #: templates/motion/inquiry_status_change.html:179
-#: templates/motion/motion_detail.html:273
+#: templates/motion/motion_detail.html:269
 #: templates/motion/motion_status_change.html:54
 msgid "by"
 msgstr "von"
@@ -6259,8 +6256,8 @@ msgid "Comment"
 msgstr "Kommentar"
 
 #: templates/motion/motion_comment_edit.html:46
-#: templates/motion/motion_detail.html:601
-#: templates/motion/motion_detail.html:643
+#: templates/motion/motion_detail.html:600
+#: templates/motion/motion_detail.html:642
 msgid "Make this comment public"
 msgstr "Mach diesen Kommentar öffentlich"
 
@@ -6297,17 +6294,17 @@ msgid "Motion Type"
 msgstr "Antragstyp"
 
 #: templates/motion/motion_confirm_delete.html:80
-#: templates/motion/motion_detail.html:140
-#: templates/motion/motion_detail.html:163
-#: templates/motion/motion_detail.html:200
+#: templates/motion/motion_detail.html:152
+#: templates/motion/motion_detail.html:175
+#: templates/motion/motion_detail.html:212
 #: templates/motion/motion_form.html:223
 msgid "Motion Text"
 msgstr "Antragstext"
 
 #: templates/motion/motion_confirm_delete.html:86
-#: templates/motion/motion_detail.html:144
-#: templates/motion/motion_detail.html:167
-#: templates/motion/motion_detail.html:204
+#: templates/motion/motion_detail.html:156
+#: templates/motion/motion_detail.html:179
+#: templates/motion/motion_detail.html:216
 #: templates/motion/motion_form.html:224
 msgid "Rationale"
 msgstr "Begründung"
@@ -6321,112 +6318,112 @@ msgstr "Alle Anträge anzeigen"
 msgid "Edit Motion"
 msgstr "Antrag bearbeiten"
 
-#: templates/motion/motion_detail.html:43
+#: templates/motion/motion_detail.html:38
 msgid "Motion Information"
 msgstr "Antragsinformation"
 
-#: templates/motion/motion_detail.html:131
+#: templates/motion/motion_detail.html:142
 msgid "Motion Text & Rationale"
 msgstr "Antragstext und Begründung"
 
-#: templates/motion/motion_detail.html:149
+#: templates/motion/motion_detail.html:161
 msgid "No motion text has been added yet."
 msgstr "Es wurde noch kein Antragstext hinzugefügt."
 
-#: templates/motion/motion_detail.html:151
+#: templates/motion/motion_detail.html:163
 msgid "Use “New version” to add motion text and rationale."
 msgstr "Nutzen Sie „Neue Version“, um Antragstext und Begründung hinzuzufügen."
 
-#: templates/motion/motion_detail.html:234
+#: templates/motion/motion_detail.html:230
 msgid "Group Decisions"
 msgstr "Klubentscheidungen"
 
-#: templates/motion/motion_detail.html:281
+#: templates/motion/motion_detail.html:277
 msgid "Delete group decision"
 msgstr "Klubentscheidung löschen"
 
-#: templates/motion/motion_detail.html:305
+#: templates/motion/motion_detail.html:301
 msgid "No group decisions recorded."
 msgstr "Keine Klubentscheidungen aufgezeichnet."
 
-#: templates/motion/motion_detail.html:326
+#: templates/motion/motion_detail.html:329
 msgid "Submit"
 msgstr "Eingereicht"
 
-#: templates/motion/motion_detail.html:330
-#: templates/motion/motion_detail.html:363
+#: templates/motion/motion_detail.html:333
+#: templates/motion/motion_detail.html:366
 msgid "Table"
 msgstr "Zugelassen"
 
-#: templates/motion/motion_detail.html:336
+#: templates/motion/motion_detail.html:339
 msgid "Not Admitted"
 msgstr "Nicht zugelassen"
 
-#: templates/motion/motion_detail.html:353
+#: templates/motion/motion_detail.html:356
 msgid "Voted in Committee"
 msgstr "An Ausschuss verweisen"
 
-#: templates/motion/motion_detail.html:373
+#: templates/motion/motion_detail.html:376
 msgid "Mark as Answered"
 msgstr "Beantwortet"
 
-#: templates/motion/motion_detail.html:376
+#: templates/motion/motion_detail.html:379
 msgid "Declare done"
 msgstr "Für erledigt erklärt"
 
-#: templates/motion/motion_detail.html:396
+#: templates/motion/motion_detail.html:385
 msgid "Export Motion as PDF"
 msgstr "Antrag als PDF exportieren"
 
-#: templates/motion/motion_detail.html:472
+#: templates/motion/motion_detail.html:471
 #, fuzzy
 msgid "Referral rejected – no majority"
 msgstr "Verweisung abgelehnt – keine Mehrheit"
 
-#: templates/motion/motion_detail.html:502
+#: templates/motion/motion_detail.html:501
 msgid "Show voting results"
 msgstr "Abstimmungsergebnisse"
 
-#: templates/motion/motion_detail.html:534
-#: templates/motion/motion_detail.html:541
+#: templates/motion/motion_detail.html:533
+#: templates/motion/motion_detail.html:540
 msgid "Voted in"
 msgstr "Abgestimmt in"
 
-#: templates/motion/motion_detail.html:562
+#: templates/motion/motion_detail.html:561
 #: templates/motion/motion_status_change.html:217
 #: templates/motion/motion_vote.html:130
 msgid "Vote"
 msgstr "Stimme"
 
-#: templates/motion/motion_detail.html:580
+#: templates/motion/motion_detail.html:579
 #: templates/motion/motion_status_change.html:351
 msgid "No status changes recorded."
 msgstr "Keine Statusänderungen aufgezeichnet."
 
-#: templates/motion/motion_detail.html:588
-#: templates/motion/motion_detail.html:613
+#: templates/motion/motion_detail.html:587
+#: templates/motion/motion_detail.html:612
 msgid "Comments"
 msgstr "Kommentare"
 
-#: templates/motion/motion_detail.html:606
+#: templates/motion/motion_detail.html:605
 msgid "Add Comment"
 msgstr "Kommentar hinzufügen"
 
-#: templates/motion/motion_detail.html:624
-#: templates/motion/motion_detail.html:781
+#: templates/motion/motion_detail.html:623
+#: templates/motion/motion_detail.html:780
 msgid "Private"
 msgstr "Nicht öffentlich"
 
-#: templates/motion/motion_detail.html:654
+#: templates/motion/motion_detail.html:653
 msgid "No comments yet."
 msgstr "Bislang keine Kommentare."
 
-#: templates/motion/motion_detail.html:668
-#: templates/motion/motion_detail.html:690
+#: templates/motion/motion_detail.html:667
+#: templates/motion/motion_detail.html:689
 msgid "Voting results"
 msgstr "Abstimmungsergebnisse"
 
-#: templates/motion/motion_detail.html:713
+#: templates/motion/motion_detail.html:712
 #, fuzzy
 #| msgid "Are you sure you want to delete this event?"
 msgid "Are you sure you want to delete this comment?"

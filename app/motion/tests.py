@@ -1120,6 +1120,17 @@ class MotionInterventionViewTests(TestCase):
             submitted_by=self.superuser,
         )
 
+    def test_motion_detail_layout_sections_and_actions(self):
+        self.client.login(username='admin', password='adminpass123')
+        response = self.client.get(reverse('motion:motion-detail', kwargs={'pk': self.motion.pk}))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Antragstext und Begründung')
+        self.assertContains(response, 'Klubentscheidungen')
+        self.assertContains(response, 'Aktionen')
+        self.assertContains(response, 'Bearbeiten')
+        self.assertContains(response, 'Antrag als PDF exportieren')
+        self.assertEqual(response.content.decode().count('Antrag als PDF exportieren'), 1)
+
     def test_motion_detail_shows_wortmeldung_section_and_autocomplete_for_editor(self):
         self.client.login(username='admin', password='adminpass123')
         response = self.client.get(reverse('motion:motion-detail', kwargs={'pk': self.motion.pk}))

@@ -1,11 +1,11 @@
 {% load i18n %}
-<hr>
+{% if not wortmeldung_card_header %}<hr>{% endif %}
 <div class="wortmeldung-editor"
      id="wortmeldung-editor"
      data-add-url="{{ intervention_add_url }}"
      data-delete-url="{{ intervention_delete_url }}"
      data-can-edit="{% if can_edit_interventions %}true{% else %}false{% endif %}">
-    <h6><i class="bi bi-megaphone"></i> {% trans "Wortmeldung" %}</h6>
+    {% if not wortmeldung_card_header %}<h6><i class="bi bi-megaphone"></i> {% trans "Wortmeldung" %}</h6>{% endif %}
     <div class="wortmeldung-badges row mb-2" id="wortmeldung-badges">
         {% for user in interventions %}
             <div class="col-md-6 col-lg-4 mb-2 wortmeldung-badge-item" data-user-id="{{ user.pk }}">

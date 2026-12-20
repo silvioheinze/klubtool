@@ -370,13 +370,19 @@ class InquiryDetailViewTests(TestCase):
         )
         self.assertEqual(response.status_code, 403)
 
-    def test_inquiry_detail_includes_export_pdf_link(self):
-        """Export PDF URL appears in sidebar (Files card)."""
+    def test_inquiry_detail_layout_sections_and_actions(self):
+        """Inquiry detail mirrors motion layout: text card, Wortmeldung, Actions."""
         self.client.login(username='admin', password='adminpass123')
         response = self.client.get(reverse('inquiry:inquiry-detail', kwargs={'pk': self.inquiry.pk}))
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Anfrageinformation')
+        self.assertContains(response, 'Anfragetext')
+        self.assertContains(response, 'Wortmeldung')
+        self.assertContains(response, 'Aktionen')
+        self.assertContains(response, 'Bearbeiten')
         export_url = reverse('inquiry:inquiry-export-pdf', kwargs={'pk': self.inquiry.pk})
         self.assertContains(response, export_url)
+        self.assertEqual(response.content.decode().count('Anfrage als PDF exportieren'), 1)
 
     def test_inquiry_export_pdf_superuser(self):
         """Superuser receives a PDF response for inquiry export."""
