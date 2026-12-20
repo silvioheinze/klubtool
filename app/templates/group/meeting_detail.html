@@ -8,7 +8,7 @@
 {% block styles %}
 {{ block.super }}
 {% if meeting.status == 'invited' or meeting.status == 'completed' %}
-<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+<link href="{% static 'css/quill.snow.css' %}" rel="stylesheet">
 {% endif %}
 {% endblock styles %}
 
@@ -583,9 +583,9 @@
 {% endif %}
 
 {% if meeting.status == 'invited' %}
-<script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+<script src="{% static 'js/quill.min.js' %}"></script>
 {% endif %}
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+<script src="{% static 'js/Sortable.min.js' %}"></script>
 <script>
 // Minute item rich text editors (Quill) - only when minute modals exist
 let quillAddMinute = null;

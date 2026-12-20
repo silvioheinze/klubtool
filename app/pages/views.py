@@ -207,6 +207,15 @@ class DocumentationPageView(TemplateView):
         return context
 
 
+class PrivacyPageView(TemplateView):
+    template_name = "privacy.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['host'] = self.request.get_host()
+        return context
+
+
 def _get_personal_calendar_events(user, group_memberships, councils_from_memberships, for_export=False):
     """Build list of calendar event dicts for the user. for_export=True includes past 30 days and cancelled events."""
     from .calendar_utils import get_personal_calendar_events

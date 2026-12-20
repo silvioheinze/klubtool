@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 19:19+0100\n"
+"POT-Creation-Date: 2026-12-20 17:32+0100\n"
 "PO-Revision-Date: 2026-03-24 15:33+0100\n"
 "Last-Translator: Silvio Heinze <s.heinze@dataplexity.eu>\n"
 "Language-Team: \n"
@@ -758,9 +758,9 @@ msgstr ""
 #: templates/district/session_cancel_confirm.html:44
 #: templates/district/session_confirm_delete.html:50
 #: templates/district/session_detail.html:39
-#: templates/district/session_detail.html:140
-#: templates/district/session_detail.html:249
-#: templates/district/session_detail.html:336
+#: templates/district/session_detail.html:117
+#: templates/district/session_detail.html:226
+#: templates/district/session_detail.html:313
 #: templates/group/event_confirm_delete.html:24
 #: templates/group/group_calendar_export_pdf.html:19
 #: templates/group/group_meetings_export_pdf.html:19
@@ -833,7 +833,7 @@ msgstr "Wo findet die Klubsitzung statt?"
 #: templates/district/party_form.html:251
 #: templates/district/session_attachment_form.html:73
 #: templates/district/session_confirm_delete.html:105
-#: templates/district/session_detail.html:114
+#: templates/district/session_detail.html:91
 #: templates/district/session_invitation_form.html:53
 #: templates/district/term_confirm_delete.html:73
 #: templates/district/term_detail.html:74 templates/district/term_form.html:121
@@ -884,9 +884,9 @@ msgstr "Tagesordnung oder weitere Infos"
 #: templates/district/session_cancel_confirm.html:48
 #: templates/district/session_confirm_delete.html:58
 #: templates/district/session_detail.html:47
-#: templates/district/session_detail.html:141
-#: templates/district/session_detail.html:250
-#: templates/district/session_detail.html:337
+#: templates/district/session_detail.html:118
+#: templates/district/session_detail.html:227
+#: templates/district/session_detail.html:314
 #: templates/district/term_confirm_delete.html:55
 #: templates/district/term_detail.html:42
 #: templates/district/term_detail.html:108 templates/district/term_list.html:45
@@ -1105,7 +1105,7 @@ msgstr "Keine Stimme"
 
 #: motion/forms.py:500 motion/models.py:231 motion/models.py:236
 #: motion/models.py:331 motion/models.py:340 motion/models.py:571
-#: templates/motion/motion_detail.html:148
+#: templates/motion/motion_detail.html:340
 #: templates/motion/motion_status_change.html:254
 #: templates/motion/motion_vote.html:150
 msgid "Approve"
@@ -1113,8 +1113,8 @@ msgstr "Zustimmen"
 
 #: motion/forms.py:501 motion/models.py:232 motion/models.py:237
 #: motion/models.py:333 motion/models.py:342 motion/models.py:572
-#: templates/motion/motion_detail.html:151
-#: templates/motion/motion_detail.html:177
+#: templates/motion/motion_detail.html:343
+#: templates/motion/motion_detail.html:369
 #: templates/motion/motion_status_change.html:255
 #: templates/motion/motion_vote.html:151
 msgid "Reject"
@@ -1240,8 +1240,8 @@ msgstr "Aktenzahl"
 
 #: motion/models.py:41 motion/models.py:599
 #: templates/district/committee_motions_list_partial.html:25
-#: templates/district/session_detail.html:170
-#: templates/district/session_detail.html:279
+#: templates/district/session_detail.html:147
+#: templates/district/session_detail.html:256
 #: templates/motion/inquiry_detail.html:102
 #: templates/motion/inquiry_list.html:166
 #: templates/motion/inquiry_status_change.html:36
@@ -1251,8 +1251,8 @@ msgstr "Entwurf"
 
 #: motion/models.py:42 motion/models.py:600
 #: templates/district/committee_motions_list_partial.html:27
-#: templates/district/session_detail.html:172
-#: templates/district/session_detail.html:281
+#: templates/district/session_detail.html:149
+#: templates/district/session_detail.html:258
 #: templates/motion/inquiry_detail.html:104
 #: templates/motion/inquiry_list.html:168
 #: templates/motion/inquiry_status_change.html:38
@@ -1262,7 +1262,7 @@ msgstr "Eingereicht"
 
 #: motion/models.py:43
 #: templates/district/committee_motions_list_partial.html:29
-#: templates/district/session_detail.html:174
+#: templates/district/session_detail.html:151
 #: templates/motion/motion_detail.html:92 templates/motion/motion_list.html:180
 msgid "Tabled"
 msgstr "Zugelassen"
@@ -1270,13 +1270,13 @@ msgstr "Zugelassen"
 #: motion/models.py:44 motion/models.py:227 motion/models.py:575
 #: motion/models.py:601
 #: templates/district/committee_motions_list_partial.html:31
-#: templates/district/session_detail.html:176
-#: templates/district/session_detail.html:283
+#: templates/district/session_detail.html:153
+#: templates/district/session_detail.html:260
 #: templates/motion/inquiry_detail.html:106
 #: templates/motion/inquiry_list.html:170
 #: templates/motion/inquiry_status_change.html:40
 #: templates/motion/motion_detail.html:94
-#: templates/motion/motion_detail.html:154
+#: templates/motion/motion_detail.html:346
 #: templates/motion/motion_list.html:182
 #: templates/motion/motion_vote_confirm_delete.html:45
 msgid "Refer to Committee"
@@ -1284,33 +1284,33 @@ msgstr "An Ausschuss verweisen"
 
 #: motion/models.py:45
 #: templates/district/committee_motions_list_partial.html:33
-#: templates/district/session_detail.html:178
+#: templates/district/session_detail.html:155
 #: templates/motion/motion_detail.html:96 templates/motion/motion_list.html:184
 msgid "Refer to Committee (no majority)"
 msgstr "An Ausschuss verweisen"
 
 #: motion/models.py:46
 #: templates/district/committee_motions_list_partial.html:35
-#: templates/district/session_detail.html:180
+#: templates/district/session_detail.html:157
 #: templates/motion/motion_detail.html:98 templates/motion/motion_list.html:186
 msgid "Voted upon in Committee"
 msgstr "Kommissionen und Ausschüsse"
 
 #: motion/models.py:47
 #: templates/district/committee_motions_list_partial.html:37
-#: templates/district/session_detail.html:182
-#: templates/district/session_detail.html:328
-#: templates/district/session_detail.html:353
+#: templates/district/session_detail.html:159
+#: templates/district/session_detail.html:305
+#: templates/district/session_detail.html:330
 #: templates/motion/motion_detail.html:100
-#: templates/motion/motion_detail.html:164
+#: templates/motion/motion_detail.html:356
 #: templates/motion/motion_list.html:188
 msgid "Voted in Committee/Commission"
 msgstr "Im Ausschuss/Kommission abgestimmt"
 
 #: motion/models.py:48 motion/models.py:602
 #: templates/district/committee_motions_list_partial.html:39
-#: templates/district/session_detail.html:184
-#: templates/district/session_detail.html:285
+#: templates/district/session_detail.html:161
+#: templates/district/session_detail.html:262
 #: templates/motion/inquiry_detail.html:108
 #: templates/motion/inquiry_list.html:172
 #: templates/motion/inquiry_status_change.html:42
@@ -1321,8 +1321,8 @@ msgstr "Angenommen"
 
 #: motion/models.py:49 motion/models.py:603
 #: templates/district/committee_motions_list_partial.html:41
-#: templates/district/session_detail.html:186
-#: templates/district/session_detail.html:287
+#: templates/district/session_detail.html:163
+#: templates/district/session_detail.html:264
 #: templates/motion/inquiry_detail.html:110
 #: templates/motion/inquiry_list.html:174
 #: templates/motion/inquiry_status_change.html:44
@@ -1333,8 +1333,8 @@ msgstr "Abgelehnt"
 
 #: motion/models.py:50 motion/models.py:605
 #: templates/district/committee_motions_list_partial.html:43
-#: templates/district/session_detail.html:188
-#: templates/district/session_detail.html:291
+#: templates/district/session_detail.html:165
+#: templates/district/session_detail.html:268
 #: templates/motion/inquiry_detail.html:114
 #: templates/motion/inquiry_list.html:178
 #: templates/motion/inquiry_status_change.html:48
@@ -1345,8 +1345,8 @@ msgstr "Zurückgezogen"
 
 #: motion/models.py:51 motion/models.py:606
 #: templates/district/committee_motions_list_partial.html:45
-#: templates/district/session_detail.html:190
-#: templates/district/session_detail.html:293
+#: templates/district/session_detail.html:167
+#: templates/district/session_detail.html:270
 #: templates/motion/inquiry_detail.html:116
 #: templates/motion/inquiry_list.html:180
 #: templates/motion/inquiry_status_change.html:50
@@ -1357,8 +1357,8 @@ msgstr "Nicht zugelassen"
 
 #: motion/models.py:52 motion/models.py:604
 #: templates/district/committee_motions_list_partial.html:47
-#: templates/district/session_detail.html:192
-#: templates/district/session_detail.html:289
+#: templates/district/session_detail.html:169
+#: templates/district/session_detail.html:266
 #: templates/motion/inquiry_detail.html:112
 #: templates/motion/inquiry_list.html:176
 #: templates/motion/inquiry_status_change.html:46
@@ -1369,7 +1369,7 @@ msgstr "Beantwortet"
 
 #: motion/models.py:53
 #: templates/district/committee_motions_list_partial.html:49
-#: templates/district/session_detail.html:194
+#: templates/district/session_detail.html:171
 #: templates/motion/motion_detail.html:119
 #: templates/motion/motion_list.html:200
 msgid "Declared done"
@@ -1377,7 +1377,7 @@ msgstr "Für erledigt erklärt"
 
 #: motion/models.py:54
 #: templates/district/committee_motions_list_partial.html:51
-#: templates/district/session_detail.html:196
+#: templates/district/session_detail.html:173
 #: templates/motion/motion_detail.html:121
 #: templates/motion/motion_list.html:202
 msgid "Deleted"
@@ -1420,10 +1420,10 @@ msgstr "Erste Stimmen aufzeichnen"
 msgid "Abstain"
 msgstr "Enthalten"
 
-#: motion/models.py:574 templates/motion/motion_detail.html:141
-#: templates/motion/motion_detail.html:157
-#: templates/motion/motion_detail.html:167
-#: templates/motion/motion_detail.html:174
+#: motion/models.py:574 templates/motion/motion_detail.html:333
+#: templates/motion/motion_detail.html:349
+#: templates/motion/motion_detail.html:359
+#: templates/motion/motion_detail.html:366
 msgid "Withdraw"
 msgstr "Zurückziehen"
 
@@ -1585,25 +1585,28 @@ msgstr "Bezirksverwaltung"
 msgid "Access denied"
 msgstr "Zugriff verweigert"
 
-#: templates/403.html:21
+#: templates/403.html:21 templates/documentation.html:78
 msgid "Go to home"
 msgstr "Zur Startseite"
 
-#: templates/403.html:25 templates/_base.html:94 templates/user/settings.html:6
-#: templates/user/settings.html:9 user/stats.py:32
+#: templates/403.html:25 templates/_base.html:96
+#: templates/documentation.html:24 templates/documentation.html:184
+#: templates/user/settings.html:6 templates/user/settings.html:9
+#: user/stats.py:32
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: templates/_base.html:11 templates/_base.html:29
+#: templates/_base.html:11 templates/_base.html:31
+#: templates/documentation.html:4 templates/privacy.html:4
 #: templates/user/email/password_reset_key_message.html:89
 msgid "Klubtool"
 msgstr "Klubtool"
 
-#: templates/_base.html:33
+#: templates/_base.html:35
 msgid "Toggle navigation"
 msgstr "Navigation umschalten"
 
-#: templates/_base.html:44 templates/district/committee_confirm_delete.html:128
+#: templates/_base.html:46 templates/district/committee_confirm_delete.html:128
 #: templates/district/committee_motions_list_partial.html:20
 #: templates/district/council_confirm_delete.html:54
 #: templates/district/council_list.html:50
@@ -1613,9 +1616,9 @@ msgstr "Navigation umschalten"
 #: templates/district/district_list.html:93
 #: templates/district/party_confirm_delete.html:57
 #: templates/district/party_list.html:50 templates/district/party_list.html:114
-#: templates/district/session_detail.html:165
-#: templates/district/session_detail.html:274
-#: templates/district/session_detail.html:349
+#: templates/district/session_detail.html:142
+#: templates/district/session_detail.html:251
+#: templates/district/session_detail.html:326
 #: templates/district/term_confirm_delete.html:60
 #: templates/district/term_detail.html:47
 #: templates/district/term_detail.html:112 templates/district/term_list.html:49
@@ -1630,69 +1633,73 @@ msgstr "Navigation umschalten"
 msgid "Inactive"
 msgstr "Inaktiv"
 
-#: templates/_base.html:54 templates/district/council_detail.html:213
+#: templates/_base.html:56 templates/district/council_detail.html:213
+#: templates/documentation.html:20 templates/documentation.html:103
 #: templates/motion/motion_list.html:14 templates/motion/motion_list.html:153
 #: user/stats.py:36
 msgid "Motions"
 msgstr "Anträge"
 
-#: templates/_base.html:59 templates/district/council_detail.html:215
+#: templates/_base.html:61 templates/district/council_detail.html:215
+#: templates/documentation.html:21 templates/documentation.html:127
 #: templates/motion/inquiry_list.html:6 templates/motion/inquiry_list.html:13
 #: templates/motion/inquiry_list.html:143 user/stats.py:38
 msgid "Inquiries"
 msgstr "Anfragen"
 
-#: templates/_base.html:67
+#: templates/_base.html:69
 msgid "Next Session"
 msgstr "Nächste Sitzung"
 
-#: templates/_base.html:76
+#: templates/_base.html:78
 msgid "Next Group Meeting"
 msgstr "Nächste Klubsitzung"
 
-#: templates/_base.html:114 templates/user/admin_settings.html:5
+#: templates/_base.html:116 templates/user/admin_settings.html:5
 #: templates/user/admin_settings.html:8 user/stats.py:34
 msgid "Admin Settings"
 msgstr "Systemeinstellungen"
 
-#: templates/_base.html:119 templates/user/system_stats.html:5
+#: templates/_base.html:121 templates/user/system_stats.html:5
 #: templates/user/system_stats.html:48 user/stats.py:35
 msgid "System statistics"
 msgstr "Systemstatistik"
 
-#: templates/_base.html:124 templates/user/role_form.html:98 user/stats.py:33
+#: templates/_base.html:126 templates/user/role_form.html:98 user/stats.py:33
 msgid "User Management"
 msgstr "Benutzerverwaltung"
 
-#: templates/_base.html:129 templates/district/district_list.html:6
+#: templates/_base.html:131 templates/district/district_list.html:6
 #: templates/district/district_list.html:13
 msgid "District Management"
 msgstr "Bezirksverwaltung"
 
-#: templates/_base.html:134 templates/district/council_list.html:6
+#: templates/_base.html:136 templates/district/council_list.html:6
 #: templates/district/council_list.html:13
 msgid "Council Management"
 msgstr "Vertretungsverwaltung"
 
-#: templates/_base.html:139
+#: templates/_base.html:141
 msgid "Group Management"
 msgstr "Verwaltung der Klubs"
 
-#: templates/_base.html:146
+#: templates/_base.html:148
 msgid "Log Out"
 msgstr "Abmelden"
 
-#: templates/_base.html:153 templates/user/password_reset_from_key.html:119
+#: templates/_base.html:155
+#: templates/account/password_reset_from_key_done.html:26
 msgid "Log In"
 msgstr "Anmelden"
 
-#: templates/_base.html:178
+#: templates/_base.html:180 templates/privacy.html:4 templates/privacy.html:10
 msgid "Privacy"
 msgstr "Datenschutz"
 
-#: templates/_base.html:181
-msgid "About Us"
-msgstr "Über uns"
+#: templates/_base.html:183 templates/documentation.html:4
+#: templates/documentation.html:10
+msgid "Documentation"
+msgstr "Dokumentation"
 
 #: templates/account/confirm_login_code.html:4
 #: templates/account/confirm_login_code.html:14
@@ -1715,11 +1722,11 @@ msgstr ""
 
 #: templates/account/confirm_login_code.html:36 templates/account/login.html:32
 #: templates/account/logout.html:26 templates/account/password_change.html:25
-#: templates/account/request_login_code.html:34 templates/home.html:42
-#: templates/user/edit.html:24 templates/user/login.html:36
-#: templates/user/logout.html:26 templates/user/password_change.html:25
-#: templates/user/password_reset.html:35
-#: templates/user/password_reset_from_key.html:52
+#: templates/account/password_reset.html:36
+#: templates/account/password_reset_from_key.html:54
+#: templates/account/request_login_code.html:34 templates/user/edit.html:24
+#: templates/user/login.html:36 templates/user/logout.html:26
+#: templates/user/password_change.html:25
 msgid "Please correct the errors below."
 msgstr "Bitte korrigieren Sie die untenstehenden Fehler."
 
@@ -1824,21 +1831,19 @@ msgstr "Neue Bestätigungs-E-Mail anfordern"
 
 #: templates/account/login.html:4 templates/account/login.html:14
 #: templates/account/login.html:94 templates/account/request_login_code.html:4
-#: templates/account/request_login_code.html:14 templates/home.html:21
-#: templates/user/login.html:4 templates/user/login.html:14
+#: templates/account/request_login_code.html:14 templates/user/login.html:4
+#: templates/user/login.html:14
 msgid "Log in"
 msgstr "Anmelden"
 
-#: templates/account/login.html:40 templates/account/request_login_code.html:42
-#: templates/home.html:50 templates/user/login.html:44
-#: templates/user/password_reset.html:42 templates/user/signup.html:89
-#: user/forms.py:256 user/forms.py:296
+#: templates/account/login.html:40 templates/account/password_reset.html:43
+#: templates/account/request_login_code.html:42 templates/user/login.html:44
+#: templates/user/signup.html:89 user/forms.py:256 user/forms.py:296
 msgid "Email Address"
 msgstr "E-Mail-Adresse"
 
-#: templates/account/login.html:47 templates/account/request_login_code.html:49
-#: templates/home.html:57 templates/user/login.html:51
-#: templates/user/password_reset.html:49
+#: templates/account/login.html:47 templates/account/password_reset.html:50
+#: templates/account/request_login_code.html:49 templates/user/login.html:51
 msgid "Enter your email address"
 msgstr "Geben Sie Ihre E-Mail-Adresse ein"
 
@@ -1858,7 +1863,7 @@ msgstr "Angemeldet bleiben"
 msgid "Sign in with email instead"
 msgstr "Stattdessen per E-Mail anmelden"
 
-#: templates/account/login.html:107
+#: templates/account/login.html:107 templates/documentation.html:51
 msgid "Forgot your password?"
 msgstr "Passwort vergessen?"
 
@@ -1873,6 +1878,7 @@ msgid "Do you really want to log out?"
 msgstr "Wirklich abmelden?"
 
 #: templates/account/logout.html:32
+#: templates/account/password_reset_from_key.html:107
 #: templates/district/committee_confirm_delete.html:84
 #: templates/district/committee_form.html:218
 #: templates/district/committee_form.html:222
@@ -1898,8 +1904,8 @@ msgstr "Wirklich abmelden?"
 #: templates/district/party_form.html:213
 #: templates/district/session_attachment_form.html:94
 #: templates/district/session_confirm_delete.html:117
-#: templates/district/session_detail.html:494
-#: templates/district/session_detail.html:521
+#: templates/district/session_detail.html:501
+#: templates/district/session_detail.html:528
 #: templates/district/session_form.html:263
 #: templates/district/session_form.html:268
 #: templates/district/session_form.html:272
@@ -1934,8 +1940,8 @@ msgstr "Wirklich abmelden?"
 #: templates/motion/motion_attachment.html:75
 #: templates/motion/motion_comment_edit.html:60
 #: templates/motion/motion_confirm_delete.html:96
-#: templates/motion/motion_detail.html:237
-#: templates/motion/motion_detail.html:639
+#: templates/motion/motion_detail.html:175
+#: templates/motion/motion_detail.html:647
 #: templates/motion/motion_form.html:181 templates/motion/motion_form.html:192
 #: templates/motion/motion_form.html:196
 #: templates/motion/motion_group_decision.html:101
@@ -1953,6 +1959,11 @@ msgstr "Abbrechen"
 #: templates/account/password_change.html:5
 #: templates/account/password_change.html:15
 #: templates/account/password_change.html:64
+#: templates/account/password_reset_from_key.html:4
+#: templates/account/password_reset_from_key.html:17
+#: templates/account/password_reset_from_key.html:104
+#: templates/account/password_reset_from_key_done.html:4
+#: templates/account/password_reset_from_key_done.html:14
 #: templates/user/password_change.html:5 templates/user/password_change.html:15
 #: templates/user/password_change.html:64 templates/user/settings.html:186
 #: templates/user/settings.html:193
@@ -1964,8 +1975,93 @@ msgstr "Passwort ändern"
 msgid "Forgot Password?"
 msgstr "Passwort vergessen?"
 
-#: templates/account/request_login_code.html:19 templates/home.html:26
-#: templates/user/login.html:19
+#: templates/account/password_reset.html:4
+#: templates/account/password_reset.html:14
+#: templates/account/password_reset_done.html:4
+#: templates/account/password_reset_done.html:14
+#: templates/user/email/password_reset_key_message.html:10
+msgid "Password Reset"
+msgstr "Passwort zurücksetzen"
+
+#: templates/account/password_reset.html:21
+#: templates/account/password_reset_done.html:25
+msgid "You are already logged in."
+msgstr "Sie sind bereits angemeldet."
+
+#: templates/account/password_reset.html:26
+msgid ""
+"Forgotten your password? Enter your email address below, and we'll send you "
+"an email allowing you to reset it."
+msgstr ""
+"Hast du dein Passwort vergessen? Gib unten deine E-Mail-Adresse ein, dann "
+"schicken wir dir eine E-Mail, mit der du dein Passwort zurücksetzen kannst."
+
+#: templates/account/password_reset.html:64
+#: templates/user/email/password_reset_key_message.html:102
+msgid "Reset My Password"
+msgstr "Mein Passwort zurücksetzen"
+
+#: templates/account/password_reset.html:68
+#: templates/account/password_reset_done.html:37
+#: templates/account/password_reset_from_key.html:39
+msgid "Back to Login"
+msgstr "Zurück zur Anmeldung"
+
+#: templates/account/password_reset_done.html:31
+msgid ""
+"We have sent you an email. If you have not received it please check your "
+"spam folder. Otherwise contact us if you do not receive it in a few minutes."
+msgstr ""
+"Wir haben dir eine E-Mail geschickt. Wenn du sie nicht bekommen hast, schau "
+"mal in deinem Spam-Ordner nach. Wenn du sie auch nach ein paar Minuten nicht "
+"hast, melde dich einfach bei uns."
+
+#: templates/account/password_reset_done.html:41
+#: templates/account/password_reset_from_key_done.html:30
+msgid "Go to Homepage"
+msgstr "Zur Startseite gehen"
+
+#: templates/account/password_reset_from_key.html:15
+msgid "Bad Token"
+msgstr ""
+
+#: templates/account/password_reset_from_key.html:25
+msgid "Password Reset Failed"
+msgstr "Passwort zurücksetzen hat nicht geklappt"
+
+#: templates/account/password_reset_from_key.html:29
+msgid ""
+"The password reset link was invalid, possibly because it has already been "
+"used or has expired."
+msgstr ""
+"Der Link zum Zurücksetzen des Passworts ist ungültig, wahrscheinlich weil er "
+"schon benutzt wurde oder abgelaufen ist."
+
+#: templates/account/password_reset_from_key.html:35
+msgid "Request New Password Reset"
+msgstr "Neues Passwort anfordern"
+
+#: templates/account/password_reset_from_key.html:44
+msgid ""
+"Please enter your new password twice so we can verify you typed it in "
+"correctly."
+msgstr ""
+"Gib dein neues Passwort bitte zweimal ein, damit wir überprüfen können, ob "
+"du es richtig eingegeben hast."
+
+#: templates/account/password_reset_from_key.html:61
+msgid "New Password"
+msgstr "Neues Passwort"
+
+#: templates/account/password_reset_from_key.html:85
+msgid "Confirm New Password"
+msgstr "Neues Passwort bestätigen"
+
+#: templates/account/password_reset_from_key_done.html:20
+msgid "Your password is now changed."
+msgstr ""
+
+#: templates/account/request_login_code.html:19 templates/user/login.html:19
 msgid ""
 "Enter your email address and we will send you a one-time sign-in code and a "
 "magic link."
@@ -1973,13 +2069,11 @@ msgstr ""
 "Gib deine E-Mail-Adresse ein und wir senden dir einen einmaligen Anmeldecode "
 "und einen Magic Link."
 
-#: templates/account/request_login_code.html:63 templates/home.html:70
-#: templates/user/login.html:65
+#: templates/account/request_login_code.html:63 templates/user/login.html:65
 msgid "Send sign-in email"
 msgstr "Anmelde-E-Mail senden"
 
-#: templates/account/request_login_code.html:71 templates/home.html:78
-#: templates/user/login.html:73
+#: templates/account/request_login_code.html:71 templates/user/login.html:73
 msgid "Sign in with password"
 msgstr "Mit Passwort anmelden"
 
@@ -2166,6 +2260,7 @@ msgstr ""
 #: templates/district/event_detail.html:182
 #: templates/district/party_confirm_delete.html:91
 #: templates/district/party_list.html:86
+#: templates/district/session_detail.html:358
 #: templates/district/term_confirm_delete.html:97
 #: templates/district/term_detail.html:84 templates/district/term_list.html:93
 #: templates/district/term_seat_distribution.html:70
@@ -2177,7 +2272,8 @@ msgstr ""
 #: templates/group/member_confirm_delete.html:100
 #: templates/group/member_detail.html:124 templates/group/member_list.html:49
 #: templates/motion/inquiry_confirm_delete.html:107
-#: templates/motion/motion_confirm_delete.html:110 templates/user/list.html:87
+#: templates/motion/motion_confirm_delete.html:110
+#: templates/motion/motion_detail.html:320 templates/user/list.html:87
 #: templates/user/role_list.html:77
 msgid "Actions"
 msgstr "Aktionen"
@@ -2265,7 +2361,7 @@ msgstr "Ausschussdetails"
 #: templates/district/party_detail.html:16
 #: templates/district/party_list.html:126
 #: templates/district/session_detail.html:19
-#: templates/district/session_detail.html:403
+#: templates/district/session_detail.html:410
 #: templates/district/term_detail.html:16 templates/district/term_list.html:131
 #: templates/group/event_detail.html:24 templates/group/group_detail.html:17
 #: templates/group/group_list.html:96 templates/group/meeting_detail.html:26
@@ -2275,7 +2371,7 @@ msgstr "Ausschussdetails"
 #: templates/group/meeting_list.html:119 templates/group/member_detail.html:16
 #: templates/motion/inquiry_detail.html:29
 #: templates/motion/motion_detail.html:29
-#: templates/motion/motion_detail.html:620 templates/user/list.html:159
+#: templates/motion/motion_detail.html:628 templates/user/list.html:159
 #: templates/user/list.html:160 templates/user/role_list.html:105
 msgid "Edit"
 msgstr "Bearbeiten"
@@ -2298,12 +2394,12 @@ msgstr "Ausschusssitzungen"
 #: templates/district/committee_detail.html:166
 #: templates/district/council_detail.html:137
 #: templates/district/council_detail.html:163
-#: templates/district/session_detail.html:128
-#: templates/district/session_detail.html:237
+#: templates/district/session_detail.html:105
+#: templates/district/session_detail.html:214
 #: templates/group/group_detail.html:32 templates/group/group_detail.html:101
 #: templates/group/meeting_detail.html:127
 #: templates/group/meeting_detail.html:202 templates/group/member_list.html:34
-#: templates/motion/motion_detail.html:299
+#: templates/motion/motion_detail.html:237
 msgid "Add"
 msgstr "Hinzufügen"
 
@@ -2645,12 +2741,12 @@ msgstr "Zurück zur Sitzung"
 #: templates/district/event_detail.html:109
 #: templates/district/session_attachment_form.html:29
 #: templates/district/session_attachment_form.html:91
-#: templates/district/session_detail.html:550
+#: templates/district/session_detail.html:557
 #: templates/group/meeting_attachment_form.html:28
 #: templates/group/meeting_attachment_form.html:90
 #: templates/group/meeting_detail.html:290
 #: templates/motion/inquiry_detail.html:234
-#: templates/motion/motion_detail.html:382
+#: templates/motion/motion_detail.html:390
 msgid "Upload File"
 msgstr "Datei hochladen"
 
@@ -2811,7 +2907,7 @@ msgid "Download Calendar (ICS)"
 msgstr "Kalender herunterladen (ICS)"
 
 #: templates/district/committee_meeting_detail.html:159
-#: templates/district/session_detail.html:395
+#: templates/district/session_detail.html:402
 msgid "Participants"
 msgstr "Teilnehmende"
 
@@ -2841,7 +2937,7 @@ msgstr ""
 "der Sitzung teilnimmt."
 
 #: templates/district/committee_meeting_detail.html:214
-#: templates/motion/motion_detail.html:638 templates/user/edit.html:134
+#: templates/motion/motion_detail.html:646 templates/user/edit.html:134
 msgid "Save"
 msgstr "Speichern"
 
@@ -2904,12 +3000,12 @@ msgid "Notes"
 msgstr "Notizen"
 
 #: templates/district/committee_member_form.html:187
-#: templates/district/session_detail.html:571
+#: templates/district/session_detail.html:578
 #: templates/group/member_form.html:181
 #: templates/motion/_wortmeldung_editor.html:17
 #: templates/motion/_wortmeldung_editor.html:101
 #: templates/motion/inquiry_detail.html:270
-#: templates/motion/motion_detail.html:403
+#: templates/motion/motion_detail.html:411
 msgid "Remove"
 msgstr "Entfernen"
 
@@ -2998,7 +3094,7 @@ msgstr "Noch keine Mitgliedschaftsperioden erfasst."
 #: templates/group/group_list.html:55
 #: templates/group/member_confirm_delete.html:53
 #: templates/group/member_detail.html:52 templates/motion/inquiry_list.html:85
-#: templates/motion/motion_detail.html:553 templates/motion/motion_list.html:95
+#: templates/motion/motion_detail.html:561 templates/motion/motion_list.html:95
 #: templates/motion/motion_status_change.html:216
 #: templates/motion/motion_status_change.html:247
 #: templates/motion/motion_vote.html:129
@@ -3014,7 +3110,7 @@ msgstr "Seitenzahlen im Ausschuss"
 #: templates/district/committee_motions_list_partial.html:75
 #: templates/district/council_sessions_list_partial.html:38
 #: templates/group/group_detail.html:128
-#: templates/group/group_meetings_list_partial.html:22 templates/home.html:241
+#: templates/group/group_meetings_list_partial.html:22 templates/home.html:169
 #: templates/pages/personal_calendar_list_partial.html:32
 #, python-format
 msgid "Page %(page)s of %(num_pages)s"
@@ -3023,7 +3119,7 @@ msgstr "Seite %(page)s von %(num_pages)s"
 #: templates/district/committee_motions_list_partial.html:79
 #: templates/district/council_sessions_list_partial.html:42
 #: templates/group/group_detail.html:132
-#: templates/group/group_meetings_list_partial.html:26 templates/home.html:245
+#: templates/group/group_meetings_list_partial.html:26 templates/home.html:173
 #: templates/pages/personal_calendar_list_partial.html:36
 msgid "Previous page"
 msgstr "Vorherige Seite"
@@ -3031,7 +3127,7 @@ msgstr "Vorherige Seite"
 #: templates/district/committee_motions_list_partial.html:84
 #: templates/district/council_sessions_list_partial.html:47
 #: templates/group/group_detail.html:137
-#: templates/group/group_meetings_list_partial.html:31 templates/home.html:250
+#: templates/group/group_meetings_list_partial.html:31 templates/home.html:178
 #: templates/pages/personal_calendar_list_partial.html:41
 msgid "Next page"
 msgstr "Nächste Seite"
@@ -3295,7 +3391,7 @@ msgstr "Bist du sicher, dass du diesen Rat löschen möchtest?"
 #: templates/group/meeting_detail.html:237
 #: templates/group/meeting_detail.html:323
 #: templates/group/meeting_list.html:123
-#: templates/motion/motion_detail.html:623 templates/user/list.html:183
+#: templates/motion/motion_detail.html:631 templates/user/list.html:183
 #: templates/user/role_list.html:110 templates/user/role_list.html:115
 #: user/stats.py:27
 msgid "Delete"
@@ -3940,9 +4036,9 @@ msgid "Search by name, short name, description or district"
 msgstr "Suche nach Name, Abkürzung, Beschreibung oder Bezirk"
 
 #: templates/district/party_list.html:72
-#: templates/district/session_detail.html:142
-#: templates/district/session_detail.html:251
-#: templates/district/session_detail.html:338
+#: templates/district/session_detail.html:119
+#: templates/district/session_detail.html:228
+#: templates/district/session_detail.html:315
 #: templates/motion/inquiry_list.html:153 templates/motion/motion_list.html:163
 #: templates/motion/motion_vote_confirm_delete.html:72
 msgid "Parties"
@@ -4051,50 +4147,50 @@ msgstr "Zurück zur Bezirksvertretung"
 msgid "Session Details"
 msgstr "Sitzungsdetails"
 
-#: templates/district/session_detail.html:93
-msgid "Add invitation"
-msgstr "Einladung hinzufügen"
-
-#: templates/district/session_detail.html:99
-msgid "Cancel session"
-msgstr "Sitzung absetzen"
-
-#: templates/district/session_detail.html:105
-msgid "Add minutes"
-msgstr "Protokoll hinzufügen"
-
-#: templates/district/session_detail.html:124
+#: templates/district/session_detail.html:101
 msgid "Session Motions"
 msgstr "Anträge"
 
-#: templates/district/session_detail.html:218
-#: templates/district/session_detail.html:313
+#: templates/district/session_detail.html:195
+#: templates/district/session_detail.html:290
 #: templates/group/meeting_detail.html:182
 #, fuzzy
 msgid "Order saved successfully!"
 msgstr "Bestellung erfolgreich gespeichert!"
 
-#: templates/district/session_detail.html:223
+#: templates/district/session_detail.html:200
 msgid "No motions have been submitted for this session yet."
 msgstr "Es wurden noch keine Anträge für diese Sitzung erstellt."
 
-#: templates/district/session_detail.html:233
+#: templates/district/session_detail.html:210
 msgid "Session Inquiries"
 msgstr "Anfragen der Sitzung"
 
-#: templates/district/session_detail.html:318
+#: templates/district/session_detail.html:295
 msgid "No inquiries have been submitted for this session yet."
 msgstr "Es wurden noch keine Anfragen für diese Sitzung erstellt."
 
-#: templates/district/session_detail.html:381
+#: templates/district/session_detail.html:364
+msgid "Add invitation"
+msgstr "Einladung hinzufügen"
+
+#: templates/district/session_detail.html:370
+msgid "Cancel session"
+msgstr "Sitzung absetzen"
+
+#: templates/district/session_detail.html:376
+msgid "Add minutes"
+msgstr "Protokoll hinzufügen"
+
+#: templates/district/session_detail.html:388
 msgid "Exports"
 msgstr "Exporte"
 
-#: templates/district/session_detail.html:386
+#: templates/district/session_detail.html:393
 msgid "Export Session as PDF"
 msgstr "Sitzung als PDF exportieren"
 
-#: templates/district/session_detail.html:411
+#: templates/district/session_detail.html:418
 #: templates/group/meeting_detail.html:359
 #: templates/group/meeting_detail.html:396
 #: templates/group/meeting_detail.html:401
@@ -4102,52 +4198,52 @@ msgstr "Sitzung als PDF exportieren"
 msgid "Present"
 msgstr "Anwesend"
 
-#: templates/district/session_detail.html:415
-#: templates/district/session_detail.html:453
+#: templates/district/session_detail.html:422
+#: templates/district/session_detail.html:460
 #: templates/group/meeting_detail.html:363
 #: templates/group/meeting_detail.html:401
 msgid "Excused"
 msgstr "Entschuldigt"
 
-#: templates/district/session_detail.html:419
-#: templates/district/session_detail.html:420
-#: templates/district/session_detail.html:432
-#: templates/district/session_detail.html:471
-#: templates/district/session_detail.html:495
+#: templates/district/session_detail.html:426
+#: templates/district/session_detail.html:427
+#: templates/district/session_detail.html:439
+#: templates/district/session_detail.html:478
+#: templates/district/session_detail.html:502
 #: templates/group/meeting_detail.html:373
 #: templates/group/meeting_detail.html:962
 msgid "Excuse myself"
 msgstr "Mich entschuldigen"
 
-#: templates/district/session_detail.html:420
-#: templates/district/session_detail.html:433
-#: templates/district/session_detail.html:441
-#: templates/district/session_detail.html:471
-#: templates/district/session_detail.html:483
+#: templates/district/session_detail.html:427
+#: templates/district/session_detail.html:440
+#: templates/district/session_detail.html:448
+#: templates/district/session_detail.html:478
+#: templates/district/session_detail.html:490
 #: templates/group/meeting_detail.html:371
 #: templates/group/meeting_detail.html:952
 msgid "Cancel excuse"
 msgstr "Entschuldigung zurücknehmen"
 
-#: templates/district/session_detail.html:433
-#: templates/district/session_detail.html:445
-#: templates/district/session_detail.html:446
-#: templates/district/session_detail.html:522
-#: templates/district/session_detail.html:533
+#: templates/district/session_detail.html:440
+#: templates/district/session_detail.html:452
+#: templates/district/session_detail.html:453
+#: templates/district/session_detail.html:529
+#: templates/district/session_detail.html:540
 msgid "Excuse"
 msgstr "Entschuldigen"
 
-#: templates/district/session_detail.html:441
+#: templates/district/session_detail.html:448
 #, fuzzy
 #| msgid "Cancel excuse"
 msgid "Cancel excuse for"
 msgstr "Entschuldigung für"
 
-#: templates/district/session_detail.html:460
+#: templates/district/session_detail.html:467
 msgid "No political group members for the current term."
 msgstr "Keine Klubmitglieder für die aktuelle Wahlperiode."
 
-#: templates/district/session_detail.html:479
+#: templates/district/session_detail.html:486
 msgid ""
 "You have excused yourself from this session. Cancel to mark yourself as "
 "attending again."
@@ -4155,68 +4251,68 @@ msgstr ""
 "Sie haben sich von dieser Sitzung entschuldigt. Zurücknehmen, um sich wieder "
 "als teilnehmend zu markieren."
 
-#: templates/district/session_detail.html:482
+#: templates/district/session_detail.html:489
 msgid "Close"
 msgstr "Schliessen"
 
-#: templates/district/session_detail.html:490
+#: templates/district/session_detail.html:497
 msgid "You will be marked as excused from this session. Optional note:"
 msgstr ""
 "Sie werden als von dieser Sitzung entschuldigt markiert. Optionale Anmerkung:"
 
-#: templates/district/session_detail.html:491
-#: templates/district/session_detail.html:518
+#: templates/district/session_detail.html:498
+#: templates/district/session_detail.html:525
 msgid "Optional reason (e.g. illness, other commitment)"
 msgstr "Optionale Begründung (z. B. Krankheit, andere Verpflichtung)"
 
-#: templates/district/session_detail.html:510
+#: templates/district/session_detail.html:517
 #, fuzzy
 #| msgid "Participants"
 msgid "Excuse participant"
 msgstr "Teilnehmer entschuldigen"
 
-#: templates/district/session_detail.html:517
+#: templates/district/session_detail.html:524
 #, fuzzy
 msgid "Mark this participant as excused. Optional note:"
 msgstr "Markiere diesen Teilnehmer als entschuldigt. Optionaler Vermerk:"
 
-#: templates/district/session_detail.html:546
+#: templates/district/session_detail.html:553
 msgid "Session Attachments"
 msgstr "Sitzungsanhänge"
 
-#: templates/district/session_detail.html:569
+#: templates/district/session_detail.html:576
 #: templates/motion/inquiry_detail.html:267
-#: templates/motion/motion_detail.html:401
+#: templates/motion/motion_detail.html:409
 #, fuzzy
 #| msgid "Meeting Attachments"
 msgid "Remove this attachment?"
 msgstr "Soll dieser Anhang entfernt werden?"
 
-#: templates/district/session_detail.html:571
-#: templates/motion/motion_detail.html:403
+#: templates/district/session_detail.html:578
+#: templates/motion/motion_detail.html:411
 #, fuzzy
 #| msgid "Meeting Attachments"
 msgid "Remove attachment"
 msgstr "Anhang entfernen"
 
-#: templates/district/session_detail.html:579
+#: templates/district/session_detail.html:586
 msgid "No attachments uploaded for this session yet."
 msgstr "Es wurden noch keine Anhänge für diese Sitzung hochgeladen."
 
-#: templates/district/session_detail.html:591
+#: templates/district/session_detail.html:598
 msgid "Presence Tracker"
 msgstr "Anwesendheit"
 
-#: templates/district/session_detail.html:597
+#: templates/district/session_detail.html:604
 msgid "Total Present"
 msgstr "Anwesend (gesamt)"
 
-#: templates/district/session_detail.html:602
-#: templates/district/session_detail.html:606
+#: templates/district/session_detail.html:609
+#: templates/district/session_detail.html:613
 msgid "Majority reached!"
 msgstr "Die Mehrheit ist da!"
 
-#: templates/district/session_detail.html:619
+#: templates/district/session_detail.html:626
 msgid "seats"
 msgstr "Plätze"
 
@@ -4585,6 +4681,326 @@ msgstr ""
 msgid "Save term"
 msgstr "Wahlperiode speichern"
 
+#: templates/documentation.html:11
+msgid "Guide to the most used features for members and group officers."
+msgstr ""
+"Überblick über die wichtigsten Funktionen für Mitglieder und Klubführungen."
+
+#: templates/documentation.html:13 templates/privacy.html:13
+msgid "Table of contents"
+msgstr "Inhaltsverzeichnis"
+
+#: templates/documentation.html:15 templates/privacy.html:15
+msgid "On this page"
+msgstr "Auf dieser Seite"
+
+#: templates/documentation.html:17 templates/documentation.html:31
+msgid "Sign in"
+msgstr "Anmelden"
+
+#: templates/documentation.html:18 templates/documentation.html:63
+#: user/stats.py:31
+msgid "Home"
+msgstr "Startseite"
+
+#: templates/documentation.html:19 templates/documentation.html:85
+msgid "Council sessions"
+msgstr "Bezirksvertretungssitzungen"
+
+#: templates/documentation.html:22 templates/documentation.html:148
+msgid "Groups"
+msgstr "Klubs"
+
+#: templates/documentation.html:23 templates/documentation.html:170
+msgid "District events"
+msgstr "Bezirksveranstaltungen"
+
+#: templates/documentation.html:34
+msgid "You can sign in without a password using your email address."
+msgstr "Du kannst dich ohne Passwort mit deiner E-Mail-Adresse anmelden."
+
+#: templates/documentation.html:37
+msgid ""
+"\n"
+"                            On the login page, enter your email. You receive "
+"a one-time sign-in code and a magic link by email.\n"
+"                            "
+msgstr ""
+"\n"
+"                            Gib auf der Anmeldeseite deine E-Mail-Adresse "
+"ein. Du erhältst einen einmaligen Anmeldecode und einen Magic Link per E-"
+"Mail.\n"
+"                            "
+
+#: templates/documentation.html:42
+msgid "Password login"
+msgstr "Passwort-Anmeldung"
+
+#: templates/documentation.html:43
+msgid "Log in with password"
+msgstr "Mit Passwort anmelden"
+
+#: templates/documentation.html:46
+msgid ""
+"\n"
+"                            If your email is not verified yet, the home page "
+"shows a banner with options to manage your email or resend the confirmation "
+"message.\n"
+"                            "
+msgstr ""
+"\n"
+"                            Ist deine E-Mail noch nicht bestätigt, zeigt die "
+"Startseite einen Hinweis mit Optionen zur E-Mail-Verwaltung oder zum "
+"erneuten Versand der Bestätigung.\n"
+"                            "
+
+#: templates/documentation.html:52
+msgid "Reset password"
+msgstr "Passwort zurücksetzen"
+
+#: templates/documentation.html:56
+msgid "Go to sign in"
+msgstr "Zur Anmeldung"
+
+#: templates/documentation.html:66
+msgid "After signing in, the home page is your dashboard."
+msgstr "Nach der Anmeldung ist die Startseite dein Dashboard."
+
+#: templates/documentation.html:68
+msgid "Jump to your districts, councils, and groups from the membership cards."
+msgstr ""
+"Über die Mitgliedschaftskarten erreichst du deine Bezirke, "
+"Bezirksvertretungen und Klubs."
+
+#: templates/documentation.html:70
+msgid ""
+"\n"
+"                            The personal calendar lists upcoming council "
+"sessions, committee meetings, group meetings, group events, and district "
+"events that concern you.\n"
+"                            "
+msgstr ""
+"\n"
+"                            Der persönliche Kalender listet kommende "
+"Bezirksvertretungssitzungen, Ausschusssitzungen, Klubsitzungen, "
+"Klubveranstaltungen und Bezirksveranstaltungen, die dich betreffen.\n"
+"                            "
+
+#: templates/documentation.html:74
+msgid ""
+"Export your calendar as ICS or PDF, or set up a subscription in Settings."
+msgstr ""
+"Exportiere deinen Kalender als ICS oder PDF oder richte ein Abonnement in "
+"den Einstellungen ein."
+
+#: templates/documentation.html:75
+msgid "The monthly calendar shows the same events in a month grid."
+msgstr "Die Monatsansicht zeigt dieselben Termine in einem Kalenderraster."
+
+#: templates/documentation.html:88
+msgid ""
+"Open a council from the navbar or home page to see sessions and committees."
+msgstr ""
+"Öffne eine Bezirksvertretung über die Navigation oder die Startseite, um "
+"Sitzungen und Ausschüsse zu sehen."
+
+#: templates/documentation.html:90
+msgid "On a session page, view motions and inquiries planned for that meeting."
+msgstr ""
+"Auf der Sitzungsseite siehst du Anträge und Anfragen für diese Sitzung."
+
+#: templates/documentation.html:91
+msgid ""
+"Create a new motion or inquiry for your group when the session is linked to "
+"your council."
+msgstr ""
+"Lege für deinen Klub einen neuen Antrag oder eine neue Anfrage an, wenn die "
+"Sitzung zu deiner Bezirksvertretung gehört."
+
+#: templates/documentation.html:92
+msgid "Record your absence with the excuse function if you cannot attend."
+msgstr ""
+"Trage deine Abwesenheit über die Entschuldigungsfunktion ein, wenn du nicht "
+"teilnehmen kannst."
+
+#: templates/documentation.html:93
+msgid "Export the session to PDF or ICS when available."
+msgstr "Exportiere die Sitzung als PDF oder ICS, sofern verfügbar."
+
+#: templates/documentation.html:96
+msgid ""
+"The navbar shortcut “Next Session” opens the nearest upcoming council "
+"session."
+msgstr ""
+"Die Verknüpfung „Nächste Sitzung“ in der Navigation öffnet die nächste "
+"Bezirksvertretungssitzung."
+
+#: templates/documentation.html:106
+msgid "Motions are formal proposals for council consideration."
+msgstr ""
+"Anträge sind formelle Vorlagen zur Beschlussfassung in der Bezirksvertretung."
+
+#: templates/documentation.html:108
+msgid "Browse and filter all motions your groups can see."
+msgstr "Durchsuche und filtere alle Anträge, die deine Klubs sehen dürfen."
+
+#: templates/documentation.html:109
+msgid "Create a motion, edit the text, save text versions, and attach files."
+msgstr ""
+"Erstelle Anträge, bearbeite den Text, speichere Textversionen und hänge "
+"Dateien an."
+
+#: templates/documentation.html:110
+msgid ""
+"Add comments and record verbal interventions (Wortmeldung) on the detail "
+"page."
+msgstr "Füge Kommentare hinzu und erfasse Wortmeldungen auf der Detailseite."
+
+#: templates/documentation.html:111
+msgid "Export a motion as PDF."
+msgstr "Antrag als PDF exportieren."
+
+#: templates/documentation.html:114
+msgid ""
+"\n"
+"                        Group managers (group admin, leader, or deputy "
+"leader) can change workflow status and record the group’s position. "
+"Recording party votes in council is reserved for users with the appropriate "
+"role.\n"
+"                        "
+msgstr ""
+"\n"
+"                        Klubführungen (Klub-Admin, Obmann oder Obmann-"
+"Stellvertreter) können den Bearbeitungsstatus ändern und die Klubposition "
+"festhalten. Das Erfassen von Fraktionsstimmen in der Bezirksvertretung ist "
+"Nutzerinnen und Nutzern mit der entsprechenden Rolle vorbehalten.\n"
+"                        "
+
+#: templates/documentation.html:119
+msgid "Go to motions"
+msgstr "Zu den Anträgen"
+
+#: templates/documentation.html:120
+msgid "Create motion"
+msgstr "Antrag erstellen"
+
+#: templates/documentation.html:130
+msgid "Inquiries are questions directed to the council or administration."
+msgstr "Anfragen richten sich an die Bezirksvertretung oder die Verwaltung."
+
+#: templates/documentation.html:132
+msgid "List, create, and edit inquiries for your group."
+msgstr "Liste, erstelle und bearbeite Anfragen für deinen Klub."
+
+#: templates/documentation.html:133
+msgid "Attach documents and add interventions on the detail page."
+msgstr "Hänge Dokumente an und erfasse Wortmeldungen auf der Detailseite."
+
+#: templates/documentation.html:134
+msgid "Export an inquiry as PDF."
+msgstr "Anfrage als PDF exportieren."
+
+#: templates/documentation.html:137
+msgid "Status changes are handled by group managers, similar to motions."
+msgstr ""
+"Statusänderungen werden wie bei Anträgen von Klubführungen vorgenommen."
+
+#: templates/documentation.html:140
+msgid "Go to inquiries"
+msgstr "Zu den Anfragen"
+
+#: templates/documentation.html:141
+msgid "Create inquiry"
+msgstr "Anfrage erstellen"
+
+#: templates/documentation.html:151
+msgid "Your parliamentary group (Klub) has its own area in Klubtool."
+msgstr "Dein Klub hat einen eigenen Bereich in Klubtool."
+
+#: templates/documentation.html:153
+msgid "Open your group from the user menu or the home page."
+msgstr "Öffne deinen Klub über das Benutzermenü oder die Startseite."
+
+#: templates/documentation.html:155
+msgid ""
+"\n"
+"                            Group meetings: view agenda and minutes, excuse "
+"yourself if invited, and download PDF or calendar files.\n"
+"                            "
+msgstr ""
+"\n"
+"                            Klubsitzungen: Tagesordnung und Protokoll "
+"ansehen, dich entschuldigen wenn eingeladen, PDF- oder Kalenderdateien "
+"herunterladen.\n"
+"                            "
+
+#: templates/documentation.html:159
+msgid "Party events: view details and confirm attendance (RSVP)."
+msgstr "Klubveranstaltungen: Details ansehen und Teilnahme bestätigen (RSVP)."
+
+#: templates/documentation.html:160
+msgid "Member list: see who belongs to the group and their roles."
+msgstr "Mitgliederliste: Wer zum Klub gehört und welche Rollen sie haben."
+
+#: templates/documentation.html:163
+msgid ""
+"Group managers can schedule meetings, edit the agenda, upload minutes, and "
+"invite members."
+msgstr ""
+"Klubführungen können Sitzungen planen, die Tagesordnung bearbeiten, "
+"Protokolle hochladen und Mitglieder einladen."
+
+#: templates/documentation.html:173
+msgid ""
+"District-level events appear on your district page and in your personal "
+"calendar."
+msgstr ""
+"Bezirksveranstaltungen erscheinen auf deiner Bezirksseite und im "
+"persönlichen Kalender."
+
+#: templates/documentation.html:175
+msgid "Open your district from the home page."
+msgstr "Öffne deinen Bezirk über die Startseite."
+
+#: templates/documentation.html:176
+msgid "View event details, attachments, and RSVP when attendance is tracked."
+msgstr ""
+"Veranstaltungsdetails und Anhänge ansehen und RSVP abgeben, wenn die "
+"Teilnahme erfasst wird."
+
+#: templates/documentation.html:177
+msgid "Add district events to your own calendar via ICS export when offered."
+msgstr ""
+"Bezirksveranstaltungen per ICS-Export in deinen Kalender übernehmen, wenn "
+"angeboten."
+
+#: templates/documentation.html:187
+msgid "Account settings are under your username in the navigation bar."
+msgstr ""
+"Kontoeinstellungen findest du unter deinem Benutzernamen in der Navigation."
+
+#: templates/documentation.html:189
+msgid "Update email, phone number, and interface language (German or English)."
+msgstr ""
+"E-Mail, Telefonnummer und Oberflächensprache (Deutsch oder Englisch) "
+"aktualisieren."
+
+#: templates/documentation.html:190
+msgid ""
+"Create a calendar subscription link to sync sessions and meetings with "
+"Outlook, Apple Calendar, or similar apps."
+msgstr ""
+"Lege einen Kalender-Abonnement-Link an, um Sitzungen und Termine mit "
+"Outlook, Apple Kalender oder ähnlichen Apps zu synchronisieren."
+
+#: templates/documentation.html:191
+msgid "Change your password."
+msgstr "Passwort ändern."
+
+#: templates/documentation.html:194 templates/privacy.html:167
+msgid "Open settings"
+msgstr "Einstellungen öffnen"
+
 #: templates/group/email/meeting_invite.txt:2
 msgid "Meeting Invitation"
 msgstr "Sitzungseinladung"
@@ -4735,77 +5151,77 @@ msgstr "Monatlicher Kalender"
 
 #: templates/group/event_list.html:89
 #: templates/group/group_calendar_partial.html:11
-#: templates/group/group_detail.html:192 templates/home.html:282
+#: templates/group/group_detail.html:192 templates/home.html:210
 #: templates/pages/calendar_month_partial.html:10
 msgid "Mon"
 msgstr "Mo"
 
 #: templates/group/event_list.html:90
 #: templates/group/group_calendar_partial.html:12
-#: templates/group/group_detail.html:193 templates/home.html:283
+#: templates/group/group_detail.html:193 templates/home.html:211
 #: templates/pages/calendar_month_partial.html:11
 msgid "Tue"
 msgstr "Di"
 
 #: templates/group/event_list.html:91
 #: templates/group/group_calendar_partial.html:13
-#: templates/group/group_detail.html:194 templates/home.html:284
+#: templates/group/group_detail.html:194 templates/home.html:212
 #: templates/pages/calendar_month_partial.html:12
 msgid "Wed"
 msgstr "Mi"
 
 #: templates/group/event_list.html:92
 #: templates/group/group_calendar_partial.html:14
-#: templates/group/group_detail.html:195 templates/home.html:285
+#: templates/group/group_detail.html:195 templates/home.html:213
 #: templates/pages/calendar_month_partial.html:13
 msgid "Thu"
 msgstr "Do"
 
 #: templates/group/event_list.html:93
 #: templates/group/group_calendar_partial.html:15
-#: templates/group/group_detail.html:196 templates/home.html:286
+#: templates/group/group_detail.html:196 templates/home.html:214
 #: templates/pages/calendar_month_partial.html:14
 msgid "Fri"
 msgstr "Fr"
 
 #: templates/group/event_list.html:94
 #: templates/group/group_calendar_partial.html:16
-#: templates/group/group_detail.html:197 templates/home.html:287
+#: templates/group/group_detail.html:197 templates/home.html:215
 #: templates/pages/calendar_month_partial.html:15
 msgid "Sat"
 msgstr "Sa"
 
 #: templates/group/event_list.html:95
 #: templates/group/group_calendar_partial.html:17
-#: templates/group/group_detail.html:198 templates/home.html:288
+#: templates/group/group_detail.html:198 templates/home.html:216
 #: templates/pages/calendar_month_partial.html:16
 msgid "Sun"
 msgstr "So"
 
 #: templates/group/event_list.html:125 templates/group/group_detail.html:228
-#: templates/home.html:328
+#: templates/home.html:256
 msgid "Calendar not available."
 msgstr "Kalender nicht verfügbar."
 
 #: templates/group/event_list.html:130 templates/group/event_list.html:131
 #: templates/group/group_detail.html:234 templates/group/group_detail.html:235
-#: templates/home.html:339 templates/home.html:340
+#: templates/home.html:267 templates/home.html:268
 msgid "Previous month"
 msgstr "Vorheriger Monat"
 
 #: templates/group/event_list.html:133 templates/group/group_detail.html:237
-#: templates/home.html:342
+#: templates/home.html:270
 msgid "Current month"
 msgstr "Aktueller Monat"
 
 #: templates/group/event_list.html:133 templates/group/group_detail.html:237
-#: templates/home.html:342
+#: templates/home.html:270
 msgid "Today"
 msgstr "Heute"
 
 #: templates/group/event_list.html:134 templates/group/event_list.html:135
 #: templates/group/group_detail.html:238 templates/group/group_detail.html:239
-#: templates/home.html:343 templates/home.html:344
+#: templates/home.html:271 templates/home.html:272
 msgid "Next month"
 msgstr "Nächster Monat"
 
@@ -4882,12 +5298,12 @@ msgid "Group Meetings"
 msgstr "Klubsitzungen"
 
 #: templates/group/group_detail.html:92 templates/group/group_detail.html:93
-#: templates/home.html:199
+#: templates/home.html:127
 msgid "ICS"
 msgstr "ICS"
 
 #: templates/group/group_detail.html:95 templates/group/group_detail.html:96
-#: templates/group/group_detail.html:181 templates/home.html:202
+#: templates/group/group_detail.html:181 templates/home.html:130
 msgid "PDF"
 msgstr "PDF"
 
@@ -5369,15 +5785,11 @@ msgstr "Verfügbare Rollen"
 msgid "Welcome to Klubtool"
 msgstr "Willkommen bei Klubtool"
 
-#: templates/home.html:12
-msgid "Facilitate your political work"
-msgstr "Unterstützt deine politische Arbeit"
-
-#: templates/home.html:89
+#: templates/home.html:17
 msgid "Email Verification Required"
 msgstr "E-Mail-Verifizierung erforderlich"
 
-#: templates/home.html:92
+#: templates/home.html:20
 #, python-format
 msgid ""
 "\n"
@@ -5393,41 +5805,41 @@ msgstr ""
 "Bestätigungslink in der E-Mail, die wir Ihnen gesendet haben.\n"
 "                    "
 
-#: templates/home.html:100
+#: templates/home.html:28
 msgid "Manage Email"
 msgstr "E-Mail Einstellungen bearbeiten"
 
-#: templates/home.html:106
+#: templates/home.html:34
 msgid "Resend Verification Email"
 msgstr "Bestätigungs-E-Mail erneut senden"
 
-#: templates/home.html:121
+#: templates/home.html:49
 msgid "Your Districts"
 msgstr "Dein Bezirk"
 
-#: templates/home.html:143
+#: templates/home.html:71
 msgid "Your Councils"
 msgstr "Deine Bezirksvertretung"
 
-#: templates/home.html:165
+#: templates/home.html:93
 msgid "Your Groups"
 msgstr "Dein Klub"
 
-#: templates/home.html:195 templates/pages/personal_calendar_export_pdf.html:6
+#: templates/home.html:123 templates/pages/personal_calendar_export_pdf.html:6
 #: templates/pages/personal_calendar_export_pdf.html:10
 msgid "Personal calendar"
 msgstr "Persönlicher Kalender"
 
-#: templates/home.html:205
+#: templates/home.html:133
 msgid "Subscribe"
 msgstr "Abonnieren"
 
-#: templates/home.html:239
+#: templates/home.html:167
 #: templates/pages/personal_calendar_list_partial.html:30
 msgid "Calendar list pagination"
 msgstr "Kalenderliste Paginierung"
 
-#: templates/home.html:258 templates/home.html:260
+#: templates/home.html:186 templates/home.html:188
 #: templates/pages/personal_calendar_list_partial.html:49
 #: templates/pages/personal_calendar_list_partial.html:51
 msgid ""
@@ -5437,11 +5849,11 @@ msgstr ""
 "Keine bevorstehenden Sitzungen oder Klubsitzungen. Hier werden die Sitzungen "
 "und Ausschüsse sowie die Treffen deines Klubs angezeigt."
 
-#: templates/home.html:273
+#: templates/home.html:201
 msgid "Personal monthly calendar"
 msgstr "Persönlicher Monatskalender"
 
-#: templates/home.html:333
+#: templates/home.html:261
 msgid "Loading…"
 msgstr "Lade…"
 
@@ -5563,13 +5975,13 @@ msgstr "Anfrageinformation"
 #: templates/motion/inquiry_detail.html:75
 #: templates/motion/inquiry_form.html:125
 #: templates/motion/inquiry_form.html:225
-#: templates/motion/motion_detail.html:278
+#: templates/motion/motion_detail.html:216
 #: templates/motion/motion_form.html:124 templates/motion/motion_form.html:227
 msgid "Supporting Parties"
 msgstr "Einbringende Partei(en)"
 
 #: templates/motion/inquiry_detail.html:128
-#: templates/motion/motion_detail.html:195
+#: templates/motion/motion_detail.html:133
 msgid "New version"
 msgstr "Neue Version"
 
@@ -5582,23 +5994,23 @@ msgid "Use “New version” to add inquiry text."
 msgstr "Nutzen Sie „Neue Version“, um Anfragetext hinzuzufügen."
 
 #: templates/motion/inquiry_detail.html:161
-#: templates/motion/motion_detail.html:234
+#: templates/motion/motion_detail.html:172
 msgid "Save version"
 msgstr "Version speichern"
 
 #: templates/motion/inquiry_detail.html:173
-#: templates/motion/motion_detail.html:246
+#: templates/motion/motion_detail.html:184
 msgid "Previous versions"
 msgstr "Frühere Versionen"
 
 #: templates/motion/inquiry_detail.html:179
-#: templates/motion/motion_detail.html:252
+#: templates/motion/motion_detail.html:190
 #, python-format
 msgid "Version %(num)s"
 msgstr "Version %(num)s"
 
 #: templates/motion/inquiry_detail.html:181
-#: templates/motion/motion_detail.html:254 user/stats.py:161 user/stats.py:162
+#: templates/motion/motion_detail.html:192 user/stats.py:161 user/stats.py:162
 msgid "Unknown"
 msgstr "Unbekannt"
 
@@ -5609,7 +6021,7 @@ msgid "Written answers"
 msgstr "Schriftliche Antwort (PDF)"
 
 #: templates/motion/inquiry_detail.html:232
-#: templates/motion/motion_detail.html:380
+#: templates/motion/motion_detail.html:388
 msgid "Files"
 msgstr "Dateien"
 
@@ -5620,18 +6032,18 @@ msgid "Export Inquiry as PDF"
 msgstr "Anfrage als PDF exportieren"
 
 #: templates/motion/inquiry_detail.html:246
-#: templates/motion/motion_detail.html:394
+#: templates/motion/motion_detail.html:402
 msgid "Attachments"
 msgstr "Anhänge"
 
 #: templates/motion/inquiry_detail.html:281
-#: templates/motion/motion_detail.html:422
+#: templates/motion/motion_detail.html:430
 msgid "No attachments uploaded."
 msgstr "Keine Anhänge hochgeladen."
 
 #: templates/motion/inquiry_detail.html:289
 #: templates/motion/inquiry_status_change.html:137
-#: templates/motion/motion_detail.html:430
+#: templates/motion/motion_detail.html:438
 #: templates/motion/motion_status_change.html:291
 msgid "Status History"
 msgstr "Statusverlauf"
@@ -5647,14 +6059,14 @@ msgid "Change Status"
 msgstr "Status ändern"
 
 #: templates/motion/inquiry_detail.html:342
-#: templates/motion/motion_detail.html:505
+#: templates/motion/motion_detail.html:513
 msgid "Delete status entry"
 msgstr "Status-Eintrag löschen"
 
 #: templates/motion/inquiry_detail.html:356
 #: templates/motion/inquiry_status_change.html:192
-#: templates/motion/motion_detail.html:357
-#: templates/motion/motion_detail.html:519
+#: templates/motion/motion_detail.html:295
+#: templates/motion/motion_detail.html:527
 msgid "Referred to"
 msgstr "Verwiesen an"
 
@@ -5768,7 +6180,7 @@ msgstr "Status der Anfrage ändern"
 
 #: templates/motion/inquiry_status_change.html:57
 #: templates/motion/inquiry_status_change.html:179
-#: templates/motion/motion_detail.html:335
+#: templates/motion/motion_detail.html:273
 #: templates/motion/motion_status_change.html:54
 msgid "by"
 msgstr "von"
@@ -5845,8 +6257,8 @@ msgid "Comment"
 msgstr "Kommentar"
 
 #: templates/motion/motion_comment_edit.html:46
-#: templates/motion/motion_detail.html:593
-#: templates/motion/motion_detail.html:635
+#: templates/motion/motion_detail.html:601
+#: templates/motion/motion_detail.html:643
 msgid "Make this comment public"
 msgstr "Mach diesen Kommentar öffentlich"
 
@@ -5883,17 +6295,17 @@ msgid "Motion Type"
 msgstr "Antragstyp"
 
 #: templates/motion/motion_confirm_delete.html:80
-#: templates/motion/motion_detail.html:202
-#: templates/motion/motion_detail.html:225
-#: templates/motion/motion_detail.html:262
+#: templates/motion/motion_detail.html:140
+#: templates/motion/motion_detail.html:163
+#: templates/motion/motion_detail.html:200
 #: templates/motion/motion_form.html:223
 msgid "Motion Text"
 msgstr "Antragstext"
 
 #: templates/motion/motion_confirm_delete.html:86
-#: templates/motion/motion_detail.html:206
-#: templates/motion/motion_detail.html:229
-#: templates/motion/motion_detail.html:266
+#: templates/motion/motion_detail.html:144
+#: templates/motion/motion_detail.html:167
+#: templates/motion/motion_detail.html:204
 #: templates/motion/motion_form.html:224
 msgid "Rationale"
 msgstr "Begründung"
@@ -5911,108 +6323,108 @@ msgstr "Antrag bearbeiten"
 msgid "Motion Information"
 msgstr "Antragsinformation"
 
-#: templates/motion/motion_detail.html:134
-msgid "Submit"
-msgstr "Eingereicht"
-
-#: templates/motion/motion_detail.html:138
-#: templates/motion/motion_detail.html:171
-msgid "Table"
-msgstr "Zugelassen"
-
-#: templates/motion/motion_detail.html:144
-msgid "Not Admitted"
-msgstr "Nicht zugelassen"
-
-#: templates/motion/motion_detail.html:161
-msgid "Voted in Committee"
-msgstr "An Ausschuss verweisen"
-
-#: templates/motion/motion_detail.html:181
-msgid "Mark as Answered"
-msgstr "Beantwortet"
-
-#: templates/motion/motion_detail.html:184
-msgid "Declare done"
-msgstr "Für erledigt erklärt"
-
-#: templates/motion/motion_detail.html:193
+#: templates/motion/motion_detail.html:131
 msgid "Motion Text & Rationale"
 msgstr "Antragstext und Begründung"
 
-#: templates/motion/motion_detail.html:211
+#: templates/motion/motion_detail.html:149
 msgid "No motion text has been added yet."
 msgstr "Es wurde noch kein Antragstext hinzugefügt."
 
-#: templates/motion/motion_detail.html:213
+#: templates/motion/motion_detail.html:151
 msgid "Use “New version” to add motion text and rationale."
 msgstr "Nutzen Sie „Neue Version“, um Antragstext und Begründung hinzuzufügen."
 
-#: templates/motion/motion_detail.html:296
+#: templates/motion/motion_detail.html:234
 msgid "Group Decisions"
 msgstr "Klubentscheidungen"
 
-#: templates/motion/motion_detail.html:343
+#: templates/motion/motion_detail.html:281
 msgid "Delete group decision"
 msgstr "Klubentscheidung löschen"
 
-#: templates/motion/motion_detail.html:367
+#: templates/motion/motion_detail.html:305
 msgid "No group decisions recorded."
 msgstr "Keine Klubentscheidungen aufgezeichnet."
 
-#: templates/motion/motion_detail.html:388
+#: templates/motion/motion_detail.html:326
+msgid "Submit"
+msgstr "Eingereicht"
+
+#: templates/motion/motion_detail.html:330
+#: templates/motion/motion_detail.html:363
+msgid "Table"
+msgstr "Zugelassen"
+
+#: templates/motion/motion_detail.html:336
+msgid "Not Admitted"
+msgstr "Nicht zugelassen"
+
+#: templates/motion/motion_detail.html:353
+msgid "Voted in Committee"
+msgstr "An Ausschuss verweisen"
+
+#: templates/motion/motion_detail.html:373
+msgid "Mark as Answered"
+msgstr "Beantwortet"
+
+#: templates/motion/motion_detail.html:376
+msgid "Declare done"
+msgstr "Für erledigt erklärt"
+
+#: templates/motion/motion_detail.html:396
 msgid "Export Motion as PDF"
 msgstr "Antrag als PDF exportieren"
 
-#: templates/motion/motion_detail.html:464
+#: templates/motion/motion_detail.html:472
 #, fuzzy
 msgid "Referral rejected – no majority"
 msgstr "Verweisung abgelehnt – keine Mehrheit"
 
-#: templates/motion/motion_detail.html:494
+#: templates/motion/motion_detail.html:502
 msgid "Show voting results"
 msgstr "Abstimmungsergebnisse"
 
-#: templates/motion/motion_detail.html:526
-#: templates/motion/motion_detail.html:533
+#: templates/motion/motion_detail.html:534
+#: templates/motion/motion_detail.html:541
 msgid "Voted in"
 msgstr "Abgestimmt in"
 
-#: templates/motion/motion_detail.html:554
+#: templates/motion/motion_detail.html:562
 #: templates/motion/motion_status_change.html:217
 #: templates/motion/motion_vote.html:130
 msgid "Vote"
 msgstr "Stimme"
 
-#: templates/motion/motion_detail.html:572
+#: templates/motion/motion_detail.html:580
 #: templates/motion/motion_status_change.html:351
 msgid "No status changes recorded."
 msgstr "Keine Statusänderungen aufgezeichnet."
 
-#: templates/motion/motion_detail.html:580
-#: templates/motion/motion_detail.html:605
+#: templates/motion/motion_detail.html:588
+#: templates/motion/motion_detail.html:613
 msgid "Comments"
 msgstr "Kommentare"
 
-#: templates/motion/motion_detail.html:598
+#: templates/motion/motion_detail.html:606
 msgid "Add Comment"
 msgstr "Kommentar hinzufügen"
 
-#: templates/motion/motion_detail.html:616
-#: templates/motion/motion_detail.html:773
+#: templates/motion/motion_detail.html:624
+#: templates/motion/motion_detail.html:781
 msgid "Private"
 msgstr "Nicht öffentlich"
 
-#: templates/motion/motion_detail.html:646
+#: templates/motion/motion_detail.html:654
 msgid "No comments yet."
 msgstr "Bislang keine Kommentare."
 
-#: templates/motion/motion_detail.html:660
-#: templates/motion/motion_detail.html:682
+#: templates/motion/motion_detail.html:668
+#: templates/motion/motion_detail.html:690
 msgid "Voting results"
 msgstr "Abstimmungsergebnisse"
 
-#: templates/motion/motion_detail.html:705
+#: templates/motion/motion_detail.html:713
 #, fuzzy
 #| msgid "Are you sure you want to delete this event?"
 msgid "Are you sure you want to delete this comment?"
@@ -6253,6 +6665,369 @@ msgstr "Gegen"
 msgid "No upcoming sessions or group meetings."
 msgstr "Keine bevorstehenden Sitzungen oder Klubsitzungen."
 
+#: templates/privacy.html:11
+msgid "What Klubtool stores about you and how that information is used."
+msgstr ""
+"Welche Daten Klubtool über dich speichert und wofür sie verwendet werden."
+
+#: templates/privacy.html:17 templates/privacy.html:33
+msgid "Purpose"
+msgstr "Zweck"
+
+#: templates/privacy.html:18 templates/privacy.html:43
+msgid "Account data"
+msgstr "Kontodaten"
+
+#: templates/privacy.html:19 templates/privacy.html:61
+msgid "Group and parliamentary work"
+msgstr "Klub- und Parlamentsarbeit"
+
+#: templates/privacy.html:20 templates/privacy.html:79
+msgid "Cookies and technical data"
+msgstr "Cookies und technische Daten"
+
+#: templates/privacy.html:21 templates/privacy.html:94
+msgid "Usage statistics"
+msgstr "Nutzungsstatistik"
+
+#: templates/privacy.html:22 templates/privacy.html:109
+msgid "Change history (audit log)"
+msgstr "Änderungsprotokoll (Audit-Log)"
+
+#: templates/privacy.html:23 templates/privacy.html:119
+#: templates/user/email/welcome_email.txt:10
+#: templates/user/system_stats.html:354
+msgid "Email"
+msgstr "E-Mail"
+
+#: templates/privacy.html:24 templates/privacy.html:135
+msgid "Calendar and MCP"
+msgstr "Kalender und MCP"
+
+#: templates/privacy.html:25 templates/privacy.html:157
+msgid "Your choices"
+msgstr "Deine Optionen"
+
+#: templates/privacy.html:26 templates/privacy.html:174
+msgid "Contact"
+msgstr "Kontakt"
+
+#: templates/privacy.html:36
+msgid ""
+"Klubtool is software for political groups to organise membership, council "
+"and committee sessions, group meetings, motions, and inquiries. We process "
+"personal data so you can sign in, collaborate with your group, and use these "
+"features."
+msgstr ""
+"Klubtool ist Software für politische Gruppen zur Organisation von "
+"Mitgliedschaft, Bezirks- und Ausschusssitzungen, Klubsitzungen, Anträgen und "
+"Anfragen. Personenbezogene Daten verarbeiten wir, damit du dich anmelden, "
+"mit deinem Klub zusammenarbeiten und diese Funktionen nutzen kannst."
+
+#: templates/privacy.html:37
+#, python-format
+msgid ""
+"This page describes practices for this installation (%(host)s). Who operates "
+"the server and is responsible under data protection law depends on your "
+"organisation; ask your group or council if you need a named contact."
+msgstr ""
+"Diese Seite beschreibt die Praxis für diese Installation (%(host)s). Wer den "
+"Server betreibt und datenschutzrechtlich verantwortlich ist, hängt von "
+"deiner Organisation ab; wende dich an deinen Klub oder die "
+"Bezirksvertretung, wenn du einen namentlichen Ansprechpartner brauchst."
+
+#: templates/privacy.html:46
+msgid "When you have an account, we store:"
+msgstr "Wenn du ein Konto hast, speichern wir:"
+
+#: templates/privacy.html:48
+msgid "Username, email address, and a hashed password"
+msgstr "Benutzername, E-Mail-Adresse und ein gehashtes Passwort"
+
+#: templates/privacy.html:49
+msgid "First and last name (if provided)"
+msgstr "Vor- und Nachname (falls angegeben)"
+
+#: templates/privacy.html:50
+msgid "Optional phone number for group contact"
+msgstr "Optionale Telefonnummer für Klubkontakt"
+
+#: templates/privacy.html:51
+msgid "Interface language (German or English)"
+msgstr "Oberflächensprache (Deutsch oder Englisch)"
+
+#: templates/privacy.html:52
+msgid "Assigned role, if your administrator set one"
+msgstr "Zugewiesene Rolle, falls deine Administration eine gesetzt hat"
+
+#: templates/privacy.html:54
+msgid ""
+"You can sign in with a one-time code sent to your email, a magic link in "
+"that email, or with your password. Email verification is optional but "
+"recommended."
+msgstr ""
+"Du kannst dich mit einem Einmalcode per E-Mail, einem Magic Link in dieser E-"
+"Mail oder mit deinem Passwort anmelden. E-Mail-Verifizierung ist optional, "
+"aber empfohlen."
+
+#: templates/privacy.html:55
+msgid ""
+"Only people who should use the system receive accounts; there is no public "
+"self-registration requirement beyond what your administrators allow."
+msgstr ""
+"Konten gibt es nur für Personen, die das System nutzen sollen; eine "
+"öffentliche Selbstregistrierung gibt es nur, wenn deine Administration das "
+"zulässt."
+
+#: templates/privacy.html:64
+msgid ""
+"While you use Klubtool, the system also stores data tied to your political "
+"work, for example:"
+msgstr ""
+"Während du Klubtool nutzt, speichert das System auch Daten zu deiner "
+"politischen Arbeit, zum Beispiel:"
+
+#: templates/privacy.html:66
+msgid "Group memberships, roles, and membership periods"
+msgstr "Klubmitgliedschaften, Rollen und Mitgliedschaftszeiträume"
+
+#: templates/privacy.html:67
+msgid "Attendance, RSVPs, excuses, and session presence"
+msgstr "Teilnahme, Zusagen, Entschuldigungen und Anwesenheit in Sitzungen"
+
+#: templates/privacy.html:68
+msgid ""
+"Motions and inquiries you create or edit, including text, status, votes, "
+"comments, and file attachments"
+msgstr ""
+"Anträge und Anfragen, die du erstellst oder bearbeitest, einschließlich "
+"Text, Status, Abstimmungen, Kommentare und Dateianhänge"
+
+#: templates/privacy.html:69
+msgid "Meeting agendas, minutes, and group event participation"
+msgstr "Tagesordnungen, Protokolle und Teilnahme an Klubveranstaltungen"
+
+#: templates/privacy.html:70
+msgid "District and council events you can access through your group"
+msgstr ""
+"Bezirks- und Bezirksvertretungsveranstaltungen, auf die du über deinen Klub "
+"zugreifen kannst"
+
+#: templates/privacy.html:72
+msgid ""
+"Other members of your group can usually see your name, email address, and "
+"phone number on member lists and detail pages. Group administrators and "
+"superusers may see more user information in management screens."
+msgstr ""
+"Andere Mitglieder deines Klubs können in Mitgliederlisten und "
+"Detailansichten in der Regel deinen Namen, deine E-Mail-Adresse und deine "
+"Telefonnummer sehen. Klubadministratorinnen und Superuser können in "
+"Verwaltungsmasken mehr Nutzerinformationen sehen."
+
+#: templates/privacy.html:73
+msgid ""
+"Access to motions, sessions, and inquiries follows your group and role "
+"permissions, not public internet access."
+msgstr ""
+"Zugang zu Anträgen, Sitzungen und Anfragen richtet sich nach Klub- und "
+"Rollenberechtigungen, nicht nach öffentlichem Internetzugang."
+
+#: templates/privacy.html:82
+msgid ""
+"Like most web applications, Klubtool uses cookies that are necessary to "
+"operate the site:"
+msgstr ""
+"Wie die meisten Webanwendungen verwendet Klubtool Cookies, die für den "
+"Betrieb der Seite nötig sind:"
+
+#: templates/privacy.html:84
+msgid "A session cookie keeps you logged in between page loads"
+msgstr "Ein Session-Cookie hält dich zwischen Seitenaufrufen angemeldet"
+
+#: templates/privacy.html:85
+msgid "A CSRF cookie helps protect forms from cross-site request forgery"
+msgstr "Ein CSRF-Cookie schützt Formulare vor Cross-Site-Request-Forgery"
+
+#: templates/privacy.html:86
+msgid "Your language preference may be stored in the session while you browse"
+msgstr ""
+"Deine Sprachwahl kann während des Surfens in der Session gespeichert werden"
+
+#: templates/privacy.html:88
+msgid ""
+"Klubtool does not use advertising trackers or third-party analytics products "
+"in the interface."
+msgstr ""
+"Klubtool verwendet in der Oberfläche keine Werbe-Tracker oder "
+"Analyseprodukte Dritter."
+
+#: templates/privacy.html:97
+msgid "For administration and reliability, the system may record:"
+msgstr ""
+"Für Administration und Stabilität kann das System Folgendes aufzeichnen:"
+
+#: templates/privacy.html:99
+msgid "Successful logins (user and time)"
+msgstr "Erfolgreiche Anmeldungen (Nutzer und Zeitpunkt)"
+
+#: templates/privacy.html:100
+msgid ""
+"Which pages authenticated users open (URL name and time, debounced so "
+"repeated views within a short interval count once)"
+msgstr ""
+"Welche Seiten angemeldete Nutzerinnen öffnen (URL-Name und Zeitpunkt, "
+"gedrosselt, sodass wiederholte Aufrufe innerhalb kurzer Zeit nur einmal "
+"zählen)"
+
+#: templates/privacy.html:101
+msgid "Unhandled server errors (exception type and message; user if logged in)"
+msgstr ""
+"Nicht abgefangene Serverfehler (Fehlertyp und Meldung; Nutzer falls "
+"angemeldet)"
+
+#: templates/privacy.html:103
+msgid ""
+"Superusers can view aggregated statistics. This data is not sold or used for "
+"marketing."
+msgstr ""
+"Superuser können aggregierte Statistiken einsehen. Diese Daten werden nicht "
+"verkauft und nicht für Marketing verwendet."
+
+#: templates/privacy.html:112
+msgid ""
+"Many important records (users, groups, sessions, motions, inquiries, and "
+"related objects) are logged when they are created, changed, or deleted. This "
+"helps administrators trace who changed what and when."
+msgstr ""
+"Viele wichtige Datensätze (Nutzer, Klubs, Sitzungen, Anträge, Anfragen und "
+"zugehörige Objekte) werden protokolliert, wenn sie erstellt, geändert oder "
+"gelöscht werden. So können Administratoren nachvollziehen, wer wann was "
+"geändert hat."
+
+#: templates/privacy.html:113
+msgid ""
+"Audit entries are stored in the application database and are visible to "
+"administrators with appropriate access."
+msgstr ""
+"Audit-Einträge liegen in der Anwendungsdatenbank und sind für "
+"Administratoren mit entsprechendem Zugang sichtbar."
+
+#: templates/privacy.html:122
+msgid ""
+"Operational email is sent through the mail server configured for this "
+"installation, for example:"
+msgstr ""
+"Betriebs-E-Mails werden über den für diese Installation konfigurierten "
+"Mailserver verschickt, zum Beispiel:"
+
+#: templates/privacy.html:124
+msgid "Sign-in codes and magic links"
+msgstr "Anmeldecodes und Magic Links"
+
+#: templates/privacy.html:125
+msgid "Email address verification"
+msgstr "Verifizierung der E-Mail-Adresse"
+
+#: templates/privacy.html:126
+msgid "Password reset messages"
+msgstr "Nachrichten zum Passwort zurücksetzen"
+
+#: templates/privacy.html:127
+msgid "Welcome messages from administrators"
+msgstr "Willkommensnachrichten von Administratoren"
+
+#: templates/privacy.html:129
+msgid ""
+"Your email address is shared with that mail provider only as needed to "
+"deliver these messages."
+msgstr ""
+"Deine E-Mail-Adresse wird nur soweit an diesen Mailanbieter weitergegeben, "
+"wie zum Zustellen dieser Nachrichten nötig."
+
+#: templates/privacy.html:138
+msgid "If you choose optional integrations in Settings:"
+msgstr "Wenn du optionale Integrationen in den Einstellungen aktivierst:"
+
+#: templates/privacy.html:141
+msgid ""
+"\n"
+"                            <strong>Calendar subscription:</strong> You "
+"receive a secret URL. Anyone with that URL can read your personal calendar "
+"feed (sessions and meetings relevant to you) without logging in. Tokens are "
+"stored in hashed form on the server.\n"
+"                            "
+msgstr ""
+"\n"
+"                            <strong>Kalender-Abo:</strong> Du erhältst eine "
+"geheime URL. Jede Person mit dieser URL kann deinen persönlichen "
+"Kalenderfeed (für dich relevante Sitzungen und Termine) ohne Anmeldung "
+"lesen. Tokens werden auf dem Server nur in gehashter Form gespeichert.\n"
+"                            "
+
+#: templates/privacy.html:146
+msgid ""
+"\n"
+"                            <strong>MCP access:</strong> You can create a "
+"bearer token so external tools (for example AI assistants) can call the "
+"Klubtool API with the same permissions as your user account for district "
+"events, motions, and inquiries.\n"
+"                            "
+msgstr ""
+"\n"
+"                            <strong>MCP-Zugang:</strong> Du kannst ein "
+"Bearer-Token erstellen, damit externe Tools (zum Beispiel KI-Assistenten) "
+"die Klubtool-API mit denselben Rechten wie dein Benutzerkonto für "
+"Bezirksveranstaltungen, Anträge und Anfragen aufrufen können.\n"
+"                            "
+
+#: templates/privacy.html:151
+msgid ""
+"Treat subscription links and MCP tokens like passwords. Revoke or reset them "
+"in Settings if they may have been exposed."
+msgstr ""
+"Behandle Abo-Links und MCP-Tokens wie Passwörter. Widerrufe oder setze sie "
+"in den Einstellungen zurück, wenn sie möglicherweise bekannt geworden sind."
+
+#: templates/privacy.html:161
+msgid "Update your email, phone number, and language in Settings."
+msgstr "Aktualisiere E-Mail, Telefonnummer und Sprache in den Einstellungen."
+
+#: templates/privacy.html:162
+msgid ""
+"Change your password from Settings when password login is enabled for you."
+msgstr ""
+"Ändere dein Passwort in den Einstellungen, wenn die Anmeldung mit Passwort "
+"für dich aktiviert ist."
+
+#: templates/privacy.html:163
+msgid ""
+"Delete your account from Settings; this permanently removes your user record "
+"and related personal data such as login and page-view statistics."
+msgstr ""
+"Lösche dein Konto in den Einstellungen; dabei werden dein Nutzerdatensatz "
+"und zugehörige personenbezogene Daten wie Anmelde- und Seitenaufrufstatistik "
+"endgültig entfernt."
+
+#: templates/privacy.html:165
+msgid ""
+"Some group content may remain after you delete your account (for example "
+"motions or inquiries may stay with the author field cleared). Administrators "
+"can deactivate accounts instead of immediate deletion."
+msgstr ""
+"Einige Klub-Inhalte können nach Kontolöschung bestehen bleiben (zum Beispiel "
+"Anträge oder Anfragen ohne Autorenangabe). Administratoren können Konten "
+"auch zuerst deaktivieren statt sofort zu löschen."
+
+#: templates/privacy.html:177
+msgid ""
+"If you have questions about privacy or want to exercise your rights "
+"regarding your data, contact the system administrator responsible for this "
+"Klubtool installation."
+msgstr ""
+"Bei Fragen zum Datenschutz oder zur Ausübung deiner Rechte zu deinen Daten "
+"wende dich an die für diese Klubtool-Installation zuständige "
+"Systemadministration."
+
 #: templates/user/admin_settings.html:15
 msgid "Test Email"
 msgstr "Test E-Mail"
@@ -6412,13 +7187,6 @@ msgstr ""
 msgid "Confirm Your Sign Up"
 msgstr "Bestätige dein Anmeldung"
 
-#: templates/user/email/password_reset_key_message.html:10
-#: templates/user/password_reset.html:4 templates/user/password_reset.html:14
-#: templates/user/password_reset_from_key.html:5
-#: templates/user/password_reset_from_key.html:15
-msgid "Password Reset"
-msgstr "Passwort zurücksetzen"
-
 #: templates/user/email/password_reset_key_message.html:90
 msgid "Password Reset Request"
 msgstr "Anfrage zum Passwort zurücksetzen"
@@ -6436,10 +7204,6 @@ msgstr ""
 #: templates/user/email/password_reset_key_message.html:98
 msgid "Click the button below to reset your password:"
 msgstr "Klicke auf die Schaltfläche unten, um dein Passwort zurückzusetzen:"
-
-#: templates/user/email/password_reset_key_message.html:102
-msgid "Reset My Password"
-msgstr "Mein Passwort zurücksetzen"
 
 #: templates/user/email/password_reset_key_message.html:107
 msgid "Security Notice:"
@@ -6495,11 +7259,6 @@ msgstr "Kontoinformationen"
 #: templates/user/email/welcome_email.txt:9 user/forms.py:295
 msgid "Username"
 msgstr "Benutzername"
-
-#: templates/user/email/welcome_email.txt:10
-#: templates/user/system_stats.html:354
-msgid "Email"
-msgstr "E-Mail"
 
 #: templates/user/email/welcome_email.txt:12
 msgid "You can now log in to your account at:"
@@ -6603,97 +7362,6 @@ msgstr "Lege einen Benutzer an, um zu starten."
 #| msgid "Calendar list pagination"
 msgid "User list pagination"
 msgstr "Paginierung der Benutzerliste"
-
-#: templates/user/password_reset.html:21
-msgid "You are already logged in."
-msgstr "Sie sind bereits angemeldet."
-
-#: templates/user/password_reset.html:26
-msgid ""
-"Forgotten your password? Enter your email address below, and we'll send you "
-"an email allowing you to reset it."
-msgstr ""
-"Hast du dein Passwort vergessen? Gib unten deine E-Mail-Adresse ein, dann "
-"schicken wir dir eine E-Mail, mit der du dein Passwort zurücksetzen kannst."
-
-#: templates/user/password_reset.html:62
-msgid "Send Reset Email"
-msgstr "E-Mail zurücksetzen senden"
-
-#: templates/user/password_reset.html:66
-#: templates/user/password_reset_done.html:34
-#: templates/user/password_reset_from_key.html:36
-msgid "Back to Login"
-msgstr "Zurück zur Anmeldung"
-
-#: templates/user/password_reset_done.html:4
-#: templates/user/password_reset_done.html:14
-msgid "Password Reset Email Sent"
-msgstr "Passwort zurücksetzen – E-Mail gesendet"
-
-#: templates/user/password_reset_done.html:23
-msgid "Check Your Email"
-msgstr "Schau mal in deine E-Mails rein"
-
-#: templates/user/password_reset_done.html:28
-msgid ""
-"We have sent you an email with instructions to reset your password. If you "
-"have not received it please check your spam folder. Otherwise contact us if "
-"you do not receive it in a few minutes."
-msgstr ""
-"Wir haben dir eine E-Mail mit Anweisungen zum Zurücksetzen deines Passworts "
-"geschickt. Wenn du sie nicht bekommen hast, schau mal in deinem Spam-Ordner "
-"nach. Wenn du sie auch nach ein paar Minuten nicht hast, melde dich einfach "
-"bei uns."
-
-#: templates/user/password_reset_done.html:38
-#: templates/user/password_reset_from_key.html:123
-msgid "Go to Homepage"
-msgstr "Zur Startseite gehen"
-
-#: templates/user/password_reset_from_key.html:22
-msgid "Password Reset Failed"
-msgstr "Passwort zurücksetzen hat nicht geklappt"
-
-#: templates/user/password_reset_from_key.html:26
-msgid ""
-"The password reset link was invalid, possibly because it has already been "
-"used or has expired."
-msgstr ""
-"Der Link zum Zurücksetzen des Passworts ist ungültig, wahrscheinlich weil er "
-"schon benutzt wurde oder abgelaufen ist."
-
-#: templates/user/password_reset_from_key.html:32
-msgid "Request New Password Reset"
-msgstr "Neues Passwort anfordern"
-
-#: templates/user/password_reset_from_key.html:43
-msgid ""
-"Please enter your new password twice so we can verify you typed it in "
-"correctly."
-msgstr ""
-"Gib dein neues Passwort bitte zweimal ein, damit wir überprüfen können, ob "
-"du es richtig eingegeben hast."
-
-#: templates/user/password_reset_from_key.html:59
-msgid "New Password"
-msgstr "Neues Passwort"
-
-#: templates/user/password_reset_from_key.html:83
-msgid "Confirm New Password"
-msgstr "Neues Passwort bestätigen"
-
-#: templates/user/password_reset_from_key.html:102
-msgid "Change My Password"
-msgstr "Passwort ändern"
-
-#: templates/user/password_reset_from_key.html:109
-msgid "Password Reset Complete"
-msgstr "Passwort zurücksetzen abgeschlossen"
-
-#: templates/user/password_reset_from_key.html:113
-msgid "Your password has been set. You may go ahead and log in now."
-msgstr "Dein Passwort wurde festgelegt. Du kannst dich jetzt einloggen."
 
 #: templates/user/role_confirm_delete.html:5
 #: templates/user/role_confirm_delete.html:14
@@ -7368,10 +8036,6 @@ msgstr "Erstellen"
 msgid "Update"
 msgstr "Aktualisieren"
 
-#: user/stats.py:31
-msgid "Home"
-msgstr "Startseite"
-
 #: user/stats.py:37
 #, fuzzy
 #| msgid "Motion Details"
@@ -7579,6 +8243,48 @@ msgstr "Deine E-Mail-Adresse wurde bestätigt und du bist nun angemeldet."
 #: user/views.py:617
 msgid "Your email has been confirmed."
 msgstr "Deine E-Mail-Adresse wurde bestätigt."
+
+#~ msgid "Third-party resources"
+#~ msgstr "Externe Ressourcen"
+
+#~ msgid ""
+#~ "Layout, fonts, Bootstrap, the rich text editor, drag-and-drop, list "
+#~ "helpers, and scripts are served from this site."
+#~ msgstr ""
+#~ "Layout, Schriften, Bootstrap, der Rich-Text-Editor, Drag-and-drop, "
+#~ "Listenhilfen und Skripte kommen von dieser Seite."
+
+#~ msgid ""
+#~ "Some pages load JavaScript from a public content delivery network "
+#~ "(cdn.jsdelivr.net) so drag-and-drop and a few list helpers work. When you "
+#~ "open those pages, your browser contacts that host; we do not control its "
+#~ "privacy practices."
+#~ msgstr ""
+#~ "Einige Seiten laden JavaScript von einem öffentlichen Content-Delivery-"
+#~ "Netzwerk (cdn.jsdelivr.net), damit Drag-and-drop und einige Listenhilfen "
+#~ "funktionieren. Beim Öffnen dieser Seiten verbindet sich dein Browser mit "
+#~ "diesem Host; dessen Datenschutzpraxis liegt außerhalb unserer Kontrolle."
+
+#~ msgid "About Us"
+#~ msgstr "Über uns"
+
+#~ msgid "Facilitate your political work"
+#~ msgstr "Unterstützt deine politische Arbeit"
+
+#~ msgid "Send Reset Email"
+#~ msgstr "E-Mail zurücksetzen senden"
+
+#~ msgid "Password Reset Email Sent"
+#~ msgstr "Passwort zurücksetzen – E-Mail gesendet"
+
+#~ msgid "Check Your Email"
+#~ msgstr "Schau mal in deine E-Mails rein"
+
+#~ msgid "Password Reset Complete"
+#~ msgstr "Passwort zurücksetzen abgeschlossen"
+
+#~ msgid "Your password has been set. You may go ahead and log in now."
+#~ msgstr "Dein Passwort wurde festgelegt. Du kannst dich jetzt einloggen."
 
 #~ msgid "Provide the detailed text and content of the question."
 #~ msgstr "Gib den genauen Text und Begründung der Anfrage an."
