@@ -1,0 +1,183 @@
+{% extends "_base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Privacy" %} - {% trans "Klubtool" %}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-10">
+            <h1>{% trans "Privacy" %}</h1>
+            <p class="lead text-muted">{% trans "What Klubtool stores about you and how that information is used." %}</p>
+
+            <nav class="card mb-4" aria-label="{% trans 'Table of contents' %}">
+                <div class="card-body py-3">
+                    <h2 class="h6 text-uppercase text-muted mb-2">{% trans "On this page" %}</h2>
+                    <ul class="list-inline mb-0 small">
+                        <li class="list-inline-item"><a href="#privacy-purpose">{% trans "Purpose" %}</a></li>
+                        <li class="list-inline-item"><a href="#privacy-account">{% trans "Account data" %}</a></li>
+                        <li class="list-inline-item"><a href="#privacy-group-work">{% trans "Group and parliamentary work" %}</a></li>
+                        <li class="list-inline-item"><a href="#privacy-technical">{% trans "Cookies and technical data" %}</a></li>
+                        <li class="list-inline-item"><a href="#privacy-statistics">{% trans "Usage statistics" %}</a></li>
+                        <li class="list-inline-item"><a href="#privacy-audit">{% trans "Change history (audit log)" %}</a></li>
+                        <li class="list-inline-item"><a href="#privacy-email">{% trans "Email" %}</a></li>
+                        <li class="list-inline-item"><a href="#privacy-integrations">{% trans "Calendar and MCP" %}</a></li>
+                        <li class="list-inline-item"><a href="#privacy-your-choices">{% trans "Your choices" %}</a></li>
+                        <li class="list-inline-item"><a href="#privacy-contact">{% trans "Contact" %}</a></li>
+                    </ul>
+                </div>
+            </nav>
+
+            <section id="privacy-purpose" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-info-circle me-2"></i>{% trans "Purpose" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% blocktrans %}Klubtool is software for political groups to organise membership, council and committee sessions, group meetings, motions, and inquiries. We process personal data so you can sign in, collaborate with your group, and use these features.{% endblocktrans %}</p>
+                    <p class="mb-0 text-muted small">{% blocktrans %}This page describes practices for this installation ({{ host }}). Who operates the server and is responsible under data protection law depends on your organisation; ask your group or council if you need a named contact.{% endblocktrans %}</p>
+                </div>
+            </section>
+
+            <section id="privacy-account" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-person me-2"></i>{% trans "Account data" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% trans "When you have an account, we store:" %}</p>
+                    <ul>
+                        <li>{% trans "Username, email address, and a hashed password" %}</li>
+                        <li>{% trans "First and last name (if provided)" %}</li>
+                        <li>{% trans "Optional phone number for group contact" %}</li>
+                        <li>{% trans "Interface language (German or English)" %}</li>
+                        <li>{% trans "Assigned role, if your administrator set one" %}</li>
+                    </ul>
+                    <p>{% blocktrans %}You can sign in with a one-time code sent to your email, a magic link in that email, or with your password. Email verification is optional but recommended.{% endblocktrans %}</p>
+                    <p class="mb-0">{% trans "Only people who should use the system receive accounts; there is no public self-registration requirement beyond what your administrators allow." %}</p>
+                </div>
+            </section>
+
+            <section id="privacy-group-work" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-people me-2"></i>{% trans "Group and parliamentary work" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% trans "While you use Klubtool, the system also stores data tied to your political work, for example:" %}</p>
+                    <ul>
+                        <li>{% trans "Group memberships, roles, and membership periods" %}</li>
+                        <li>{% trans "Attendance, RSVPs, excuses, and session presence" %}</li>
+                        <li>{% trans "Motions and inquiries you create or edit, including text, status, votes, comments, and file attachments" %}</li>
+                        <li>{% trans "Meeting agendas, minutes, and group event participation" %}</li>
+                        <li>{% trans "District and council events you can access through your group" %}</li>
+                    </ul>
+                    <p>{% blocktrans %}Other members of your group can usually see your name, email address, and phone number on member lists and detail pages. Group administrators and superusers may see more user information in management screens.{% endblocktrans %}</p>
+                    <p class="mb-0">{% trans "Access to motions, sessions, and inquiries follows your group and role permissions, not public internet access." %}</p>
+                </div>
+            </section>
+
+            <section id="privacy-technical" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-shield-check me-2"></i>{% trans "Cookies and technical data" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% blocktrans %}Like most web applications, Klubtool uses cookies that are necessary to operate the site:{% endblocktrans %}</p>
+                    <ul>
+                        <li>{% trans "A session cookie keeps you logged in between page loads" %}</li>
+                        <li>{% trans "A CSRF cookie helps protect forms from cross-site request forgery" %}</li>
+                        <li>{% trans "Your language preference may be stored in the session while you browse" %}</li>
+                    </ul>
+                    <p class="mb-0">{% trans "Klubtool does not use advertising trackers or third-party analytics products in the interface." %}</p>
+                </div>
+            </section>
+
+            <section id="privacy-statistics" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-bar-chart-line me-2"></i>{% trans "Usage statistics" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% trans "For administration and reliability, the system may record:" %}</p>
+                    <ul>
+                        <li>{% trans "Successful logins (user and time)" %}</li>
+                        <li>{% trans "Which pages authenticated users open (URL name and time, debounced so repeated views within a short interval count once)" %}</li>
+                        <li>{% trans "Unhandled server errors (exception type and message; user if logged in)" %}</li>
+                    </ul>
+                    <p class="mb-0">{% trans "Superusers can view aggregated statistics. This data is not sold or used for marketing." %}</p>
+                </div>
+            </section>
+
+            <section id="privacy-audit" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-journal-text me-2"></i>{% trans "Change history (audit log)" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% blocktrans %}Many important records (users, groups, sessions, motions, inquiries, and related objects) are logged when they are created, changed, or deleted. This helps administrators trace who changed what and when.{% endblocktrans %}</p>
+                    <p class="mb-0">{% trans "Audit entries are stored in the application database and are visible to administrators with appropriate access." %}</p>
+                </div>
+            </section>
+
+            <section id="privacy-email" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-envelope me-2"></i>{% trans "Email" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% trans "Operational email is sent through the mail server configured for this installation, for example:" %}</p>
+                    <ul>
+                        <li>{% trans "Sign-in codes and magic links" %}</li>
+                        <li>{% trans "Email address verification" %}</li>
+                        <li>{% trans "Password reset messages" %}</li>
+                        <li>{% trans "Welcome messages from administrators" %}</li>
+                    </ul>
+                    <p class="mb-0">{% trans "Your email address is shared with that mail provider only as needed to deliver these messages." %}</p>
+                </div>
+            </section>
+
+            <section id="privacy-integrations" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-link-45deg me-2"></i>{% trans "Calendar and MCP" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% blocktrans %}If you choose optional integrations in Settings:{% endblocktrans %}</p>
+                    <ul>
+                        <li>
+                            {% blocktrans %}
+                            <strong>Calendar subscription:</strong> You receive a secret URL. Anyone with that URL can read your personal calendar feed (sessions and meetings relevant to you) without logging in. Tokens are stored in hashed form on the server.
+                            {% endblocktrans %}
+                        </li>
+                        <li>
+                            {% blocktrans %}
+                            <strong>MCP access:</strong> You can create a bearer token so external tools (for example AI assistants) can call the Klubtool API with the same permissions as your user account for district events, motions, and inquiries.
+                            {% endblocktrans %}
+                        </li>
+                    </ul>
+                    <p class="mb-0">{% trans "Treat subscription links and MCP tokens like passwords. Revoke or reset them in Settings if they may have been exposed." %}</p>
+                </div>
+            </section>
+
+            <section id="privacy-your-choices" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-sliders me-2"></i>{% trans "Your choices" %}</h2>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>{% trans "Update your email, phone number, and language in Settings." %}</li>
+                        <li>{% trans "Change your password from Settings when password login is enabled for you." %}</li>
+                        <li>{% trans "Delete your account from Settings; this permanently removes your user record and related personal data such as login and page-view statistics." %}</li>
+                    </ul>
+                    <p>{% blocktrans %}Some group content may remain after you delete your account (for example motions or inquiries may stay with the author field cleared). Administrators can deactivate accounts instead of immediate deletion.{% endblocktrans %}</p>
+                    <p class="mb-0">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'user-settings' %}">{% trans "Open settings" %}</a>
+                    </p>
+                </div>
+            </section>
+
+            <section id="privacy-contact" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-chat-left-text me-2"></i>{% trans "Contact" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{% trans "If you have questions about privacy or want to exercise your rights regarding your data, contact the system administrator responsible for this Klubtool installation." %}</p>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

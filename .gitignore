@@ -157,3 +157,6 @@ cython_debug/
 #docker-compose.prod.yml
 db_backup
 app/media
+
+# npm
+node_modules/

@@ -1,26 +1,200 @@
 {% extends "_base.html" %}
+{% load i18n %}
 
-{% block title %}Documentation - Klubtool{% endblock %}
+{% block title %}{% trans "Documentation" %} - {% trans "Klubtool" %}{% endblock %}
 
 {% block content %}
 <div class="container mt-5">
     <div class="row">
-        <div class="col-md-12">
-            <h1>Documentation</h1>
-            <p class="lead">System documentation and guides</p>
-            
-            <div class="mt-4">
-                <h2>Getting Started</h2>
-                <p>Welcome to the Klubtool documentation. This system provides comprehensive application management capabilities.</p>
-                
-                <h3>Features</h3>
-                <ul>
-                    <li>User Management</li>
-                    <li>Application Tracking</li>
-                    <li>Document Management</li>
-                    <li>Audit Logging</li>
-                </ul>
-            </div>
+        <div class="col-lg-10">
+            <h1>{% trans "Documentation" %}</h1>
+            <p class="lead text-muted">{% trans "Guide to the most used features for members and group officers." %}</p>
+
+            <nav class="card mb-4" aria-label="{% trans 'Table of contents' %}">
+                <div class="card-body py-3">
+                    <h2 class="h6 text-uppercase text-muted mb-2">{% trans "On this page" %}</h2>
+                    <ul class="list-inline mb-0 small">
+                        <li class="list-inline-item"><a href="#docs-sign-in">{% trans "Sign in" %}</a></li>
+                        <li class="list-inline-item"><a href="#docs-home">{% trans "Home" %}</a></li>
+                        <li class="list-inline-item"><a href="#docs-sessions">{% trans "Council sessions" %}</a></li>
+                        <li class="list-inline-item"><a href="#docs-motions">{% trans "Motions" %}</a></li>
+                        <li class="list-inline-item"><a href="#docs-inquiries">{% trans "Inquiries" %}</a></li>
+                        <li class="list-inline-item"><a href="#docs-groups">{% trans "Groups" %}</a></li>
+                        <li class="list-inline-item"><a href="#docs-district-events">{% trans "District events" %}</a></li>
+                        <li class="list-inline-item"><a href="#docs-settings">{% trans "Settings" %}</a></li>
+                    </ul>
+                </div>
+            </nav>
+
+            <section id="docs-sign-in" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-box-arrow-in-right me-2"></i>{% trans "Sign in" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% trans "You can sign in without a password using your email address." %}</p>
+                    <ul>
+                        <li>
+                            {% blocktrans %}
+                            On the login page, enter your email. You receive a one-time sign-in code and a magic link by email.
+                            {% endblocktrans %}
+                        </li>
+                        <li>
+                            {% trans "Password login" %}:
+                            <a href="{% url 'account_login' %}">{% trans "Log in with password" %}</a>
+                        </li>
+                        <li>
+                            {% blocktrans %}
+                            If your email is not verified yet, the home page shows a banner with options to manage your email or resend the confirmation message.
+                            {% endblocktrans %}
+                        </li>
+                        <li>
+                            {% trans "Forgot your password?" %}
+                            <a href="{% url 'account_reset_password' %}">{% trans "Reset password" %}</a>
+                        </li>
+                    </ul>
+                    <p class="mb-0">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'account_request_login_code' %}">{% trans "Go to sign in" %}</a>
+                    </p>
+                </div>
+            </section>
+
+            <section id="docs-home" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-house me-2"></i>{% trans "Home" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% trans "After signing in, the home page is your dashboard." %}</p>
+                    <ul>
+                        <li>{% trans "Jump to your districts, councils, and groups from the membership cards." %}</li>
+                        <li>
+                            {% blocktrans %}
+                            The personal calendar lists upcoming council sessions, committee meetings, group meetings, group events, and district events that concern you.
+                            {% endblocktrans %}
+                        </li>
+                        <li>{% trans "Export your calendar as ICS or PDF, or set up a subscription in Settings." %}</li>
+                        <li>{% trans "The monthly calendar shows the same events in a month grid." %}</li>
+                    </ul>
+                    <p class="mb-0">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'home' %}">{% trans "Go to home" %}</a>
+                    </p>
+                </div>
+            </section>
+
+            <section id="docs-sessions" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-calendar-event me-2"></i>{% trans "Council sessions" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% trans "Open a council from the navbar or home page to see sessions and committees." %}</p>
+                    <ul>
+                        <li>{% trans "On a session page, view motions and inquiries planned for that meeting." %}</li>
+                        <li>{% trans "Create a new motion or inquiry for your group when the session is linked to your council." %}</li>
+                        <li>{% trans "Record your absence with the excuse function if you cannot attend." %}</li>
+                        <li>{% trans "Export the session to PDF or ICS when available." %}</li>
+                    </ul>
+                    <p class="text-muted small mb-0">
+                        {% trans "The navbar shortcut “Next Session” opens the nearest upcoming council session." %}
+                    </p>
+                </div>
+            </section>
+
+            <section id="docs-motions" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-file-text me-2"></i>{% trans "Motions" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% trans "Motions are formal proposals for council consideration." %}</p>
+                    <ul>
+                        <li>{% trans "Browse and filter all motions your groups can see." %}</li>
+                        <li>{% trans "Create a motion, edit the text, save text versions, and attach files." %}</li>
+                        <li>{% trans "Add comments and record verbal interventions (Wortmeldung) on the detail page." %}</li>
+                        <li>{% trans "Export a motion as PDF." %}</li>
+                    </ul>
+                    <p class="text-muted small">
+                        {% blocktrans %}
+                        Group managers (group admin, leader, or deputy leader) can change workflow status and record the group’s position. Recording party votes in council is reserved for users with the appropriate role.
+                        {% endblocktrans %}
+                    </p>
+                    <p class="mb-0">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'motion:motion-list' %}">{% trans "Go to motions" %}</a>
+                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'motion:motion-create' %}">{% trans "Create motion" %}</a>
+                    </p>
+                </div>
+            </section>
+
+            <section id="docs-inquiries" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-question-circle me-2"></i>{% trans "Inquiries" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% trans "Inquiries are questions directed to the council or administration." %}</p>
+                    <ul>
+                        <li>{% trans "List, create, and edit inquiries for your group." %}</li>
+                        <li>{% trans "Attach documents and add interventions on the detail page." %}</li>
+                        <li>{% trans "Export an inquiry as PDF." %}</li>
+                    </ul>
+                    <p class="text-muted small mb-2">
+                        {% trans "Status changes are handled by group managers, similar to motions." %}
+                    </p>
+                    <p class="mb-0">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'inquiry:inquiry-list' %}">{% trans "Go to inquiries" %}</a>
+                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'inquiry:inquiry-create' %}">{% trans "Create inquiry" %}</a>
+                    </p>
+                </div>
+            </section>
+
+            <section id="docs-groups" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-people me-2"></i>{% trans "Groups" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% trans "Your parliamentary group (Klub) has its own area in Klubtool." %}</p>
+                    <ul>
+                        <li>{% trans "Open your group from the user menu or the home page." %}</li>
+                        <li>
+                            {% blocktrans %}
+                            Group meetings: view agenda and minutes, excuse yourself if invited, and download PDF or calendar files.
+                            {% endblocktrans %}
+                        </li>
+                        <li>{% trans "Party events: view details and confirm attendance (RSVP)." %}</li>
+                        <li>{% trans "Member list: see who belongs to the group and their roles." %}</li>
+                    </ul>
+                    <p class="text-muted small mb-0">
+                        {% trans "Group managers can schedule meetings, edit the agenda, upload minutes, and invite members." %}
+                    </p>
+                </div>
+            </section>
+
+            <section id="docs-district-events" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-geo-alt me-2"></i>{% trans "District events" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% trans "District-level events appear on your district page and in your personal calendar." %}</p>
+                    <ul>
+                        <li>{% trans "Open your district from the home page." %}</li>
+                        <li>{% trans "View event details, attachments, and RSVP when attendance is tracked." %}</li>
+                        <li>{% trans "Add district events to your own calendar via ICS export when offered." %}</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="docs-settings" class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-gear me-2"></i>{% trans "Settings" %}</h2>
+                </div>
+                <div class="card-body">
+                    <p>{% trans "Account settings are under your username in the navigation bar." %}</p>
+                    <ul>
+                        <li>{% trans "Update email, phone number, and interface language (German or English)." %}</li>
+                        <li>{% trans "Create a calendar subscription link to sync sessions and meetings with Outlook, Apple Calendar, or similar apps." %}</li>
+                        <li>{% trans "Change your password." %}</li>
+                    </ul>
+                    <p class="mb-0">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'user-settings' %}">{% trans "Open settings" %}</a>
+                    </p>
+                </div>
+            </section>
         </div>
     </div>
 </div>

@@ -10,7 +10,7 @@
 {% block styles %}
 {{ block.super }}
 {% if can_add_inquiry_text_version %}
-<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+<link href="{% static 'css/quill.snow.css' %}" rel="stylesheet">
 {% endif %}
 {% endblock styles %}
 
@@ -382,7 +382,7 @@
 
 {% if can_add_inquiry_text_version %}
 {{ inquiry.text|default_if_none:""|json_script:"inquiry-text-prefill" }}
-<script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+<script src="{% static 'js/quill.min.js' %}"></script>
 <script>
 (function() {
     const newVersionBtn = document.getElementById('inquiry-text-new-version-btn');

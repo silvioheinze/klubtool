@@ -3,12 +3,14 @@ from .views import (
     DocumentationPageView,
     HelpPageView,
     HomePageView,
+    PrivacyPageView,
     personal_calendar_export_ics,
     personal_calendar_export_pdf,
     calendar_subscription_feed,
 )
 
 urlpatterns = [
+    path("privacy", PrivacyPageView.as_view(), name="privacy"),
     path("documentation", DocumentationPageView.as_view(), name="documentation"),
     path("help", HelpPageView.as_view(), name="help"),
     path("", HomePageView.as_view(), name="home"),

@@ -10,7 +10,7 @@ A modern Django-based political group management system built with Docker, Postg
 - **Containerization**: Docker & Docker Compose
 - **Authentication**: django-allauth
 - **Audit Logging**: django-auditlog
-- **Frontend**: Bootstrap 5, Bootstrap Icons
+- **Frontend**: Bootstrap 5, Bootstrap Icons, npm vendor libraries
 - **Python**: 3.13
 
 ## 🚀 Quick Start
@@ -89,13 +89,23 @@ docker compose exec app python manage.py test
 
 ### Static Files
 
+Frontend libraries are declared in [`package.json`](package.json) and locked in [`package-lock.json`](package-lock.json). `npm install` copies the runtime files into `app/static/`, which Django and Nginx serve. The copied files stay in the repository, so Docker and CI do not need Node.
+
 ```bash
+# Install frontend packages and copy them into app/static
+npm install
+
+# Recopy vendor files without reinstalling
+npm run vendor
+
 # Collect static files
 docker compose exec app python manage.py collectstatic --noinput
 
 # Find static files
 docker compose exec app python manage.py findstatic css/bootstrap.min.css
 ```
+
+To update a library, change its version in `package.json`, run `npm install`, then collect static files. `.npmrc` sets `legacy-peer-deps=true` because Bootstrap Table 1.21.2 still declares jQuery 1–3 while the app uses jQuery 4.1.0.
 
 ## 🤝 Contributing
 

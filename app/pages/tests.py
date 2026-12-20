@@ -5,12 +5,102 @@ from django.utils import timezone
 from datetime import timedelta
 from django.core import mail
 
-from .views import HomePageView, personal_calendar_export_ics, calendar_subscription_feed
+from .views import (
+    DocumentationPageView,
+    HomePageView,
+    PrivacyPageView,
+    personal_calendar_export_ics,
+    calendar_subscription_feed,
+)
 from district.models import District, Council, Session, Term, Party
 from group.models import Group, GroupMember, GroupMeeting
 from motion.models import Motion
 
 User = get_user_model()
+
+
+class PrivacyPageTests(TestCase):
+    """Privacy page and footer link."""
+
+    def setUp(self):
+        self.client = Client()
+
+    def test_privacy_url_returns_200(self):
+        response = self.client.get(reverse('privacy'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'privacy.html')
+
+    def test_privacy_accessible_without_login(self):
+        response = self.client.get(reverse('privacy'))
+        self.assertEqual(response.status_code, 200)
+
+    def test_privacy_contains_main_sections(self):
+        response = self.client.get(reverse('privacy'))
+        text = response.content.decode()
+        section_pairs = [
+            ('Purpose', 'Zweck'),
+            ('Account data', 'Kontodaten'),
+            ('Cookies and technical data', 'Cookies und technische Daten'),
+            ('Your choices', 'Deine Optionen'),
+            ('Contact', 'Kontakt'),
+        ]
+        for en, de in section_pairs:
+            self.assertTrue(en in text or de in text, f'Expected section {en!r} or {de!r} on privacy page')
+
+    def test_privacy_url_resolves_privacy_page_view(self):
+        view = resolve('/privacy')
+        self.assertEqual(view.func.__name__, PrivacyPageView.as_view().__name__)
+
+    def test_footer_links_to_privacy(self):
+        response = self.client.get(reverse('account_request_login_code'))
+        self.assertEqual(response.status_code, 200)
+        text = response.content.decode()
+        self.assertIn(reverse('privacy'), text)
+        self.assertTrue(
+            'Privacy' in text or 'Datenschutz' in text,
+            'Footer should show Privacy label',
+        )
+
+
+class DocumentationPageTests(TestCase):
+    """Documentation page and footer link."""
+
+    def setUp(self):
+        self.client = Client()
+
+    def test_documentation_url_returns_200(self):
+        response = self.client.get(reverse('documentation'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'documentation.html')
+
+    def test_documentation_contains_main_sections(self):
+        response = self.client.get(reverse('documentation'))
+        text = response.content.decode()
+        section_pairs = [
+            ('Sign in', 'Anmelden'),
+            ('Motions', 'Anträge'),
+            ('Inquiries', 'Anfragen'),
+            ('Settings', 'Einstellungen'),
+        ]
+        for en, de in section_pairs:
+            self.assertTrue(en in text or de in text, f'Expected section {en!r} or {de!r} in documentation page')
+
+    def test_documentation_url_resolves_documentation_page_view(self):
+        view = resolve('/documentation')
+        self.assertEqual(view.func.__name__, DocumentationPageView.as_view().__name__)
+
+    def test_footer_links_to_documentation_not_about_us(self):
+        response = self.client.get(reverse('account_request_login_code'))
+        self.assertEqual(response.status_code, 200)
+        text = response.content.decode()
+        self.assertIn(reverse('privacy'), text)
+        self.assertIn(reverse('documentation'), text)
+        self.assertNotIn('About Us', text)
+        self.assertNotIn('Über uns', text)
+        self.assertTrue(
+            'Documentation' in text or 'Dokumentation' in text,
+            'Footer should show Documentation label',
+        )
 
 
 class HomepageTests(TestCase):
