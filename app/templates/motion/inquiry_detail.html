@@ -24,11 +24,6 @@
             </h1>
         </div>
         <div>
-            {% if inquiry.can_be_edited %}
-                <a href="{% url 'inquiry:inquiry-edit' inquiry.pk %}" class="btn btn-primary">
-                    <i class="bi bi-pencil"></i> {% trans "Edit" %}
-                </a>
-            {% endif %}
             {% if inquiry.session %}
                 <a href="{% url 'district:session-detail' inquiry.session.pk %}" class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-left"></i> {% trans "Back to Session" %}
@@ -119,23 +114,22 @@
                             </dl>
                         </div>
                     </div>
-                    
+                </div>
+            </div>
+
+            <!-- Inquiry Text -->
+            <div class="card mt-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{% trans "Inquiry Text" %}</h5>
                     {% if can_add_inquiry_text_version %}
-                    <hr>
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="fw-bold mb-0">{% trans "Inquiry Text" %}</h6>
                         <button type="button" class="btn btn-outline-primary btn-sm" id="inquiry-text-new-version-btn">
                             <i class="bi bi-plus-lg"></i> {% trans "New version" %}
                         </button>
-                    </div>
                     {% endif %}
-
+                </div>
+                <div class="card-body">
                     <div id="inquiry-text-readonly">
                         {% if inquiry.text %}
-                        {% if not can_add_inquiry_text_version %}
-                        <hr>
-                        <h6 class="fw-bold">{% trans "Inquiry Text" %}</h6>
-                        {% endif %}
                         <div class="motion-richtext mb-3">{{ inquiry.text|sanitize_richtext }}</div>
                         {% endif %}
                         {% if not inquiry.text %}
@@ -218,16 +212,42 @@
                             {% endif %}
                         {% endwith %}
                     {% endif %}
-                    
-                    {% include "motion/_wortmeldung_editor.html" with interventions=inquiry.interventions.all %}
+                </div>
+            </div>
+
+            <!-- Wortmeldung -->
+            <div class="card mt-3 mb-4 mb-lg-0">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-megaphone"></i> {% trans "Wortmeldung" %}</h5>
+                </div>
+                <div class="card-body">
+                    {% include "motion/_wortmeldung_editor.html" with interventions=inquiry.interventions.all wortmeldung_card_header=True %}
                 </div>
             </div>
         </div>
 
         <!-- Quick Info Sidebar -->
         <div class="col-lg-4">
-            <!-- Files -->
             <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{% trans "Actions" %}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if inquiry.can_be_edited %}
+                            <a href="{% url 'inquiry:inquiry-edit' inquiry.pk %}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-pencil"></i> {% trans "Edit" %}
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'inquiry:inquiry-export-pdf' inquiry.pk %}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-file-pdf"></i> {% trans "Export Inquiry as PDF" %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files -->
+            <div class="card mt-3">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">{% trans "Files" %}</h5>
                     <a href="{% url 'inquiry:inquiry-attach' inquiry.pk %}" class="btn btn-sm btn-primary">
@@ -235,14 +255,7 @@
                     </a>
                 </div>
                 <div class="card-body">
-                    <div class="d-grid gap-2">
-                        <a href="{% url 'inquiry:inquiry-export-pdf' inquiry.pk %}" class="btn btn-outline-primary">
-                            <i class="bi bi-file-pdf"></i> {% trans "Export Inquiry as PDF" %}
-                        </a>
-                    </div>
-
                     {% if attachments %}
-                        <hr>
                         <h6>{% trans "Attachments" %}</h6>
                         <div class="row">
                             {% for attachment in attachments %}
