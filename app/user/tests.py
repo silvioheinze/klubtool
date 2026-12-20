@@ -8,8 +8,8 @@ from django.contrib import messages
 from django.template.loader import render_to_string
 from django.template import Context, Template
 
-from .forms import CustomUserCreationForm, CustomUserEditForm, RoleForm, RoleFilterForm, LanguageSelectionForm, UserSettingsForm
-from .models import Role
+from .forms import CustomUserCreationForm, CustomUserEditForm, RoleForm, RoleFilterForm, LanguageSelectionForm, UserSettingsForm, SystemSettingsForm
+from .models import Role, SystemSettings
 
 User = get_user_model()
 
@@ -824,6 +824,87 @@ class AdminAndWelcomeEmailTests(TestCase):
         self.assertEqual(msg.to, ['newuser@example.com'])
         self.assertIn('Klubtool', msg.subject)
         self.assertIn('newuser@example.com', msg.body or '')
+
+
+class AdminContactSettingsTests(TestCase):
+    """Admin contact can be saved in system settings."""
+
+    def setUp(self):
+        self.client = Client()
+        self.superuser = User.objects.create_superuser(
+            username='admin',
+            email='admin@example.com',
+            password='adminpass123',
+        )
+        self.user = User.objects.create_user(
+            username='member',
+            email='member@example.com',
+            password='memberpass123',
+        )
+
+    def test_admin_settings_shows_admin_contact_form(self):
+        self.client.login(username='admin', password='adminpass123')
+        response = self.client.get(reverse('admin-settings'))
+        self.assertEqual(response.status_code, 200)
+        text = response.content.decode()
+        self.assertTrue('Admin contact' in text or 'Admin-Kontakt' in text)
+        self.assertContains(response, 'admin_contact_name')
+        self.assertContains(response, 'admin_contact_email')
+
+    def test_superuser_can_save_admin_contact(self):
+        self.client.login(username='admin', password='adminpass123')
+        response = self.client.post(
+            reverse('admin-settings'),
+            {
+                'save_admin_contact': '1',
+                'admin_contact_name': 'Ada Admin',
+                'admin_contact_email': 'ada@example.com',
+            },
+        )
+        self.assertRedirects(response, reverse('admin-settings'))
+        settings_obj = SystemSettings.load()
+        self.assertEqual(settings_obj.admin_contact_name, 'Ada Admin')
+        self.assertEqual(settings_obj.admin_contact_email, 'ada@example.com')
+
+    def test_admin_contact_requires_name_and_email(self):
+        self.client.login(username='admin', password='adminpass123')
+        response = self.client.post(
+            reverse('admin-settings'),
+            {
+                'save_admin_contact': '1',
+                'admin_contact_name': 'Ada Admin',
+                'admin_contact_email': '',
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        text = response.content.decode()
+        self.assertTrue(
+            'Enter both a name and an email address for the admin contact.' in text
+            or 'Gib für den Admin-Kontakt sowohl einen Namen als auch eine E-Mail-Adresse an.' in text
+        )
+        settings_obj = SystemSettings.load()
+        self.assertEqual(settings_obj.admin_contact_name, '')
+        self.assertEqual(settings_obj.admin_contact_email, '')
+
+    def test_regular_user_cannot_save_admin_contact(self):
+        self.client.login(username='member', password='memberpass123')
+        response = self.client.post(
+            reverse('admin-settings'),
+            {
+                'save_admin_contact': '1',
+                'admin_contact_name': 'Ada Admin',
+                'admin_contact_email': 'ada@example.com',
+            },
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(SystemSettings.objects.filter(admin_contact_email='ada@example.com').exists())
+
+    def test_system_settings_form_accepts_blank_contact(self):
+        form = SystemSettingsForm(
+            data={'admin_contact_name': '', 'admin_contact_email': ''},
+            instance=SystemSettings.load(),
+        )
+        self.assertTrue(form.is_valid())
 
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')

@@ -174,7 +174,13 @@
                     <h2 class="h5 mb-0"><i class="bi bi-chat-left-text me-2"></i>{% trans "Contact" %}</h2>
                 </div>
                 <div class="card-body">
-                    <p class="mb-0">{% trans "If you have questions about privacy or want to exercise your rights regarding your data, contact the system administrator responsible for this Klubtool installation." %}</p>
+                    <p{% if not admin_contact %} class="mb-0"{% endif %}>{% trans "If you have questions about privacy or want to exercise your rights regarding your data, contact the system administrator responsible for this Klubtool installation." %}</p>
+                    {% if admin_contact %}
+                    <p class="mb-0">
+                        <strong>{{ admin_contact.admin_contact_name }}</strong><br>
+                        <a href="mailto:{{ admin_contact.admin_contact_email }}">{{ admin_contact.admin_contact_email }}</a>
+                    </p>
+                    {% endif %}
                 </div>
             </section>
         </div>

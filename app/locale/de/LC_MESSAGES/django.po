@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 17:32+0100\n"
+"POT-Creation-Date: 2026-12-21 00:32+0100\n"
 "PO-Revision-Date: 2026-03-24 15:33+0100\n"
 "Last-Translator: Silvio Heinze <s.heinze@dataplexity.eu>\n"
 "Language-Team: \n"
@@ -1066,11 +1066,11 @@ msgid "Failed to send invites to {count} member(s): {emails}"
 msgstr ""
 "Einladungen an {count} Mitglieder konnten nicht gesendet werden: {emails}"
 
-#: main/settings.py:139 user/forms.py:227 user/forms.py:240 user/models.py:51
+#: main/settings.py:139 user/forms.py:227 user/forms.py:240 user/models.py:88
 msgid "English"
 msgstr "Englisch"
 
-#: main/settings.py:140 user/forms.py:228 user/forms.py:241 user/models.py:52
+#: main/settings.py:140 user/forms.py:228 user/forms.py:241 user/models.py:89
 msgid "German"
 msgstr "Deutsch"
 
@@ -2177,6 +2177,7 @@ msgstr "Ausschussinformation"
 #: templates/group/group_confirm_delete.html:43
 #: templates/group/group_form.html:167 templates/group/group_list.html:54
 #: templates/user/role_confirm_delete.html:26 templates/user/role_list.html:72
+#: user/forms.py:351 user/models.py:17
 msgid "Name"
 msgstr "Name"
 
@@ -4252,6 +4253,7 @@ msgstr ""
 "als teilnehmend zu markieren."
 
 #: templates/district/session_detail.html:489
+#: templates/user/admin_settings.html:14
 msgid "Close"
 msgstr "Schliessen"
 
@@ -5781,7 +5783,7 @@ msgid "Available Roles"
 msgstr "Verfügbare Rollen"
 
 #: templates/home.html:11 templates/user/email/welcome_email.txt:2
-#: user/views.py:473
+#: user/views.py:483
 msgid "Welcome to Klubtool"
 msgstr "Willkommen bei Klubtool"
 
@@ -6696,7 +6698,7 @@ msgstr "Änderungsprotokoll (Audit-Log)"
 
 #: templates/privacy.html:23 templates/privacy.html:119
 #: templates/user/email/welcome_email.txt:10
-#: templates/user/system_stats.html:354
+#: templates/user/system_stats.html:354 user/forms.py:352 user/models.py:21
 msgid "Email"
 msgstr "E-Mail"
 
@@ -7028,11 +7030,25 @@ msgstr ""
 "wende dich an die für diese Klubtool-Installation zuständige "
 "Systemadministration."
 
-#: templates/user/admin_settings.html:15
+#: templates/user/admin_settings.html:24
+msgid "Admin contact"
+msgstr "Admin-Kontakt"
+
+#: templates/user/admin_settings.html:29
+msgid "This name and email address are shown on the privacy page."
+msgstr ""
+"Dieser Name und diese E-Mail-Adresse werden auf der Datenschutzseite "
+"angezeigt."
+
+#: templates/user/admin_settings.html:77
+msgid "Save admin contact"
+msgstr "Admin-Kontakt speichern"
+
+#: templates/user/admin_settings.html:88
 msgid "Test Email"
 msgstr "Test E-Mail"
 
-#: templates/user/admin_settings.html:20
+#: templates/user/admin_settings.html:93
 msgid ""
 "Send a test email to verify that your email configuration is working "
 "correctly. The test email will be sent to your account email address."
@@ -7041,15 +7057,15 @@ msgstr ""
 "richtig funktionieren. Die Test-E-Mail kommt an die E-Mail-Adresse deines "
 "Kontos."
 
-#: templates/user/admin_settings.html:25
+#: templates/user/admin_settings.html:98
 msgid "Email will be sent to:"
 msgstr "E-Mail wird gesendet zu:"
 
-#: templates/user/admin_settings.html:32
+#: templates/user/admin_settings.html:105
 msgid "Send Test Email"
 msgstr "Sende Test E-Mail"
 
-#: templates/user/admin_settings.html:38
+#: templates/user/admin_settings.html:111
 msgid ""
 "Your account doesn't have an email address configured. Please add an email "
 "address in your"
@@ -7057,23 +7073,23 @@ msgstr ""
 "Dein Konto hat keine E-Mail-Adresse. Bitte füge eine E-Mail-Adresse in "
 "deinem Konto hinzu"
 
-#: templates/user/admin_settings.html:39
+#: templates/user/admin_settings.html:112
 msgid "settings"
 msgstr "Einstellungen"
 
-#: templates/user/admin_settings.html:39
+#: templates/user/admin_settings.html:112
 msgid "first."
 msgstr "Erstens."
 
-#: templates/user/admin_settings.html:50
+#: templates/user/admin_settings.html:123
 msgid "Email Configuration"
 msgstr "E-Mail Einstellung"
 
-#: templates/user/admin_settings.html:55
+#: templates/user/admin_settings.html:128
 msgid "Current email backend:"
 msgstr "Aktuelles E-Mail Backend:"
 
-#: templates/user/admin_settings.html:58
+#: templates/user/admin_settings.html:131
 msgid ""
 "Email configuration is managed in Django settings. For production, ensure "
 "SMTP settings are properly configured."
@@ -7926,7 +7942,7 @@ msgstr "Sprache"
 msgid "Select your preferred language for the interface"
 msgstr "Wähle deine bevorzugte für die Benutzeroberfläche"
 
-#: user/forms.py:257 user/models.py:62
+#: user/forms.py:257 user/models.py:99
 msgid "Phone"
 msgstr "Telefon"
 
@@ -7980,51 +7996,68 @@ msgstr "Gibt an, ob sich der Benutzer auf der Admin-Website anmelden kann."
 msgid "A user with that username already exists."
 msgstr "Ein Benutzer mit diesem Benutzernamen existiert bereits."
 
-#: user/models.py:55
+#: user/forms.py:355
+msgid "Name of the administrator responsible for this installation"
+msgstr "Name der zuständigen Systemadministration für diese Installation"
+
+#: user/forms.py:356
+msgid "Email address shown on the privacy page"
+msgstr "E-Mail-Adresse, die auf der Datenschutzseite angezeigt wird"
+
+#: user/forms.py:366
+msgid "Enter both a name and an email address for the admin contact."
+msgstr ""
+"Gib für den Admin-Kontakt sowohl einen Namen als auch eine E-Mail-Adresse an."
+
+#: user/models.py:25 user/models.py:26 user/models.py:29
+msgid "System settings"
+msgstr "Systemeinstellungen"
+
+#: user/models.py:92
 msgid "Preferred language for the interface"
 msgstr "Bevorzugte Sprache für die Benutzeroberfläche"
 
-#: user/models.py:63
+#: user/models.py:100
 msgid "Your phone number for group contact purposes"
 msgstr "Deine Telefonnummer für Gruppenkontakt"
 
-#: user/models.py:152
+#: user/models.py:189
 msgid "Calendar subscription token"
 msgstr "Kalenderabonnement-Token"
 
-#: user/models.py:153
+#: user/models.py:190
 msgid "Calendar subscription tokens"
 msgstr "Kalenderabonnement-Token"
 
-#: user/models.py:197
+#: user/models.py:234
 msgid "MCP token"
 msgstr "MCP-Token"
 
-#: user/models.py:198
+#: user/models.py:235
 msgid "MCP tokens"
 msgstr "MCP-Token"
 
-#: user/models.py:239
+#: user/models.py:276
 msgid "Login event"
 msgstr "Anmeldeereignis"
 
-#: user/models.py:240 user/stats.py:362
+#: user/models.py:277 user/stats.py:362
 msgid "Login events"
 msgstr "Anmeldeereignisse"
 
-#: user/models.py:259
+#: user/models.py:296
 msgid "Page view"
 msgstr "Seitenaufruf"
 
-#: user/models.py:260 user/stats.py:363
+#: user/models.py:297 user/stats.py:363
 msgid "Page views"
 msgstr "Seitenaufrufe"
 
-#: user/models.py:286
+#: user/models.py:323
 msgid "Request error"
 msgstr "Anfragefehler"
 
-#: user/models.py:287
+#: user/models.py:324
 msgid "Request errors"
 msgstr "Anfragefehler"
 
@@ -8129,7 +8162,11 @@ msgstr ""
 "Dein MCP-Zugangstoken wurde erstellt. Kopiere das Token unten jetzt; es wird "
 "nicht erneut angezeigt."
 
-#: user/views.py:396
+#: user/views.py:397
+msgid "Admin contact saved."
+msgstr "Admin-Kontakt gespeichert."
+
+#: user/views.py:404
 msgid ""
 "Your account doesn't have an email address configured. Please add an email "
 "address in your settings first."
@@ -8137,11 +8174,11 @@ msgstr ""
 "Für Ihr Konto ist keine E-Mail-Adresse konfiguriert. Bitte fügen Sie "
 "zunächst in Ihren Einstellungen eine E-Mail-Adresse hinzu."
 
-#: user/views.py:401
+#: user/views.py:409
 msgid "Test Email from Klubtool"
 msgstr "Test-E-Mail von Klubtool"
 
-#: user/views.py:403
+#: user/views.py:411
 #, python-brace-format
 msgid ""
 "This is a test email from Klubtool.\n"
@@ -8156,22 +8193,22 @@ msgstr ""
 "haben, funktioniert Ihre E-Mail-Konfiguration ordnungsgemäß. Gesendet an: "
 "{email} Benutzer: {username} Zeit: {time}"
 
-#: user/views.py:422
+#: user/views.py:430
 #, python-brace-format
 msgid "Test email sent successfully to {email}"
 msgstr "Test-E-Mail erfolgreich an {email} gesendet"
 
-#: user/views.py:424
+#: user/views.py:432
 #, python-brace-format
 msgid "Failed to send test email: {error}"
 msgstr "Test-E-Mail konnte nicht gesendet werden: {error}"
 
-#: user/views.py:462
+#: user/views.py:472
 #, python-brace-format
 msgid "User {username} doesn't have an email address configured."
 msgstr "Benutzer {username} hat keine E-Mail-Adresse angegeben."
 
-#: user/views.py:467
+#: user/views.py:477
 #, python-brace-format
 msgid ""
 "User {username} has already logged in. Welcome emails can only be sent to "
@@ -8180,38 +8217,38 @@ msgstr ""
 "Benutzer {username} hat sich bereits angemeldet. Willkommens-E-Mails können "
 "nur an Benutzer gesendet werden, die sich noch nicht angemeldet haben."
 
-#: user/views.py:492
+#: user/views.py:502
 #, python-brace-format
 msgid "Welcome email sent successfully to {email}"
 msgstr "Willkommens-E-Mail erfolgreich an {email} gesendet"
 
-#: user/views.py:495
+#: user/views.py:505
 #, python-brace-format
 msgid "Failed to send welcome email: {error}"
 msgstr "Willkommens-E-Mail konnte nicht gesendet werden: {error}"
 
-#: user/views.py:516
+#: user/views.py:526
 msgid "You cannot deactivate your own account."
 msgstr "Du kannst dein eigenes Konto nicht deaktivieren."
 
-#: user/views.py:520
+#: user/views.py:530
 #, fuzzy
 #| msgid "This email address is already in use."
 msgid "This user is already inactive."
 msgstr "Dieser Nutzer ist bereits inaktiv."
 
-#: user/views.py:526
+#: user/views.py:536
 #, python-format
 msgid "User %(username)s has been deactivated. They can no longer log in."
 msgstr ""
 "Der Benutzer %(username)s wurde deaktiviert. Er oder sie kann sich nicht "
 "mehr anmelden."
 
-#: user/views.py:545
+#: user/views.py:555
 msgid "You cannot delete your own account."
 msgstr "Du kannst dein eigenes Konto nicht löschen."
 
-#: user/views.py:551
+#: user/views.py:561
 #, python-format
 msgid ""
 "User %(username)s is still active. Deactivate the account before deleting it."
@@ -8219,28 +8256,28 @@ msgstr ""
 "Der Benutzer %(username)s ist noch aktiv. Deaktiviere das Konto, bevor du es "
 "löschst."
 
-#: user/views.py:559
+#: user/views.py:569
 #, python-format
 msgid "User %(username)s has been permanently deleted."
 msgstr "Der Benutzer %(username)s wurde endgültig gelöscht."
 
-#: user/views.py:571
+#: user/views.py:581
 #, fuzzy
 #| msgid "User {username} doesn't have an email address configured."
 msgid "Your account does not have an email address configured."
 msgstr "Benutzer {username} hat keine E-Mail-Adresse angegeben."
 
-#: user/views.py:576
+#: user/views.py:586
 #, fuzzy
 #| msgid "Your email has been confirmed."
 msgid "Your email is already verified."
 msgstr "Deine E-Mail-Adresse wurde bestätigt."
 
-#: user/views.py:614
+#: user/views.py:624
 msgid "Your email has been confirmed and you have been logged in."
 msgstr "Deine E-Mail-Adresse wurde bestätigt und du bist nun angemeldet."
 
-#: user/views.py:617
+#: user/views.py:627
 msgid "Your email has been confirmed."
 msgstr "Deine E-Mail-Adresse wurde bestätigt."
 

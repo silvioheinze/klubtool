@@ -211,8 +211,12 @@ class PrivacyPageView(TemplateView):
     template_name = "privacy.html"
 
     def get_context_data(self, **kwargs):
+        from user.models import SystemSettings
+
         context = super().get_context_data(**kwargs)
         context['host'] = self.request.get_host()
+        settings_obj = SystemSettings.objects.filter(pk=1).first()
+        context['admin_contact'] = settings_obj if settings_obj and settings_obj.has_admin_contact else None
         return context
 
 

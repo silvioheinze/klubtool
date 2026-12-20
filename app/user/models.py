@@ -8,6 +8,43 @@ from auditlog.registry import auditlog
 from auditlog.models import AuditlogHistoryField
 
 
+class SystemSettings(models.Model):
+    """Singleton installation settings edited on the admin settings page."""
+
+    admin_contact_name = models.CharField(
+        max_length=200,
+        blank=True,
+        verbose_name=_('Name'),
+    )
+    admin_contact_email = models.EmailField(
+        blank=True,
+        verbose_name=_('Email'),
+    )
+
+    class Meta:
+        verbose_name = _('System settings')
+        verbose_name_plural = _('System settings')
+
+    def __str__(self):
+        return str(_('System settings'))
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        return
+
+    @classmethod
+    def load(cls):
+        obj, _created = cls.objects.get_or_create(pk=1)
+        return obj
+
+    @property
+    def has_admin_contact(self):
+        return bool(self.admin_contact_name and self.admin_contact_email)
+
+
 class Role(models.Model):
     """Role model for role-based access control"""
     name = models.CharField(max_length=100, unique=True)
@@ -297,3 +334,4 @@ class RequestError(models.Model):
 # Register models for audit logging
 auditlog.register(CustomUser)
 auditlog.register(Role)
+auditlog.register(SystemSettings)

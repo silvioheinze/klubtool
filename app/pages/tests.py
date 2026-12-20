@@ -15,6 +15,7 @@ from .views import (
 from district.models import District, Council, Session, Term, Party
 from group.models import Group, GroupMember, GroupMeeting
 from motion.models import Motion
+from user.models import SystemSettings
 
 User = get_user_model()
 
@@ -50,6 +51,20 @@ class PrivacyPageTests(TestCase):
     def test_privacy_url_resolves_privacy_page_view(self):
         view = resolve('/privacy')
         self.assertEqual(view.func.__name__, PrivacyPageView.as_view().__name__)
+
+    def test_privacy_shows_admin_contact_when_configured(self):
+        settings_obj = SystemSettings.load()
+        settings_obj.admin_contact_name = 'Ada Admin'
+        settings_obj.admin_contact_email = 'ada@example.com'
+        settings_obj.save()
+        response = self.client.get(reverse('privacy'))
+        self.assertContains(response, 'Ada Admin')
+        self.assertContains(response, 'ada@example.com')
+        self.assertContains(response, 'mailto:ada@example.com')
+
+    def test_privacy_hides_admin_contact_when_not_configured(self):
+        response = self.client.get(reverse('privacy'))
+        self.assertNotContains(response, 'mailto:')
 
     def test_footer_links_to_privacy(self):
         response = self.client.get(reverse('account_request_login_code'))
