@@ -6,6 +6,12 @@ from datetime import timedelta
 from django.core import mail
 
 from .views import (
+    DocumentationAccountView,
+    DocumentationDistrictView,
+    DocumentationGroupView,
+    DocumentationLeadershipView,
+    DocumentationMcpView,
+    DocumentationMotionsView,
     DocumentationPageView,
     HomePageView,
     PrivacyPageView,
@@ -88,17 +94,74 @@ class DocumentationPageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'documentation.html')
 
-    def test_documentation_contains_main_sections(self):
+    def test_documentation_overview_links_to_subpages(self):
         response = self.client.get(reverse('documentation'))
         text = response.content.decode()
-        section_pairs = [
-            ('Sign in', 'Anmelden'),
-            ('Motions', 'Anträge'),
-            ('Inquiries', 'Anfragen'),
-            ('Settings', 'Einstellungen'),
+        self.assertEqual(response.status_code, 200)
+        for url_name in (
+            'documentation-account',
+            'documentation-district',
+            'documentation-motions',
+            'documentation-group',
+            'documentation-leadership',
+            'documentation-mcp',
+        ):
+            self.assertIn(reverse(url_name), text)
+        topic_pairs = [
+            ('Sign in, account & settings', 'Anmelden & Konto & Einstellungen'),
+            ('District & council sessions', 'Bezirk & Bezirksvertretungssitzungen'),
+            ('Motions & inquiries', 'Anträge & Anfragen'),
+            ('Group leadership', 'Klubleitung'),
+            ('AI & MCP', 'KI & MCP'),
         ]
-        for en, de in section_pairs:
-            self.assertTrue(en in text or de in text, f'Expected section {en!r} or {de!r} in documentation page')
+        for en, de in topic_pairs:
+            self.assertTrue(en in text or de in text, f'Expected topic {en!r} or {de!r} on documentation overview')
+
+    def test_documentation_subpages_return_200(self):
+        subpages = [
+            ('documentation-account', 'documentation/account.html', DocumentationAccountView),
+            ('documentation-district', 'documentation/district.html', DocumentationDistrictView),
+            ('documentation-motions', 'documentation/motions.html', DocumentationMotionsView),
+            ('documentation-group', 'documentation/group.html', DocumentationGroupView),
+            ('documentation-leadership', 'documentation/leadership.html', DocumentationLeadershipView),
+            ('documentation-mcp', 'documentation/mcp.html', DocumentationMcpView),
+        ]
+        for url_name, template_name, view_class in subpages:
+            response = self.client.get(reverse(url_name))
+            self.assertEqual(response.status_code, 200, url_name)
+            self.assertTemplateUsed(response, template_name)
+            resolved = resolve(reverse(url_name))
+            self.assertEqual(resolved.func.__name__, view_class.as_view().__name__)
+
+    def test_documentation_account_contains_sign_in_and_settings(self):
+        response = self.client.get(reverse('documentation-account'))
+        text = response.content.decode()
+        self.assertTrue('Sign in' in text or 'Anmelden' in text, text)
+        self.assertTrue('Settings' in text or 'Einstellungen' in text, text)
+        self.assertTrue('Home' in text or 'Startseite' in text, text)
+
+    def test_documentation_motions_contains_motions_and_inquiries(self):
+        response = self.client.get(reverse('documentation-motions'))
+        text = response.content.decode()
+        self.assertTrue('Motions' in text or 'Anträge' in text, text)
+        self.assertTrue('Inquiries' in text or 'Anfragen' in text, text)
+
+    def test_documentation_leadership_describes_chair_and_admin_tasks(self):
+        response = self.client.get(reverse('documentation-leadership'))
+        text = response.content.decode()
+        self.assertTrue('Group leadership' in text or 'Klubleitung' in text, text)
+        self.assertTrue('club chair' in text or 'Klubobmensch' in text, text)
+        self.assertTrue('club admin' in text or 'Klub-Admin' in text, text)
+        self.assertIn(reverse('documentation-leadership'), self.client.get(reverse('documentation-group')).content.decode())
+
+    def test_documentation_mcp_links_to_settings(self):
+        response = self.client.get(reverse('documentation-mcp'))
+        self.assertContains(response, reverse('user-settings') + '#mcp-access')
+        text = response.content.decode()
+        self.assertIn('Claude', text)
+        self.assertIn('ChatGPT', text)
+        self.assertIn('Mistral', text)
+        self.assertNotIn('Cursor', text)
 
     def test_documentation_url_resolves_documentation_page_view(self):
         view = resolve('/documentation')

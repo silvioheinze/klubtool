@@ -207,6 +207,46 @@ class DocumentationPageView(TemplateView):
         return context
 
 
+class _DocumentationSubpageView(TemplateView):
+    documentation_nav_active = ""
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['host'] = self.request.get_host()
+        context['documentation_nav_active'] = self.documentation_nav_active
+        return context
+
+
+class DocumentationAccountView(_DocumentationSubpageView):
+    template_name = "documentation/account.html"
+    documentation_nav_active = "account"
+
+
+class DocumentationDistrictView(_DocumentationSubpageView):
+    template_name = "documentation/district.html"
+    documentation_nav_active = "district"
+
+
+class DocumentationMotionsView(_DocumentationSubpageView):
+    template_name = "documentation/motions.html"
+    documentation_nav_active = "motions"
+
+
+class DocumentationGroupView(_DocumentationSubpageView):
+    template_name = "documentation/group.html"
+    documentation_nav_active = "group"
+
+
+class DocumentationLeadershipView(_DocumentationSubpageView):
+    template_name = "documentation/leadership.html"
+    documentation_nav_active = "leadership"
+
+
+class DocumentationMcpView(_DocumentationSubpageView):
+    template_name = "documentation/mcp.html"
+    documentation_nav_active = "mcp"
+
+
 class PrivacyPageView(TemplateView):
     template_name = "privacy.html"
 

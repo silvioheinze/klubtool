@@ -1,0 +1,40 @@
+{% extends "documentation/_layout.html" %}
+{% load i18n %}
+
+{% block documentation_title %}{% trans "District & council sessions" %}{% endblock documentation_title %}
+{% block documentation_breadcrumb %}{% trans "District & council sessions" %}{% endblock documentation_breadcrumb %}
+{% block documentation_page_heading %}{% trans "District & council sessions" %}{% endblock documentation_page_heading %}
+
+{% block documentation_body %}
+<section id="docs-district-events" class="card mb-4">
+    <div class="card-header">
+        <h2 class="h5 mb-0"><i class="bi bi-geo-alt me-2"></i>{% trans "District events" %}</h2>
+    </div>
+    <div class="card-body">
+        <p>{% trans "District-level events appear on your district page and in your personal calendar." %}</p>
+        <ul>
+            <li>{% trans "Open your district from the home page." %}</li>
+            <li>{% trans "View event details, attachments, and RSVP when attendance is tracked." %}</li>
+            <li>{% trans "Add district events to your own calendar via ICS export when offered." %}</li>
+        </ul>
+    </div>
+</section>
+
+<section id="docs-sessions" class="card mb-4">
+    <div class="card-header">
+        <h2 class="h5 mb-0"><i class="bi bi-calendar-event me-2"></i>{% trans "Council sessions" %}</h2>
+    </div>
+    <div class="card-body">
+        <p>{% trans "Open a council from the navbar or home page to see sessions and committees." %}</p>
+        <ul>
+            <li>{% trans "On a session page, view motions and inquiries planned for that meeting." %}</li>
+            <li>{% trans "Create a new motion or inquiry for your group when the session is linked to your council." %}</li>
+            <li>{% trans "Record your absence with the excuse function if you cannot attend." %}</li>
+            <li>{% trans "Export the session to PDF or ICS when available." %}</li>
+        </ul>
+        <p class="text-muted small mb-0">
+            {% trans "The navbar shortcut “Next Session” opens the nearest upcoming council session." %}
+        </p>
+    </div>
+</section>
+{% endblock documentation_body %}

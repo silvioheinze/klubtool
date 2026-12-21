@@ -1,0 +1,112 @@
+{% extends "documentation/_layout.html" %}
+{% load i18n %}
+
+{% block documentation_title %}{% trans "AI & MCP" %}{% endblock documentation_title %}
+{% block documentation_breadcrumb %}{% trans "AI & MCP" %}{% endblock documentation_breadcrumb %}
+{% block documentation_page_heading %}{% trans "AI & MCP" %}{% endblock documentation_page_heading %}
+
+{% block documentation_body %}
+<section id="docs-mcp" class="card mb-4">
+    <div class="card-header">
+        <h2 class="h5 mb-0"><i class="bi bi-plug me-2"></i>{% trans "MCP Access" %}</h2>
+    </div>
+    <div class="card-body">
+        <p>
+            {% blocktrans %}
+            Klubtool offers an MCP server so AI assistants such as Claude, ChatGPT, or Mistral can work with your data using the same permissions as the web application.
+            {% endblocktrans %}
+        </p>
+
+        <h3 class="h6">{% trans "Create a token" %}</h3>
+        <ol>
+            <li>{% trans "Sign in and open Settings." %}</li>
+            <li>
+                {% blocktrans %}
+                Under MCP Access, click Create MCP token (or Reset MCP token if you already have one).
+                {% endblocktrans %}
+            </li>
+            <li>{% trans "Copy the MCP server URL and Bearer token immediately — the raw token is shown only once." %}</li>
+        </ol>
+        <p>
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'user-settings' %}#mcp-access">{% trans "Open MCP settings" %}</a>
+        </p>
+
+        <h3 class="h6 mt-4">{% trans "Connect your assistant" %}</h3>
+        <p>
+            {% trans "Use the HTTPS MCP server URL from Settings and your personal Bearer token. Keep the token private and never paste it into a chat message." %}
+        </p>
+
+        <h4 class="h6 mt-3">{% trans "Claude" %}</h4>
+        <p>{% trans "These steps apply to claude.ai and the Claude desktop app." %}</p>
+        <ol>
+            <li>{% trans "Open Customize → Connectors, or go to the Connectors directory." %}</li>
+            <li>{% trans "Choose Add, then Add custom connector." %}</li>
+            <li>{% trans "Paste the MCP server URL from Klubtool Settings and continue." %}</li>
+            <li>
+                {% blocktrans %}
+                If the dialog offers a sign-in method, choose API key or No sign-in so you can send a request header. Do not choose OAuth: Klubtool authenticates with a Bearer token, not OAuth.
+                {% endblocktrans %}
+            </li>
+            <li>
+                {% blocktrans %}
+                Under Request headers (or Additional headers), add Authorization. Enter the value as Bearer, a space, and your token, for example: Bearer abc123.
+                {% endblocktrans %}
+            </li>
+            <li>{% trans "Click Add. If the connector shows Connect, click it." %}</li>
+            <li>{% trans "In a chat, open the + menu → Connectors and enable klubtool." %}</li>
+        </ol>
+        <p class="text-muted small">
+            {% trans "On Team or Enterprise plans, an Owner adds the custom connector under Organization settings → Connectors. Members then connect it from their own connector list." %}
+        </p>
+        <p class="text-muted small">
+            {% blocktrans %}Claude Code: run claude mcp add --transport http klubtool YOUR_MCP_URL --header "Authorization: Bearer YOUR_TOKEN" (replace with the URL and token from this page).{% endblocktrans %}
+        </p>
+
+        <h4 class="h6 mt-4">{% trans "ChatGPT" %}</h4>
+        <p>
+            {% trans "Custom MCP servers in ChatGPT are available on ChatGPT Business and Enterprise/Edu on the web. Plus and Free accounts cannot add a custom MCP server." %}
+        </p>
+        <ol>
+            <li>{% trans "Open ChatGPT on the web and go to Plugins." %}</li>
+            <li>{% trans "Select the plus button, then Add custom MCP server." %}</li>
+            <li>{% trans "Enter a name such as klubtool and, optionally, a short description." %}</li>
+            <li>{% trans "Under Connection, paste the HTTPS MCP server URL from Klubtool Settings." %}</li>
+            <li>{% trans "Review the risk warning, confirm that you understand, and create the plugin." %}</li>
+            <li>{% trans "Install the plugin, start a new chat, type @, and select klubtool." %}</li>
+        </ol>
+        <div class="alert alert-warning">
+            {% blocktrans %}
+            ChatGPT currently accepts OAuth or no authentication for custom MCP servers. It cannot send a static Authorization header or paste a Bearer token. Klubtool requires that Bearer token, so a direct ChatGPT connection does not work yet. Use Claude or Mistral until ChatGPT supports this authentication, or until Klubtool offers OAuth.
+            {% endblocktrans %}
+        </div>
+
+        <h4 class="h6 mt-4">{% trans "Mistral" %}</h4>
+        <p>{% trans "Mistral’s chat app (formerly Le Chat, now Vibe) can connect to Klubtool with a Bearer token. On Free and Pro plans the account owner can add connectors. On Team and Enterprise plans an administrator must add them." %}</p>
+        <ol>
+            <li>{% trans "Open chat.mistral.ai and go to Connectors." %}</li>
+            <li>{% trans "Click + Add Connector and switch to the Custom MCP Connector tab." %}</li>
+            <li>{% trans "Enter a connector name without spaces, for example klubtool." %}</li>
+            <li>{% trans "Paste the MCP server URL from Klubtool Settings." %}</li>
+            <li>{% trans "Optionally add a short description, then click Connect." %}</li>
+            <li>
+                {% blocktrans %}
+                When Mistral asks for authentication, choose Bearer token. Paste only the token from Settings, without the word Bearer, if the form already sets the header type to Bearer. If the form asks for the full Authorization value, enter Bearer, a space, and the token.
+                {% endblocktrans %}
+            </li>
+            <li>{% trans "Save the connector and enable it in a chat when you want Mistral to use Klubtool." %}</li>
+        </ol>
+
+        <h3 class="h6 mt-4">{% trans "What you can do" %}</h3>
+        <p>{% trans "Through MCP, your assistant can help you with tasks you are allowed to perform in Klubtool, for example:" %}</p>
+        <ul>
+            <li>{% trans "District events: list, view, and (for district managers) create or update events." %}</li>
+            <li>{% trans "Group events and meetings: browse details and, with manager rights, plan or update meetings and party events." %}</li>
+            <li>{% trans "Motions and inquiries: search, read, create drafts, and update content according to your group role." %}</li>
+            <li>{% trans "Council and committee sessions: list sessions and read agendas, minutes, and attachments where you have access." %}</li>
+        </ul>
+        <p class="text-muted small mb-0">
+            {% trans "MCP never grants more access than your user account. Keep your token private; use Reset MCP token in Settings if it is lost or compromised." %}
+        </p>
+    </div>
+</section>
+{% endblock documentation_body %}

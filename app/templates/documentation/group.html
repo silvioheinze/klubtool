@@ -1,0 +1,31 @@
+{% extends "documentation/_layout.html" %}
+{% load i18n %}
+
+{% block documentation_title %}{% trans "Group" %}{% endblock documentation_title %}
+{% block documentation_breadcrumb %}{% trans "Group" %}{% endblock documentation_breadcrumb %}
+{% block documentation_page_heading %}{% trans "Group" %}{% endblock documentation_page_heading %}
+
+{% block documentation_body %}
+<section id="docs-groups" class="card mb-4">
+    <div class="card-header">
+        <h2 class="h5 mb-0"><i class="bi bi-people me-2"></i>{% trans "Groups" %}</h2>
+    </div>
+    <div class="card-body">
+        <p>{% trans "Your parliamentary group (Klub) has its own area in Klubtool." %}</p>
+        <ul>
+            <li>{% trans "Open your group from the user menu or the home page." %}</li>
+            <li>
+                {% blocktrans %}
+                Group meetings: view agenda and minutes, excuse yourself if invited, and download PDF or calendar files.
+                {% endblocktrans %}
+            </li>
+            <li>{% trans "Party events: view details and confirm attendance (RSVP)." %}</li>
+            <li>{% trans "Member list: see who belongs to the group and their roles." %}</li>
+        </ul>
+        <p class="mb-0">
+            {% trans "Club chairs, deputy chairs, and club admins have extra management tasks." %}
+            <a href="{% url 'documentation-leadership' %}">{% trans "Group leadership" %}</a>
+        </p>
+    </div>
+</section>
+{% endblock documentation_body %}

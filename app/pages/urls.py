@@ -1,5 +1,11 @@
 from django.urls import path
 from .views import (
+    DocumentationAccountView,
+    DocumentationDistrictView,
+    DocumentationGroupView,
+    DocumentationLeadershipView,
+    DocumentationMcpView,
+    DocumentationMotionsView,
     DocumentationPageView,
     HelpPageView,
     HomePageView,
@@ -12,6 +18,12 @@ from .views import (
 urlpatterns = [
     path("privacy", PrivacyPageView.as_view(), name="privacy"),
     path("documentation", DocumentationPageView.as_view(), name="documentation"),
+    path("documentation/account", DocumentationAccountView.as_view(), name="documentation-account"),
+    path("documentation/district", DocumentationDistrictView.as_view(), name="documentation-district"),
+    path("documentation/motions", DocumentationMotionsView.as_view(), name="documentation-motions"),
+    path("documentation/group", DocumentationGroupView.as_view(), name="documentation-group"),
+    path("documentation/leadership", DocumentationLeadershipView.as_view(), name="documentation-leadership"),
+    path("documentation/mcp", DocumentationMcpView.as_view(), name="documentation-mcp"),
     path("help", HelpPageView.as_view(), name="help"),
     path("", HomePageView.as_view(), name="home"),
     path("calendar/export.ics", personal_calendar_export_ics, name="personal-calendar-export-ics"),

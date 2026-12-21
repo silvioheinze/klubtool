@@ -132,7 +132,7 @@
     </div>
     <div class="card-body">
         <p class="text-muted mb-3">
-            {% trans "Connect Claude, Cursor, or other MCP clients to manage district events, motions, and inquiries. Create a personal bearer token and configure your client with the MCP URL and Authorization header." %}
+            {% trans "Connect Claude, Mistral, or other MCP clients to manage district events, motions, and inquiries. Create a personal bearer token and configure your client with the MCP URL and Authorization header." %}
         </p>
         <h6>{% trans "Add in Claude" %}</h6>
         <ol class="text-muted small mb-3">
@@ -143,7 +143,7 @@
             <li>{% trans "Click Add. In a chat, open the + menu → Connectors and enable klubtool." %}</li>
         </ol>
         <p class="text-muted small mb-3">
-            {% trans "Claude Code: run claude mcp add --transport http klubtool YOUR_MCP_URL --header \"Authorization: Bearer YOUR_TOKEN\" (replace with the URL and token from this page)." %}
+            {% blocktrans %}Claude Code: run claude mcp add --transport http klubtool YOUR_MCP_URL --header "Authorization: Bearer YOUR_TOKEN" (replace with the URL and token from this page).{% endblocktrans %}
         </p>
         {% if new_mcp_token %}
         <div class="alert alert-success mb-3">

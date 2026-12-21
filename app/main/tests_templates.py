@@ -25,6 +25,15 @@ class PagesTemplatesTests(TestCase):
     def test_documentation_template_exists(self):
         get_template('documentation.html')
 
+    def test_documentation_subpage_templates_exist(self):
+        get_template('documentation/_layout.html')
+        get_template('documentation/account.html')
+        get_template('documentation/district.html')
+        get_template('documentation/motions.html')
+        get_template('documentation/group.html')
+        get_template('documentation/leadership.html')
+        get_template('documentation/mcp.html')
+
     def test_personal_calendar_list_partial_template_exists(self):
         get_template('pages/personal_calendar_list_partial.html')
 

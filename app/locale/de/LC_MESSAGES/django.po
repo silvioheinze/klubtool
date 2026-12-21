@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 00:52+0100\n"
+"POT-Creation-Date: 2026-12-21 01:38+0100\n"
 "PO-Revision-Date: 2026-03-24 15:33+0100\n"
 "Last-Translator: Silvio Heinze <s.heinze@dataplexity.eu>\n"
 "Language-Team: \n"
@@ -1583,19 +1583,19 @@ msgstr "Bezirksverwaltung"
 msgid "Access denied"
 msgstr "Zugriff verweigert"
 
-#: templates/403.html:21 templates/documentation.html:78
+#: templates/403.html:21 templates/documentation/account.html:58
 msgid "Go to home"
 msgstr "Zur Startseite"
 
 #: templates/403.html:25 templates/_base.html:96
-#: templates/documentation.html:24 templates/documentation.html:184
-#: templates/user/settings.html:6 templates/user/settings.html:9
-#: user/stats.py:32
+#: templates/documentation/account.html:65 templates/user/settings.html:6
+#: templates/user/settings.html:9 user/stats.py:32
 msgid "Settings"
 msgstr "Einstellungen"
 
 #: templates/_base.html:11 templates/_base.html:31
-#: templates/documentation.html:4 templates/privacy.html:4
+#: templates/documentation.html:4 templates/documentation/_layout.html:5
+#: templates/privacy.html:4
 #: templates/user/email/password_reset_key_message.html:89
 msgid "Klubtool"
 msgstr "Klubtool"
@@ -1632,16 +1632,15 @@ msgid "Inactive"
 msgstr "Inaktiv"
 
 #: templates/_base.html:56 templates/district/council_detail.html:213
-#: templates/documentation.html:20 templates/documentation.html:103
-#: templates/motion/motion_list.html:14 templates/motion/motion_list.html:153
-#: user/stats.py:36
+#: templates/documentation/motions.html:11 templates/motion/motion_list.html:14
+#: templates/motion/motion_list.html:153 user/stats.py:36
 msgid "Motions"
 msgstr "Anträge"
 
 #: templates/_base.html:61 templates/district/council_detail.html:215
-#: templates/documentation.html:21 templates/documentation.html:127
-#: templates/motion/inquiry_list.html:6 templates/motion/inquiry_list.html:13
-#: templates/motion/inquiry_list.html:143 user/stats.py:38
+#: templates/documentation/motions.html:35 templates/motion/inquiry_list.html:6
+#: templates/motion/inquiry_list.html:13 templates/motion/inquiry_list.html:143
+#: user/stats.py:38
 msgid "Inquiries"
 msgstr "Anfragen"
 
@@ -1695,7 +1694,8 @@ msgid "Privacy"
 msgstr "Datenschutz"
 
 #: templates/_base.html:183 templates/documentation.html:4
-#: templates/documentation.html:10
+#: templates/documentation.html:10 templates/documentation/_layout.html:5
+#: templates/documentation/_layout.html:14
 msgid "Documentation"
 msgstr "Dokumentation"
 
@@ -1861,7 +1861,7 @@ msgstr "Angemeldet bleiben"
 msgid "Sign in with email instead"
 msgstr "Stattdessen per E-Mail anmelden"
 
-#: templates/account/login.html:107 templates/documentation.html:51
+#: templates/account/login.html:107 templates/documentation/account.html:31
 msgid "Forgot your password?"
 msgstr "Passwort vergessen?"
 
@@ -2203,6 +2203,7 @@ msgstr "Nicht zugewiesen"
 #: templates/district/committee_confirm_delete.html:57
 #: templates/district/committee_list.html:99
 #: templates/district/council_committees_export_pdf.html:29
+#: templates/documentation/leadership.html:23
 #: templates/group/group_confirm_delete.html:55
 #: templates/group/group_detail.html:72 templates/group/group_list.html:57
 msgid "Members"
@@ -4687,130 +4688,269 @@ msgid "Guide to the most used features for members and group officers."
 msgstr ""
 "Überblick über die wichtigsten Funktionen für Mitglieder und Klubführungen."
 
-#: templates/documentation.html:13 templates/privacy.html:13
-msgid "Table of contents"
-msgstr "Inhaltsverzeichnis"
+#: templates/documentation.html:18 templates/documentation/_layout.html:26
+#: templates/documentation/account.html:4
+#: templates/documentation/account.html:5
+#: templates/documentation/account.html:6
+msgid "Sign in, account & settings"
+msgstr "Anmelden & Konto & Einstellungen"
 
-#: templates/documentation.html:15 templates/privacy.html:15
-msgid "On this page"
-msgstr "Auf dieser Seite"
+#: templates/documentation.html:20
+msgid "Email sign-in, home dashboard, calendar, and account settings."
+msgstr ""
+"Anmeldung per E-Mail, Startseite, persönlicher Kalender und "
+"Kontoeinstellungen."
 
-#: templates/documentation.html:17 templates/documentation.html:31
+#: templates/documentation.html:21 templates/documentation.html:32
+#: templates/documentation.html:43 templates/documentation.html:54
+#: templates/documentation.html:65 templates/documentation.html:76
+msgid "Read more"
+msgstr "Weiterlesen"
+
+#: templates/documentation.html:29 templates/documentation/_layout.html:29
+#: templates/documentation/district.html:4
+#: templates/documentation/district.html:5
+#: templates/documentation/district.html:6
+msgid "District & council sessions"
+msgstr "Bezirk & Bezirksvertretungssitzungen"
+
+#: templates/documentation.html:31
+msgid "District events, council sessions, committees, and exports."
+msgstr ""
+"Bezirksveranstaltungen, Bezirksvertretungssitzungen, Ausschüsse und Exporte."
+
+#: templates/documentation.html:40 templates/documentation/_layout.html:32
+#: templates/documentation/motions.html:4
+#: templates/documentation/motions.html:5
+#: templates/documentation/motions.html:6
+msgid "Motions & inquiries"
+msgstr "Anträge & Anfragen"
+
+#: templates/documentation.html:42
+msgid "Create and manage motions (Anträge) and inquiries (Anfragen)."
+msgstr "Anträge und Anfragen erstellen und verwalten."
+
+#: templates/documentation.html:51 templates/documentation/_layout.html:35
+#: templates/documentation/group.html:4 templates/documentation/group.html:5
+#: templates/documentation/group.html:6
+#: templates/group/email/meeting_invite.txt:9
+#: templates/group/event_confirm_delete.html:26
+#: templates/group/meeting_agenda_export_pdf.html:14
+#: templates/group/meeting_confirm_delete.html:37
+#: templates/group/meeting_detail.html:50 templates/group/meeting_form.html:193
+#: templates/group/meeting_form.html:273 templates/group/meeting_list.html:45
+#: templates/group/meeting_list.html:85
+#: templates/group/meeting_minutes_export_pdf.html:15
+#: templates/group/member_confirm_delete.html:50
+#: templates/group/member_detail.html:45 templates/group/member_form.html:113
+#: templates/group/member_form.html:282
+#: templates/motion/inquiry_confirm_delete.html:60
+#: templates/motion/motion_confirm_delete.html:63
+msgid "Group"
+msgstr "Klub"
+
+#: templates/documentation.html:53
+msgid "Club meetings, party events, and member roles."
+msgstr "Klubsitzungen, Parteiveranstaltungen und Mitgliederrollen."
+
+#: templates/documentation.html:62 templates/documentation/_layout.html:38
+#: templates/documentation/group.html:27
+#: templates/documentation/leadership.html:4
+#: templates/documentation/leadership.html:5
+#: templates/documentation/leadership.html:6
+#: templates/documentation/leadership.html:11
+msgid "Group leadership"
+msgstr "Klubleitung"
+
+#: templates/documentation.html:64
+msgid "Extra tasks for the club chair, deputy chair, and club admins."
+msgstr ""
+"Zusätzliche Aufgaben für Klubobmensch, Stellvertretung und Klub-Admins."
+
+#: templates/documentation.html:73 templates/documentation/_layout.html:41
+#: templates/documentation/mcp.html:4 templates/documentation/mcp.html:5
+#: templates/documentation/mcp.html:6
+msgid "AI & MCP"
+msgstr "KI & MCP"
+
+#: templates/documentation.html:75
+msgid "Connect Claude, ChatGPT, Mistral, or other MCP clients to Klubtool."
+msgstr ""
+"Claude, ChatGPT, Mistral oder andere MCP-Clients mit Klubtool verbinden."
+
+#: templates/documentation/_layout.html:12
+msgid "Breadcrumb"
+msgstr "Brotkrumen-Navigation"
+
+#: templates/documentation/_layout.html:21
+msgid "Documentation topics"
+msgstr "Dokumentationsthemen"
+
+#: templates/documentation/_layout.html:23
+msgid "Topics"
+msgstr "Themen"
+
+#: templates/documentation/account.html:11
 msgid "Sign in"
 msgstr "Anmelden"
 
-#: templates/documentation.html:18 templates/documentation.html:63
-#: user/stats.py:31
-msgid "Home"
-msgstr "Startseite"
-
-#: templates/documentation.html:19 templates/documentation.html:85
-msgid "Council sessions"
-msgstr "Bezirksvertretungssitzungen"
-
-#: templates/documentation.html:22 templates/documentation.html:148
-msgid "Groups"
-msgstr "Klubs"
-
-#: templates/documentation.html:23 templates/documentation.html:170
-msgid "District events"
-msgstr "Bezirksveranstaltungen"
-
-#: templates/documentation.html:34
+#: templates/documentation/account.html:14
 msgid "You can sign in without a password using your email address."
 msgstr "Du kannst dich ohne Passwort mit deiner E-Mail-Adresse anmelden."
 
-#: templates/documentation.html:37
+#: templates/documentation/account.html:17
 msgid ""
 "\n"
-"                            On the login page, enter your email. You receive "
-"a one-time sign-in code and a magic link by email.\n"
-"                            "
+"                On the login page, enter your email. You receive a one-time "
+"sign-in code and a magic link by email.\n"
+"                "
 msgstr ""
 "\n"
-"                            Gib auf der Anmeldeseite deine E-Mail-Adresse "
-"ein. Du erhältst einen einmaligen Anmeldecode und einen Magic Link per E-"
-"Mail.\n"
-"                            "
+"                Gib auf der Anmeldeseite deine E-Mail-Adresse ein. Du "
+"erhältst einen einmaligen Anmeldecode und einen Magic Link per E-Mail.\n"
+"                "
 
-#: templates/documentation.html:42
+#: templates/documentation/account.html:22
 msgid "Password login"
 msgstr "Passwort-Anmeldung"
 
-#: templates/documentation.html:43
+#: templates/documentation/account.html:23
 msgid "Log in with password"
 msgstr "Mit Passwort anmelden"
 
-#: templates/documentation.html:46
+#: templates/documentation/account.html:26
 msgid ""
 "\n"
-"                            If your email is not verified yet, the home page "
-"shows a banner with options to manage your email or resend the confirmation "
+"                If your email is not verified yet, the home page shows a "
+"banner with options to manage your email or resend the confirmation "
 "message.\n"
-"                            "
+"                "
 msgstr ""
 "\n"
-"                            Ist deine E-Mail noch nicht bestätigt, zeigt die "
-"Startseite einen Hinweis mit Optionen zur E-Mail-Verwaltung oder zum "
-"erneuten Versand der Bestätigung.\n"
-"                            "
+"                Ist deine E-Mail noch nicht bestätigt, zeigt die Startseite "
+"einen Hinweis mit Optionen zur E-Mail-Verwaltung oder zum erneuten Versand "
+"der Bestätigung.\n"
+"                "
 
-#: templates/documentation.html:52
+#: templates/documentation/account.html:32
 msgid "Reset password"
 msgstr "Passwort zurücksetzen"
 
-#: templates/documentation.html:56
+#: templates/documentation/account.html:36
 msgid "Go to sign in"
 msgstr "Zur Anmeldung"
 
-#: templates/documentation.html:66
+#: templates/documentation/account.html:43 user/stats.py:31
+msgid "Home"
+msgstr "Startseite"
+
+#: templates/documentation/account.html:46
 msgid "After signing in, the home page is your dashboard."
 msgstr "Nach der Anmeldung ist die Startseite dein Dashboard."
 
-#: templates/documentation.html:68
+#: templates/documentation/account.html:48
 msgid "Jump to your districts, councils, and groups from the membership cards."
 msgstr ""
 "Über die Mitgliedschaftskarten erreichst du deine Bezirke, "
 "Bezirksvertretungen und Klubs."
 
-#: templates/documentation.html:70
+#: templates/documentation/account.html:50
 msgid ""
 "\n"
-"                            The personal calendar lists upcoming council "
-"sessions, committee meetings, group meetings, group events, and district "
-"events that concern you.\n"
-"                            "
+"                The personal calendar lists upcoming council sessions, "
+"committee meetings, group meetings, group events, and district events that "
+"concern you.\n"
+"                "
 msgstr ""
 "\n"
-"                            Der persönliche Kalender listet kommende "
+"                Der persönliche Kalender listet kommende "
 "Bezirksvertretungssitzungen, Ausschusssitzungen, Klubsitzungen, "
 "Klubveranstaltungen und Bezirksveranstaltungen, die dich betreffen.\n"
-"                            "
+"                "
 
-#: templates/documentation.html:74
+#: templates/documentation/account.html:54
 msgid ""
 "Export your calendar as ICS or PDF, or set up a subscription in Settings."
 msgstr ""
 "Exportiere deinen Kalender als ICS oder PDF oder richte ein Abonnement in "
 "den Einstellungen ein."
 
-#: templates/documentation.html:75
+#: templates/documentation/account.html:55
 msgid "The monthly calendar shows the same events in a month grid."
 msgstr "Die Monatsansicht zeigt dieselben Termine in einem Kalenderraster."
 
-#: templates/documentation.html:88
+#: templates/documentation/account.html:68
+msgid "Account settings are under your username in the navigation bar."
+msgstr ""
+"Kontoeinstellungen findest du unter deinem Benutzernamen in der Navigation."
+
+#: templates/documentation/account.html:70
+msgid "Update email, phone number, and interface language (German or English)."
+msgstr ""
+"E-Mail, Telefonnummer und Oberflächensprache (Deutsch oder Englisch) "
+"aktualisieren."
+
+#: templates/documentation/account.html:71
+msgid ""
+"Create a calendar subscription link to sync sessions and meetings with "
+"Outlook, Apple Calendar, or similar apps."
+msgstr ""
+"Lege einen Kalender-Abonnement-Link an, um Sitzungen und Termine mit "
+"Outlook, Apple Kalender oder ähnlichen Apps zu synchronisieren."
+
+#: templates/documentation/account.html:72
+msgid "Change your password."
+msgstr "Passwort ändern."
+
+#: templates/documentation/account.html:75 templates/privacy.html:167
+msgid "Open settings"
+msgstr "Einstellungen öffnen"
+
+#: templates/documentation/district.html:11
+msgid "District events"
+msgstr "Bezirksveranstaltungen"
+
+#: templates/documentation/district.html:14
+msgid ""
+"District-level events appear on your district page and in your personal "
+"calendar."
+msgstr ""
+"Bezirksveranstaltungen erscheinen auf deiner Bezirksseite und im "
+"persönlichen Kalender."
+
+#: templates/documentation/district.html:16
+msgid "Open your district from the home page."
+msgstr "Öffne deinen Bezirk über die Startseite."
+
+#: templates/documentation/district.html:17
+msgid "View event details, attachments, and RSVP when attendance is tracked."
+msgstr ""
+"Veranstaltungsdetails und Anhänge ansehen und RSVP abgeben, wenn die "
+"Teilnahme erfasst wird."
+
+#: templates/documentation/district.html:18
+msgid "Add district events to your own calendar via ICS export when offered."
+msgstr ""
+"Bezirksveranstaltungen per ICS-Export in deinen Kalender übernehmen, wenn "
+"angeboten."
+
+#: templates/documentation/district.html:25
+msgid "Council sessions"
+msgstr "Bezirksvertretungssitzungen"
+
+#: templates/documentation/district.html:28
 msgid ""
 "Open a council from the navbar or home page to see sessions and committees."
 msgstr ""
 "Öffne eine Bezirksvertretung über die Navigation oder die Startseite, um "
 "Sitzungen und Ausschüsse zu sehen."
 
-#: templates/documentation.html:90
+#: templates/documentation/district.html:30
 msgid "On a session page, view motions and inquiries planned for that meeting."
 msgstr ""
 "Auf der Sitzungsseite siehst du Anträge und Anfragen für diese Sitzung."
 
-#: templates/documentation.html:91
+#: templates/documentation/district.html:31
 msgid ""
 "Create a new motion or inquiry for your group when the session is linked to "
 "your council."
@@ -4818,17 +4958,17 @@ msgstr ""
 "Lege für deinen Klub einen neuen Antrag oder eine neue Anfrage an, wenn die "
 "Sitzung zu deiner Bezirksvertretung gehört."
 
-#: templates/documentation.html:92
+#: templates/documentation/district.html:32
 msgid "Record your absence with the excuse function if you cannot attend."
 msgstr ""
 "Trage deine Abwesenheit über die Entschuldigungsfunktion ein, wenn du nicht "
 "teilnehmen kannst."
 
-#: templates/documentation.html:93
+#: templates/documentation/district.html:33
 msgid "Export the session to PDF or ICS when available."
 msgstr "Exportiere die Sitzung als PDF oder ICS, sofern verfügbar."
 
-#: templates/documentation.html:96
+#: templates/documentation/district.html:36
 msgid ""
 "The navbar shortcut “Next Session” opens the nearest upcoming council "
 "session."
@@ -4836,39 +4976,534 @@ msgstr ""
 "Die Verknüpfung „Nächste Sitzung“ in der Navigation öffnet die nächste "
 "Bezirksvertretungssitzung."
 
-#: templates/documentation.html:106
+#: templates/documentation/group.html:11
+msgid "Groups"
+msgstr "Klubs"
+
+#: templates/documentation/group.html:14
+msgid "Your parliamentary group (Klub) has its own area in Klubtool."
+msgstr "Dein Klub hat einen eigenen Bereich in Klubtool."
+
+#: templates/documentation/group.html:16
+msgid "Open your group from the user menu or the home page."
+msgstr "Öffne deinen Klub über das Benutzermenü oder die Startseite."
+
+#: templates/documentation/group.html:18
+#, fuzzy
+#| msgid ""
+#| "\n"
+#| "                            Group meetings: view agenda and minutes, "
+#| "excuse yourself if invited, and download PDF or calendar files.\n"
+#| "                            "
+msgid ""
+"\n"
+"                Group meetings: view agenda and minutes, excuse yourself if "
+"invited, and download PDF or calendar files.\n"
+"                "
+msgstr ""
+"\n"
+"                            Klubsitzungen: Tagesordnung und Protokoll "
+"ansehen, dich entschuldigen wenn eingeladen, PDF- oder Kalenderdateien "
+"herunterladen.\n"
+"                            "
+
+#: templates/documentation/group.html:22
+msgid "Party events: view details and confirm attendance (RSVP)."
+msgstr "Klubveranstaltungen: Details ansehen und Teilnahme bestätigen (RSVP)."
+
+#: templates/documentation/group.html:23
+msgid "Member list: see who belongs to the group and their roles."
+msgstr "Mitgliederliste: Wer zum Klub gehört und welche Rollen sie haben."
+
+#: templates/documentation/group.html:26
+msgid ""
+"Club chairs, deputy chairs, and club admins have extra management tasks."
+msgstr ""
+"Klubobmensch, Stellvertretung und Klub-Admins haben zusätzliche "
+"Verwaltungsaufgaben."
+
+#: templates/documentation/leadership.html:15
+msgid ""
+"\n"
+"            Group leadership means the club chair (Klubobmensch), the deputy "
+"chair, and club admins. They can do everything regular members can, plus the "
+"management tasks below.\n"
+"            "
+msgstr ""
+"\n"
+"            Zur Klubleitung gehören Klubobmensch, Stellvertretung und Klub-"
+"Admins. Sie können alles, was Mitglieder können, und zusätzlich die "
+"folgenden Verwaltungsaufgaben.\n"
+"            "
+
+#: templates/documentation/leadership.html:20
+msgid ""
+"Open your group from the user menu or the home page. Management buttons "
+"appear only if you have one of these roles."
+msgstr ""
+"Öffne deinen Klub über das Benutzermenü oder die Startseite. "
+"Verwaltungsschaltflächen erscheinen nur, wenn du eine dieser Rollen hast."
+
+#: templates/documentation/leadership.html:25
+msgid "Invite new members by email from the member list."
+msgstr "Lade neue Mitglieder per E-Mail über die Mitgliederliste ein."
+
+#: templates/documentation/leadership.html:26
+msgid "Edit member details and membership periods."
+msgstr "Bearbeite Mitgliederdaten und Mitgliedschaftszeiträume."
+
+#: templates/documentation/leadership.html:27
+msgid "Appoint or remove club admins."
+msgstr "Ernenne oder entferne Klub-Admins."
+
+#: templates/documentation/leadership.html:30
+msgid "Meetings and party events"
+msgstr "Sitzungen und Parteiveranstaltungen"
+
+#: templates/documentation/leadership.html:32
+msgid "Schedule, edit, and cancel club meetings, and send invitations."
+msgstr ""
+"Plane, bearbeite und sage Klubsitzungen ab und versende Einladungen."
+
+#: templates/documentation/leadership.html:33
+msgid ""
+"Edit the agenda, upload attachments, record minutes, and mark attendance."
+msgstr ""
+"Bearbeite die Tagesordnung, lade Anhänge hoch, führe das Protokoll und "
+"erfasse die Anwesenheit."
+
+#: templates/documentation/leadership.html:34
+msgid "Create and edit party events, including who is invited."
+msgstr ""
+"Lege Parteiveranstaltungen an und bearbeite sie, einschließlich der "
+"eingeladenen Personen."
+
+#: templates/documentation/leadership.html:37
+msgid "Motions, inquiries, and sessions"
+msgstr "Anträge, Anfragen und Sitzungen"
+
+#: templates/documentation/leadership.html:39
+msgid "Change the workflow status of motions and inquiries for your group."
+msgstr ""
+"Ändere den Bearbeitungsstatus von Anträgen und Anfragen deines Klubs."
+
+#: templates/documentation/leadership.html:40
+msgid "Excuse other members of your group from a council session."
+msgstr ""
+"Entschuldige andere Mitglieder deines Klubs von einer "
+"Bezirksvertretungssitzung."
+
+#: templates/documentation/leadership.html:41
+msgid ""
+"Edit a committee meeting when a member of your group sits on that committee."
+msgstr ""
+"Bearbeite eine Ausschusssitzung, wenn ein Mitglied deines Klubs in diesem "
+"Ausschuss sitzt."
+
+#: templates/documentation/leadership.html:44
+msgid "Chair and deputy chair only"
+msgstr "Nur Klubobmensch und Stellvertretung"
+
+#: templates/documentation/leadership.html:45
+msgid ""
+"These actions are reserved for the club chair and deputy chair. A club admin "
+"without that role cannot do them."
+msgstr ""
+"Diese Aktionen sind Klubobmensch und Stellvertretung vorbehalten. Ein Klub-"
+"Admin ohne diese Rolle kann sie nicht ausführen."
+
+#: templates/documentation/leadership.html:47
+msgid "Record or delete the group’s position on a motion."
+msgstr "Halte die Position des Klubs zu einem Antrag fest oder lösche sie."
+
+#: templates/documentation/leadership.html:48
+msgid "Delete motions and inquiries of the group, not only your own drafts."
+msgstr ""
+"Lösche Anträge und Anfragen des Klubs, nicht nur deine eigenen Entwürfe."
+
+#: templates/documentation/leadership.html:49
+msgid "Delete attachments on council sessions in your district."
+msgstr ""
+"Lösche Anhänge von Bezirksvertretungssitzungen in deinem Bezirk."
+
+#: templates/documentation/leadership.html:50
+msgid "Assign members to committees."
+msgstr "Weise Mitglieder Ausschüssen zu."
+
+#: templates/documentation/leadership.html:54
+msgid ""
+"Recording party votes in council remains reserved for users with the "
+"matching system role. Superusers can do all of these tasks."
+msgstr ""
+"Das Erfassen der Parteistimmen in der Bezirksvertretung bleibt Benutzerinnen "
+"und Benutzern mit der passenden Systemrolle vorbehalten. Superuser können "
+"alle diese Aufgaben ausführen."
+
+#: templates/documentation/mcp.html:11 templates/user/settings.html:130
+msgid "MCP Access"
+msgstr "MCP-Zugang"
+
+#: templates/documentation/mcp.html:15
+msgid ""
+"\n"
+"            Klubtool offers an MCP server so AI assistants such as Claude, "
+"ChatGPT, or Mistral can work with your data using the same permissions as "
+"the web application.\n"
+"            "
+msgstr ""
+"\n"
+"            Klubtool stellt einen MCP-Server bereit, damit KI-Assistenten "
+"wie Claude, ChatGPT oder Mistral mit deinen Daten arbeiten können — mit "
+"denselben Rechten wie in der Web-Oberfläche.\n"
+"            "
+
+#: templates/documentation/mcp.html:20
+msgid "Create a token"
+msgstr "Token erstellen"
+
+#: templates/documentation/mcp.html:22
+msgid "Sign in and open Settings."
+msgstr "Melde dich an und öffne die Einstellungen."
+
+#: templates/documentation/mcp.html:24
+msgid ""
+"\n"
+"                Under MCP Access, click Create MCP token (or Reset MCP token "
+"if you already have one).\n"
+"                "
+msgstr ""
+"\n"
+"                Unter MCP-Zugang klicke auf MCP-Token erstellen (oder MCP-"
+"Token zurücksetzen, wenn du schon einen hast).\n"
+"                "
+
+#: templates/documentation/mcp.html:28
+msgid ""
+"Copy the MCP server URL and Bearer token immediately — the raw token is "
+"shown only once."
+msgstr ""
+"Kopiere MCP-Server-URL und Bearer-Token sofort — der Klartext-Token wird nur "
+"einmal angezeigt."
+
+#: templates/documentation/mcp.html:31
+msgid "Open MCP settings"
+msgstr "MCP-Einstellungen öffnen"
+
+#: templates/documentation/mcp.html:34
+msgid "Connect your assistant"
+msgstr "Assistenten verbinden"
+
+#: templates/documentation/mcp.html:36
+msgid ""
+"Use the HTTPS MCP server URL from Settings and your personal Bearer token. "
+"Keep the token private and never paste it into a chat message."
+msgstr ""
+"Verwende die HTTPS-MCP-Server-URL aus den Einstellungen und dein "
+"persönliches Bearer-Token. Halte das Token geheim und füge es nie in eine "
+"Chat-Nachricht ein."
+
+#: templates/documentation/mcp.html:39
+msgid "Claude"
+msgstr "Claude"
+
+#: templates/documentation/mcp.html:40
+msgid "These steps apply to claude.ai and the Claude desktop app."
+msgstr "Diese Schritte gelten für claude.ai und die Claude-Desktop-App."
+
+#: templates/documentation/mcp.html:42
+msgid "Open Customize → Connectors, or go to the Connectors directory."
+msgstr "Öffne Anpassen → Connectors oder gehe zum Connector-Verzeichnis."
+
+#: templates/documentation/mcp.html:43
+msgid "Choose Add, then Add custom connector."
+msgstr "Wähle Hinzufügen und dann Benutzerdefinierten Connector hinzufügen."
+
+#: templates/documentation/mcp.html:44
+msgid "Paste the MCP server URL from Klubtool Settings and continue."
+msgstr ""
+"Füge die MCP-Server-URL aus den Klubtool-Einstellungen ein und fahre fort."
+
+#: templates/documentation/mcp.html:46
+msgid ""
+"\n"
+"                If the dialog offers a sign-in method, choose API key or No "
+"sign-in so you can send a request header. Do not choose OAuth: Klubtool "
+"authenticates with a Bearer token, not OAuth.\n"
+"                "
+msgstr ""
+"\n"
+"                Wenn der Dialog eine Anmeldemethode anbietet, wähle API-Key "
+"oder Keine Anmeldung, damit du einen Request-Header senden kannst. Wähle "
+"nicht OAuth: Klubtool authentifiziert mit einem Bearer-Token, nicht mit "
+"OAuth.\n"
+"                "
+
+#: templates/documentation/mcp.html:51
+msgid ""
+"\n"
+"                Under Request headers (or Additional headers), add "
+"Authorization. Enter the value as Bearer, a space, and your token, for "
+"example: Bearer abc123.\n"
+"                "
+msgstr ""
+"\n"
+"                Unter Request headers (oder Additional headers) füge "
+"Authorization hinzu. Gib den Wert als Bearer, ein Leerzeichen und dein Token "
+"ein, zum Beispiel: Bearer abc123.\n"
+"                "
+
+#: templates/documentation/mcp.html:55
+msgid "Click Add. If the connector shows Connect, click it."
+msgstr ""
+"Klicke auf Hinzufügen. Wenn der Connector Verbinden anzeigt, klicke darauf."
+
+#: templates/documentation/mcp.html:56
+msgid "In a chat, open the + menu → Connectors and enable klubtool."
+msgstr "Öffne in einem Chat das +-Menü → Connectors und aktiviere klubtool."
+
+#: templates/documentation/mcp.html:59
+msgid ""
+"On Team or Enterprise plans, an Owner adds the custom connector under "
+"Organization settings → Connectors. Members then connect it from their own "
+"connector list."
+msgstr ""
+"Bei Team- oder Enterprise-Plänen fügt ein Owner den benutzerdefinierten "
+"Connector unter Organisationseinstellungen → Connectors hinzu. Mitglieder "
+"verbinden ihn danach in ihrer eigenen Connector-Liste."
+
+#: templates/documentation/mcp.html:62 templates/user/settings.html:146
+msgid ""
+"Claude Code: run claude mcp add --transport http klubtool YOUR_MCP_URL --"
+"header \"Authorization: Bearer YOUR_TOKEN\" (replace with the URL and token "
+"from this page)."
+msgstr ""
+"Claude Code: führe claude mcp add --transport http klubtool YOUR_MCP_URL --"
+"header \"Authorization: Bearer YOUR_TOKEN\" aus (ersetze URL und Token mit "
+"den Werten von dieser Seite)."
+
+#: templates/documentation/mcp.html:65
+msgid "ChatGPT"
+msgstr "ChatGPT"
+
+#: templates/documentation/mcp.html:67
+msgid ""
+"Custom MCP servers in ChatGPT are available on ChatGPT Business and "
+"Enterprise/Edu on the web. Plus and Free accounts cannot add a custom MCP "
+"server."
+msgstr ""
+"Benutzerdefinierte MCP-Server in ChatGPT gibt es bei ChatGPT Business und "
+"Enterprise/Edu im Web. Plus- und Free-Konten können keinen eigenen MCP-"
+"Server hinzufügen."
+
+#: templates/documentation/mcp.html:70
+msgid "Open ChatGPT on the web and go to Plugins."
+msgstr "Öffne ChatGPT im Web und gehe zu Plugins."
+
+#: templates/documentation/mcp.html:71
+msgid "Select the plus button, then Add custom MCP server."
+msgstr ""
+"Wähle die Plus-Schaltfläche und dann Benutzerdefinierten MCP-Server "
+"hinzufügen."
+
+#: templates/documentation/mcp.html:72
+msgid "Enter a name such as klubtool and, optionally, a short description."
+msgstr "Gib einen Namen wie klubtool ein und optional eine kurze Beschreibung."
+
+#: templates/documentation/mcp.html:73
+msgid ""
+"Under Connection, paste the HTTPS MCP server URL from Klubtool Settings."
+msgstr ""
+"Unter Verbindung fügst du die HTTPS-MCP-Server-URL aus den Klubtool-"
+"Einstellungen ein."
+
+#: templates/documentation/mcp.html:74
+msgid ""
+"Review the risk warning, confirm that you understand, and create the plugin."
+msgstr ""
+"Lies den Risikohinweis, bestätige, dass du ihn verstanden hast, und erstelle "
+"das Plugin."
+
+#: templates/documentation/mcp.html:75
+msgid "Install the plugin, start a new chat, type @, and select klubtool."
+msgstr ""
+"Installiere das Plugin, starte einen neuen Chat, tippe @ und wähle klubtool."
+
+#: templates/documentation/mcp.html:78
+msgid ""
+"\n"
+"            ChatGPT currently accepts OAuth or no authentication for custom "
+"MCP servers. It cannot send a static Authorization header or paste a Bearer "
+"token. Klubtool requires that Bearer token, so a direct ChatGPT connection "
+"does not work yet. Use Claude or Mistral until ChatGPT supports this "
+"authentication, or until Klubtool offers OAuth.\n"
+"            "
+msgstr ""
+"\n"
+"            ChatGPT akzeptiert für eigene MCP-Server derzeit OAuth oder "
+"keine Authentifizierung. Ein fester Authorization-Header oder ein Bearer-"
+"Token lässt sich nicht hinterlegen. Klubtool verlangt dieses Bearer-Token, "
+"deshalb funktioniert eine direkte ChatGPT-Verbindung noch nicht. Nutze "
+"Claude oder Mistral, bis ChatGPT diese Anmeldung unterstützt oder Klubtool "
+"OAuth anbietet.\n"
+"            "
+
+#: templates/documentation/mcp.html:83
+msgid "Mistral"
+msgstr "Mistral"
+
+#: templates/documentation/mcp.html:84
+msgid ""
+"Mistral’s chat app (formerly Le Chat, now Vibe) can connect to Klubtool with "
+"a Bearer token. On Free and Pro plans the account owner can add connectors. "
+"On Team and Enterprise plans an administrator must add them."
+msgstr ""
+"Die Chat-App von Mistral (früher Le Chat, jetzt Vibe) kann sich mit einem "
+"Bearer-Token mit Klubtool verbinden. Bei Free- und Pro-Plänen kann der "
+"Kontoinhaber Connectors hinzufügen. Bei Team- und Enterprise-Plänen muss das "
+"eine Administratorin oder ein Administrator tun."
+
+#: templates/documentation/mcp.html:86
+msgid "Open chat.mistral.ai and go to Connectors."
+msgstr "Öffne chat.mistral.ai und gehe zu Connectors."
+
+#: templates/documentation/mcp.html:87
+msgid "Click + Add Connector and switch to the Custom MCP Connector tab."
+msgstr ""
+"Klicke auf + Connector hinzufügen und wechsle zum Tab Benutzerdefinierter "
+"MCP-Connector."
+
+#: templates/documentation/mcp.html:88
+msgid "Enter a connector name without spaces, for example klubtool."
+msgstr "Gib einen Connector-Namen ohne Leerzeichen ein, zum Beispiel klubtool."
+
+#: templates/documentation/mcp.html:89
+msgid "Paste the MCP server URL from Klubtool Settings."
+msgstr "Füge die MCP-Server-URL aus den Klubtool-Einstellungen ein."
+
+#: templates/documentation/mcp.html:90
+msgid "Optionally add a short description, then click Connect."
+msgstr ""
+"Füge optional eine kurze Beschreibung hinzu und klicke dann auf Verbinden."
+
+#: templates/documentation/mcp.html:92
+msgid ""
+"\n"
+"                When Mistral asks for authentication, choose Bearer token. "
+"Paste only the token from Settings, without the word Bearer, if the form "
+"already sets the header type to Bearer. If the form asks for the full "
+"Authorization value, enter Bearer, a space, and the token.\n"
+"                "
+msgstr ""
+"\n"
+"                Wenn Mistral nach der Anmeldung fragt, wähle Bearer-Token. "
+"Füge nur das Token aus den Einstellungen ein, ohne das Wort Bearer, wenn das "
+"Formular den Header-Typ bereits auf Bearer setzt. Wenn das Formular den "
+"vollständigen Authorization-Wert verlangt, gib Bearer, ein Leerzeichen und "
+"das Token ein.\n"
+"                "
+
+#: templates/documentation/mcp.html:96
+msgid ""
+"Save the connector and enable it in a chat when you want Mistral to use "
+"Klubtool."
+msgstr ""
+"Speichere den Connector und aktiviere ihn in einem Chat, wenn Mistral "
+"Klubtool verwenden soll."
+
+#: templates/documentation/mcp.html:99
+msgid "What you can do"
+msgstr "Was du tun kannst"
+
+#: templates/documentation/mcp.html:100
+msgid ""
+"Through MCP, your assistant can help you with tasks you are allowed to "
+"perform in Klubtool, for example:"
+msgstr ""
+"Über MCP kann dein Assistent bei Aufgaben helfen, die dein Konto in Klubtool "
+"erlaubt, zum Beispiel:"
+
+#: templates/documentation/mcp.html:102
+msgid ""
+"District events: list, view, and (for district managers) create or update "
+"events."
+msgstr ""
+"Bezirksveranstaltungen: auflisten, ansehen und (für Bezirksmanager) anlegen "
+"oder aktualisieren."
+
+#: templates/documentation/mcp.html:103
+msgid ""
+"Group events and meetings: browse details and, with manager rights, plan or "
+"update meetings and party events."
+msgstr ""
+"Klubveranstaltungen und -sitzungen: Details ansehen und mit "
+"Klubführungsrechten Sitzungen und Parteiveranstaltungen planen oder "
+"aktualisieren."
+
+#: templates/documentation/mcp.html:104
+msgid ""
+"Motions and inquiries: search, read, create drafts, and update content "
+"according to your group role."
+msgstr ""
+"Anträge und Anfragen: suchen, lesen, Entwürfe anlegen und Inhalte je nach "
+"Klubrolle aktualisieren."
+
+#: templates/documentation/mcp.html:105
+msgid ""
+"Council and committee sessions: list sessions and read agendas, minutes, and "
+"attachments where you have access."
+msgstr ""
+"Bezirksvertretungs- und Ausschusssitzungen: Sitzungen auflisten und "
+"Tagesordnungen, Protokolle und Anhänge lesen, soweit du Zugriff hast."
+
+#: templates/documentation/mcp.html:108
+msgid ""
+"MCP never grants more access than your user account. Keep your token "
+"private; use Reset MCP token in Settings if it is lost or compromised."
+msgstr ""
+"MCP gewährt nie mehr Rechte als dein Benutzerkonto. Halte den Token geheim; "
+"nutze MCP-Token zurücksetzen in den Einstellungen, wenn er verloren geht "
+"oder kompromittiert wurde."
+
+#: templates/documentation/motions.html:14
 msgid "Motions are formal proposals for council consideration."
 msgstr ""
 "Anträge sind formelle Vorlagen zur Beschlussfassung in der Bezirksvertretung."
 
-#: templates/documentation.html:108
+#: templates/documentation/motions.html:16
 msgid "Browse and filter all motions your groups can see."
 msgstr "Durchsuche und filtere alle Anträge, die deine Klubs sehen dürfen."
 
-#: templates/documentation.html:109
+#: templates/documentation/motions.html:17
 msgid "Create a motion, edit the text, save text versions, and attach files."
 msgstr ""
 "Erstelle Anträge, bearbeite den Text, speichere Textversionen und hänge "
 "Dateien an."
 
-#: templates/documentation.html:110
+#: templates/documentation/motions.html:18
 msgid ""
 "Add comments and record verbal interventions (Wortmeldung) on the detail "
 "page."
 msgstr "Füge Kommentare hinzu und erfasse Wortmeldungen auf der Detailseite."
 
-#: templates/documentation.html:111
+#: templates/documentation/motions.html:19
 msgid "Export a motion as PDF."
 msgstr "Antrag als PDF exportieren."
 
-#: templates/documentation.html:114
+#: templates/documentation/motions.html:22
+#, fuzzy
+#| msgid ""
+#| "\n"
+#| "                        Group managers (group admin, leader, or deputy "
+#| "leader) can change workflow status and record the group’s position. "
+#| "Recording party votes in council is reserved for users with the "
+#| "appropriate role.\n"
+#| "                        "
 msgid ""
 "\n"
-"                        Group managers (group admin, leader, or deputy "
-"leader) can change workflow status and record the group’s position. "
-"Recording party votes in council is reserved for users with the appropriate "
-"role.\n"
-"                        "
+"            Group managers (group admin, leader, or deputy leader) can "
+"change workflow status and record the group’s position. Recording party "
+"votes in council is reserved for users with the appropriate role.\n"
+"            "
 msgstr ""
 "\n"
 "                        Klubführungen (Klub-Admin, Obmann oder Obmann-"
@@ -4877,130 +5512,42 @@ msgstr ""
 "Nutzerinnen und Nutzern mit der entsprechenden Rolle vorbehalten.\n"
 "                        "
 
-#: templates/documentation.html:119
+#: templates/documentation/motions.html:27
 msgid "Go to motions"
 msgstr "Zu den Anträgen"
 
-#: templates/documentation.html:120
+#: templates/documentation/motions.html:28
 msgid "Create motion"
 msgstr "Antrag erstellen"
 
-#: templates/documentation.html:130
+#: templates/documentation/motions.html:38
 msgid "Inquiries are questions directed to the council or administration."
 msgstr "Anfragen richten sich an die Bezirksvertretung oder die Verwaltung."
 
-#: templates/documentation.html:132
+#: templates/documentation/motions.html:40
 msgid "List, create, and edit inquiries for your group."
 msgstr "Liste, erstelle und bearbeite Anfragen für deinen Klub."
 
-#: templates/documentation.html:133
+#: templates/documentation/motions.html:41
 msgid "Attach documents and add interventions on the detail page."
 msgstr "Hänge Dokumente an und erfasse Wortmeldungen auf der Detailseite."
 
-#: templates/documentation.html:134
+#: templates/documentation/motions.html:42
 msgid "Export an inquiry as PDF."
 msgstr "Anfrage als PDF exportieren."
 
-#: templates/documentation.html:137
+#: templates/documentation/motions.html:45
 msgid "Status changes are handled by group managers, similar to motions."
 msgstr ""
 "Statusänderungen werden wie bei Anträgen von Klubführungen vorgenommen."
 
-#: templates/documentation.html:140
+#: templates/documentation/motions.html:48
 msgid "Go to inquiries"
 msgstr "Zu den Anfragen"
 
-#: templates/documentation.html:141
+#: templates/documentation/motions.html:49
 msgid "Create inquiry"
 msgstr "Anfrage erstellen"
-
-#: templates/documentation.html:151
-msgid "Your parliamentary group (Klub) has its own area in Klubtool."
-msgstr "Dein Klub hat einen eigenen Bereich in Klubtool."
-
-#: templates/documentation.html:153
-msgid "Open your group from the user menu or the home page."
-msgstr "Öffne deinen Klub über das Benutzermenü oder die Startseite."
-
-#: templates/documentation.html:155
-msgid ""
-"\n"
-"                            Group meetings: view agenda and minutes, excuse "
-"yourself if invited, and download PDF or calendar files.\n"
-"                            "
-msgstr ""
-"\n"
-"                            Klubsitzungen: Tagesordnung und Protokoll "
-"ansehen, dich entschuldigen wenn eingeladen, PDF- oder Kalenderdateien "
-"herunterladen.\n"
-"                            "
-
-#: templates/documentation.html:159
-msgid "Party events: view details and confirm attendance (RSVP)."
-msgstr "Klubveranstaltungen: Details ansehen und Teilnahme bestätigen (RSVP)."
-
-#: templates/documentation.html:160
-msgid "Member list: see who belongs to the group and their roles."
-msgstr "Mitgliederliste: Wer zum Klub gehört und welche Rollen sie haben."
-
-#: templates/documentation.html:163
-msgid ""
-"Group managers can schedule meetings, edit the agenda, upload minutes, and "
-"invite members."
-msgstr ""
-"Klubführungen können Sitzungen planen, die Tagesordnung bearbeiten, "
-"Protokolle hochladen und Mitglieder einladen."
-
-#: templates/documentation.html:173
-msgid ""
-"District-level events appear on your district page and in your personal "
-"calendar."
-msgstr ""
-"Bezirksveranstaltungen erscheinen auf deiner Bezirksseite und im "
-"persönlichen Kalender."
-
-#: templates/documentation.html:175
-msgid "Open your district from the home page."
-msgstr "Öffne deinen Bezirk über die Startseite."
-
-#: templates/documentation.html:176
-msgid "View event details, attachments, and RSVP when attendance is tracked."
-msgstr ""
-"Veranstaltungsdetails und Anhänge ansehen und RSVP abgeben, wenn die "
-"Teilnahme erfasst wird."
-
-#: templates/documentation.html:177
-msgid "Add district events to your own calendar via ICS export when offered."
-msgstr ""
-"Bezirksveranstaltungen per ICS-Export in deinen Kalender übernehmen, wenn "
-"angeboten."
-
-#: templates/documentation.html:187
-msgid "Account settings are under your username in the navigation bar."
-msgstr ""
-"Kontoeinstellungen findest du unter deinem Benutzernamen in der Navigation."
-
-#: templates/documentation.html:189
-msgid "Update email, phone number, and interface language (German or English)."
-msgstr ""
-"E-Mail, Telefonnummer und Oberflächensprache (Deutsch oder Englisch) "
-"aktualisieren."
-
-#: templates/documentation.html:190
-msgid ""
-"Create a calendar subscription link to sync sessions and meetings with "
-"Outlook, Apple Calendar, or similar apps."
-msgstr ""
-"Lege einen Kalender-Abonnement-Link an, um Sitzungen und Termine mit "
-"Outlook, Apple Kalender oder ähnlichen Apps zu synchronisieren."
-
-#: templates/documentation.html:191
-msgid "Change your password."
-msgstr "Passwort ändern."
-
-#: templates/documentation.html:194 templates/privacy.html:167
-msgid "Open settings"
-msgstr "Einstellungen öffnen"
 
 #: templates/group/email/meeting_invite.txt:2
 msgid "Meeting Invitation"
@@ -5020,22 +5567,6 @@ msgstr "Sie sind herzlich eingeladen, an folgendem Klubtreffen teilzunehmen:"
 #: templates/group/email/meeting_invite.txt:8
 msgid "Meeting Title"
 msgstr "Sitzungstitel"
-
-#: templates/group/email/meeting_invite.txt:9
-#: templates/group/event_confirm_delete.html:26
-#: templates/group/meeting_agenda_export_pdf.html:14
-#: templates/group/meeting_confirm_delete.html:37
-#: templates/group/meeting_detail.html:50 templates/group/meeting_form.html:193
-#: templates/group/meeting_form.html:273 templates/group/meeting_list.html:45
-#: templates/group/meeting_list.html:85
-#: templates/group/meeting_minutes_export_pdf.html:15
-#: templates/group/member_confirm_delete.html:50
-#: templates/group/member_detail.html:45 templates/group/member_form.html:113
-#: templates/group/member_form.html:282
-#: templates/motion/inquiry_confirm_delete.html:60
-#: templates/motion/motion_confirm_delete.html:63
-msgid "Group"
-msgstr "Klub"
 
 #: templates/group/email/meeting_invite.txt:20
 msgid "View meeting details"
@@ -6669,6 +7200,14 @@ msgid "What Klubtool stores about you and how that information is used."
 msgstr ""
 "Welche Daten Klubtool über dich speichert und wofür sie verwendet werden."
 
+#: templates/privacy.html:13
+msgid "Table of contents"
+msgstr "Inhaltsverzeichnis"
+
+#: templates/privacy.html:15
+msgid "On this page"
+msgstr "Auf dieser Seite"
+
 #: templates/privacy.html:17 templates/privacy.html:33
 msgid "Purpose"
 msgstr "Zweck"
@@ -7606,17 +8145,13 @@ msgstr ""
 "ungültig gemacht. Es kann mehrere Stunden dauern, bis Kalender-Apps "
 "aktualisiert sind."
 
-#: templates/user/settings.html:130
-msgid "MCP Access"
-msgstr "MCP-Zugang"
-
 #: templates/user/settings.html:135
 msgid ""
-"Connect Claude, Cursor, or other MCP clients to manage district events, "
+"Connect Claude, Mistral, or other MCP clients to manage district events, "
 "motions, and inquiries. Create a personal bearer token and configure your "
 "client with the MCP URL and Authorization header."
 msgstr ""
-"Verbinde Claude, Cursor oder andere MCP-Clients, um Bezirksveranstaltungen, "
+"Verbinde Claude, Mistral oder andere MCP-Clients, um Bezirksveranstaltungen, "
 "Anträge und Anfragen zu verwalten. Erstelle ein persönliches Bearer-Token "
 "und konfiguriere deinen Client mit der MCP-URL und dem Authorization-Header."
 
@@ -7656,20 +8191,6 @@ msgid "Click Add. In a chat, open the + menu → Connectors and enable klubtool.
 msgstr ""
 "Klicke auf Hinzufügen. Öffne in einem Chat das +-Menü → Connectors und "
 "aktiviere klubtool."
-
-#: templates/user/settings.html:146
-#, fuzzy
-#| msgid ""
-#| "Claude Code: run claude mcp add --transport http klubtool YOUR_MCP_URL --"
-#| "header \"Authorization: Bearer YOUR_TOKEN\" (replace with the URL and "
-#| "token from this page)."
-msgid ""
-"Claude Code: run claude mcp add --transport http klubtool YOUR_MCP_URL --"
-"header \\"
-msgstr ""
-"Claude Code: führe claude mcp add --transport http klubtool YOUR_MCP_URL --"
-"header \"Authorization: Bearer YOUR_TOKEN\" aus (ersetze URL und Token mit "
-"den Werten von dieser Seite)."
 
 #: templates/user/settings.html:150
 msgid "MCP server URL:"
@@ -8277,6 +8798,36 @@ msgstr "Deine E-Mail-Adresse wurde bestätigt und du bist nun angemeldet."
 #: user/views.py:627
 msgid "Your email has been confirmed."
 msgstr "Deine E-Mail-Adresse wurde bestätigt."
+
+#~ msgid ""
+#~ "Group managers can schedule meetings, edit the agenda, upload minutes, "
+#~ "and invite members."
+#~ msgstr ""
+#~ "Klubführungen können Sitzungen planen, die Tagesordnung bearbeiten, "
+#~ "Protokolle hochladen und Mitglieder einladen."
+
+#~ msgid ""
+#~ "In Claude (claude.ai or the desktop app), add a custom connector with the "
+#~ "MCP server URL and an Authorization header set to Bearer followed by your "
+#~ "token."
+#~ msgstr ""
+#~ "In Claude (claude.ai oder Desktop-App) füge einen benutzerdefinierten "
+#~ "Connector mit der MCP-Server-URL hinzu und setze den Authorization-Header "
+#~ "auf Bearer gefolgt von deinem Token."
+
+#~ msgid ""
+#~ "In Cursor, add an MCP server in settings with the same URL and Bearer "
+#~ "token in the request headers."
+#~ msgstr ""
+#~ "In Cursor fügst du in den Einstellungen einen MCP-Server mit derselben "
+#~ "URL und dem Bearer-Token in den Request-Headern hinzu."
+
+#~ msgid ""
+#~ "Detailed setup steps for Claude Code and other clients are also shown on "
+#~ "the settings page after you create a token."
+#~ msgstr ""
+#~ "Ausführliche Schritte für Claude Code und andere Clients findest du auf "
+#~ "der Einstellungsseite, nachdem du einen Token erstellt hast."
 
 #~ msgid "Third-party resources"
 #~ msgstr "Externe Ressourcen"
