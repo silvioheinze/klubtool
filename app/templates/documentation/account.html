@@ -1,0 +1,79 @@
+{% extends "documentation/_layout.html" %}
+{% load i18n %}
+
+{% block documentation_title %}{% trans "Sign in, account & settings" %}{% endblock documentation_title %}
+{% block documentation_breadcrumb %}{% trans "Sign in, account & settings" %}{% endblock documentation_breadcrumb %}
+{% block documentation_page_heading %}{% trans "Sign in, account & settings" %}{% endblock documentation_page_heading %}
+
+{% block documentation_body %}
+<section id="docs-sign-in" class="card mb-4">
+    <div class="card-header">
+        <h2 class="h5 mb-0"><i class="bi bi-box-arrow-in-right me-2"></i>{% trans "Sign in" %}</h2>
+    </div>
+    <div class="card-body">
+        <p>{% trans "You can sign in without a password using your email address." %}</p>
+        <ul>
+            <li>
+                {% blocktrans %}
+                On the login page, enter your email. You receive a one-time sign-in code and a magic link by email.
+                {% endblocktrans %}
+            </li>
+            <li>
+                {% trans "Password login" %}:
+                <a href="{% url 'account_login' %}">{% trans "Log in with password" %}</a>
+            </li>
+            <li>
+                {% blocktrans %}
+                If your email is not verified yet, the home page shows a banner with options to manage your email or resend the confirmation message.
+                {% endblocktrans %}
+            </li>
+            <li>
+                {% trans "Forgot your password?" %}
+                <a href="{% url 'account_reset_password' %}">{% trans "Reset password" %}</a>
+            </li>
+        </ul>
+        <p class="mb-0">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'account_request_login_code' %}">{% trans "Go to sign in" %}</a>
+        </p>
+    </div>
+</section>
+
+<section id="docs-home" class="card mb-4">
+    <div class="card-header">
+        <h2 class="h5 mb-0"><i class="bi bi-house me-2"></i>{% trans "Home" %}</h2>
+    </div>
+    <div class="card-body">
+        <p>{% trans "After signing in, the home page is your dashboard." %}</p>
+        <ul>
+            <li>{% trans "Jump to your districts, councils, and groups from the membership cards." %}</li>
+            <li>
+                {% blocktrans %}
+                The personal calendar lists upcoming council sessions, committee meetings, group meetings, group events, and district events that concern you.
+                {% endblocktrans %}
+            </li>
+            <li>{% trans "Export your calendar as ICS or PDF, or set up a subscription in Settings." %}</li>
+            <li>{% trans "The monthly calendar shows the same events in a month grid." %}</li>
+        </ul>
+        <p class="mb-0">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'home' %}">{% trans "Go to home" %}</a>
+        </p>
+    </div>
+</section>
+
+<section id="docs-settings" class="card mb-4">
+    <div class="card-header">
+        <h2 class="h5 mb-0"><i class="bi bi-gear me-2"></i>{% trans "Settings" %}</h2>
+    </div>
+    <div class="card-body">
+        <p>{% trans "Account settings are under your username in the navigation bar." %}</p>
+        <ul>
+            <li>{% trans "Update email, phone number, and interface language (German or English)." %}</li>
+            <li>{% trans "Create a calendar subscription link to sync sessions and meetings with Outlook, Apple Calendar, or similar apps." %}</li>
+            <li>{% trans "Change your password." %}</li>
+        </ul>
+        <p class="mb-0">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'user-settings' %}">{% trans "Open settings" %}</a>
+        </p>
+    </div>
+</section>
+{% endblock documentation_body %}

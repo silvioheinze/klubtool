@@ -1,0 +1,51 @@
+{% extends "_base.html" %}
+{% load i18n %}
+
+{% block title %}
+{% block documentation_title %}{% trans "Documentation" %}{% endblock documentation_title %} - {% trans "Klubtool" %}
+{% endblock title %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-10">
+            <nav aria-label="{% trans 'Breadcrumb' %}">
+                <ol class="breadcrumb small">
+                    <li class="breadcrumb-item"><a href="{% url 'documentation' %}">{% trans "Documentation" %}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{% block documentation_breadcrumb %}{% endblock documentation_breadcrumb %}</li>
+                </ol>
+            </nav>
+
+            <h1 class="h2">{% block documentation_page_heading %}{% endblock documentation_page_heading %}</h1>
+
+            <nav class="card mb-4" aria-label="{% trans 'Documentation topics' %}">
+                <div class="card-body py-3">
+                    <h2 class="h6 text-uppercase text-muted mb-2">{% trans "Topics" %}</h2>
+                    <ul class="nav nav-pills flex-column flex-sm-row gap-sm-2 small">
+                        <li class="nav-item">
+                            <a class="nav-link{% if documentation_nav_active == 'account' %} active{% endif %}" href="{% url 'documentation-account' %}">{% trans "Sign in, account & settings" %}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link{% if documentation_nav_active == 'district' %} active{% endif %}" href="{% url 'documentation-district' %}">{% trans "District & council sessions" %}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link{% if documentation_nav_active == 'motions' %} active{% endif %}" href="{% url 'documentation-motions' %}">{% trans "Motions & inquiries" %}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link{% if documentation_nav_active == 'group' %} active{% endif %}" href="{% url 'documentation-group' %}">{% trans "Group" %}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link{% if documentation_nav_active == 'leadership' %} active{% endif %}" href="{% url 'documentation-leadership' %}">{% trans "Group leadership" %}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link{% if documentation_nav_active == 'mcp' %} active{% endif %}" href="{% url 'documentation-mcp' %}">{% trans "AI & MCP" %}</a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            {% block documentation_body %}{% endblock documentation_body %}
+        </div>
+    </div>
+</div>
+{% endblock content %}

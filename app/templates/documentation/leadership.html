@@ -1,0 +1,58 @@
+{% extends "documentation/_layout.html" %}
+{% load i18n %}
+
+{% block documentation_title %}{% trans "Group leadership" %}{% endblock documentation_title %}
+{% block documentation_breadcrumb %}{% trans "Group leadership" %}{% endblock documentation_breadcrumb %}
+{% block documentation_page_heading %}{% trans "Group leadership" %}{% endblock documentation_page_heading %}
+
+{% block documentation_body %}
+<section id="docs-leadership" class="card mb-4">
+    <div class="card-header">
+        <h2 class="h5 mb-0"><i class="bi bi-person-badge me-2"></i>{% trans "Group leadership" %}</h2>
+    </div>
+    <div class="card-body">
+        <p>
+            {% blocktrans %}
+            Group leadership means the club chair (Klubobmensch), the deputy chair, and club admins. They can do everything regular members can, plus the management tasks below.
+            {% endblocktrans %}
+        </p>
+        <p>
+            {% trans "Open your group from the user menu or the home page. Management buttons appear only if you have one of these roles." %}
+        </p>
+
+        <h3 class="h6 mt-3">{% trans "Members" %}</h3>
+        <ul>
+            <li>{% trans "Invite new members by email from the member list." %}</li>
+            <li>{% trans "Edit member details and membership periods." %}</li>
+            <li>{% trans "Appoint or remove club admins." %}</li>
+        </ul>
+
+        <h3 class="h6 mt-3">{% trans "Meetings and party events" %}</h3>
+        <ul>
+            <li>{% trans "Schedule, edit, and cancel club meetings, and send invitations." %}</li>
+            <li>{% trans "Edit the agenda, upload attachments, record minutes, and mark attendance." %}</li>
+            <li>{% trans "Create and edit party events, including who is invited." %}</li>
+        </ul>
+
+        <h3 class="h6 mt-3">{% trans "Motions, inquiries, and sessions" %}</h3>
+        <ul>
+            <li>{% trans "Change the workflow status of motions and inquiries for your group." %}</li>
+            <li>{% trans "Excuse other members of your group from a council session." %}</li>
+            <li>{% trans "Edit a committee meeting when a member of your group sits on that committee." %}</li>
+        </ul>
+
+        <h3 class="h6 mt-3">{% trans "Chair and deputy chair only" %}</h3>
+        <p>{% trans "These actions are reserved for the club chair and deputy chair. A club admin without that role cannot do them." %}</p>
+        <ul>
+            <li>{% trans "Record or delete the group’s position on a motion." %}</li>
+            <li>{% trans "Delete motions and inquiries of the group, not only your own drafts." %}</li>
+            <li>{% trans "Delete attachments on council sessions in your district." %}</li>
+            <li>{% trans "Assign members to committees." %}</li>
+        </ul>
+
+        <p class="text-muted small mb-0">
+            {% trans "Recording party votes in council remains reserved for users with the matching system role. Superusers can do all of these tasks." %}
+        </p>
+    </div>
+</section>
+{% endblock documentation_body %}

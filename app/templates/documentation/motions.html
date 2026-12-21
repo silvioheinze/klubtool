@@ -1,0 +1,53 @@
+{% extends "documentation/_layout.html" %}
+{% load i18n %}
+
+{% block documentation_title %}{% trans "Motions & inquiries" %}{% endblock documentation_title %}
+{% block documentation_breadcrumb %}{% trans "Motions & inquiries" %}{% endblock documentation_breadcrumb %}
+{% block documentation_page_heading %}{% trans "Motions & inquiries" %}{% endblock documentation_page_heading %}
+
+{% block documentation_body %}
+<section id="docs-motions" class="card mb-4">
+    <div class="card-header">
+        <h2 class="h5 mb-0"><i class="bi bi-file-text me-2"></i>{% trans "Motions" %}</h2>
+    </div>
+    <div class="card-body">
+        <p>{% trans "Motions are formal proposals for council consideration." %}</p>
+        <ul>
+            <li>{% trans "Browse and filter all motions your groups can see." %}</li>
+            <li>{% trans "Create a motion, edit the text, save text versions, and attach files." %}</li>
+            <li>{% trans "Add comments and record verbal interventions (Wortmeldung) on the detail page." %}</li>
+            <li>{% trans "Export a motion as PDF." %}</li>
+        </ul>
+        <p class="text-muted small">
+            {% blocktrans %}
+            Group managers (group admin, leader, or deputy leader) can change workflow status and record the group’s position. Recording party votes in council is reserved for users with the appropriate role.
+            {% endblocktrans %}
+        </p>
+        <p class="mb-0">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'motion:motion-list' %}">{% trans "Go to motions" %}</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'motion:motion-create' %}">{% trans "Create motion" %}</a>
+        </p>
+    </div>
+</section>
+
+<section id="docs-inquiries" class="card mb-4">
+    <div class="card-header">
+        <h2 class="h5 mb-0"><i class="bi bi-question-circle me-2"></i>{% trans "Inquiries" %}</h2>
+    </div>
+    <div class="card-body">
+        <p>{% trans "Inquiries are questions directed to the council or administration." %}</p>
+        <ul>
+            <li>{% trans "List, create, and edit inquiries for your group." %}</li>
+            <li>{% trans "Attach documents and add interventions on the detail page." %}</li>
+            <li>{% trans "Export an inquiry as PDF." %}</li>
+        </ul>
+        <p class="text-muted small mb-2">
+            {% trans "Status changes are handled by group managers, similar to motions." %}
+        </p>
+        <p class="mb-0">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'inquiry:inquiry-list' %}">{% trans "Go to inquiries" %}</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'inquiry:inquiry-create' %}">{% trans "Create inquiry" %}</a>
+        </p>
+    </div>
+</section>
+{% endblock documentation_body %}
