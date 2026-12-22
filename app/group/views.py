@@ -30,6 +30,26 @@ from .forms import (
 User = get_user_model()
 
 
+def _district_admin_pk(request, group=None):
+    """District pk when group admin flow started from district management."""
+    raw = request.GET.get('district') or request.POST.get('district')
+    if raw:
+        try:
+            return int(raw)
+        except (TypeError, ValueError):
+            pass
+    if group is not None and group.party_id:
+        return group.party.district_id
+    return None
+
+
+def _group_list_success_url(request, group=None):
+    district_pk = _district_admin_pk(request, group)
+    if district_pk is not None and request.user.is_superuser:
+        return reverse('district:district-groups', kwargs={'pk': district_pk})
+    return reverse('group:group-list')
+
+
 def _user_can_access_group(user, group):
     """Same access as group detail: view permission, managers, or active members."""
     if user.is_superuser or user.has_role_permission('group.view'):
@@ -474,6 +494,29 @@ class GroupCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     def test_func(self):
         return self.request.user.is_superuser or self.request.user.has_role_permission('group.create')
 
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            district_pk = _district_admin_pk(request)
+            if district_pk is not None and Group.objects.filter(party__district_id=district_pk).exists():
+                messages.error(request, _('Each district can have only one political group.'))
+                return redirect('district:district-groups', pk=district_pk)
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        district_pk = _district_admin_pk(self.request)
+        if district_pk is not None:
+            kwargs['district_id'] = district_pk
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['district_admin_pk'] = _district_admin_pk(self.request)
+        return context
+
+    def get_success_url(self):
+        return _group_list_success_url(self.request, self.object)
+
     def form_valid(self, form):
         messages.success(self.request, f"Group '{form.instance.name}' created successfully.")
         return super().form_valid(form)
@@ -492,6 +535,21 @@ class GroupUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         group = self.get_object()
         return group.can_user_manage_group(self.request.user)
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        district_pk = _district_admin_pk(self.request, self.get_object())
+        if district_pk is not None and self.request.user.is_superuser:
+            kwargs['district_id'] = district_pk
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['district_admin_pk'] = _district_admin_pk(self.request, self.object)
+        return context
+
+    def get_success_url(self):
+        return _group_list_success_url(self.request, self.object)
+
     def form_valid(self, form):
         messages.success(self.request, f"Group '{form.instance.name}' updated successfully.")
         return super().form_valid(form)
@@ -503,6 +561,14 @@ class GroupDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
 
     def test_func(self):
         return self.request.user.is_superuser or self.request.user.has_role_permission('group.delete')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['district_admin_pk'] = _district_admin_pk(self.request, self.object)
+        return context
+
+    def get_success_url(self):
+        return _group_list_success_url(self.request, self.object)
 
     def delete(self, request, *args, **kwargs):
         group_name = self.get_object().name

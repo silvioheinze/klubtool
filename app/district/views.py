@@ -1,4 +1,4 @@
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView, FormView, View
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView, FormView, TemplateView, View
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.decorators import login_required
@@ -25,6 +25,8 @@ from .models import (
     SessionExcuse, DistrictEvent, DistrictEventTag, DistrictEventAttachment,
     DistrictEventParticipation,
 )
+from group.models import Group
+
 from .forms import (
     DistrictForm, DistrictFilterForm, CouncilForm, CouncilFilterForm, TermForm,
     TermFilterForm, CouncilNameForm, TermSeatDistributionForm, PartyForm,
@@ -189,6 +191,30 @@ class DistrictTermsListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
         user = self.request.user
         context['can_add_term'] = user.is_superuser
         context['can_manage_terms'] = user.is_superuser
+        return context
+
+
+class DistrictGroupsListView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
+    """Show the district's political group (superuser district admin)."""
+    template_name = 'district/district_groups.html'
+
+    def test_func(self):
+        return self.request.user.is_superuser
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        district = get_object_or_404(District, pk=self.kwargs['pk'])
+        group = (
+            Group.objects.filter(party__district=district)
+            .select_related('party', 'party__district')
+            .first()
+        )
+        user = self.request.user
+        context['district'] = district
+        context['group'] = group
+        context['can_add_group'] = user.is_superuser and group is None
+        context['can_edit_group'] = user.is_superuser
+        context['can_delete_group'] = user.is_superuser
         return context
 
 
@@ -790,7 +816,7 @@ class CouncilCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     model = Council
     form_class = CouncilForm
     template_name = 'district/council_form.html'
-    success_url = reverse_lazy('district:council-list')
+    success_url = reverse_lazy('district:district-list')
 
     def test_func(self):
         """Check if user has permission to create Council objects"""
@@ -808,6 +834,11 @@ class CouncilCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
                 pass
         return initial
 
+    def get_success_url(self):
+        if self.object.district_id:
+            return reverse('district:district-detail', kwargs={'pk': self.object.district_id})
+        return str(self.success_url)
+
     def form_valid(self, form):
         """Display success message on form validation"""
         messages.success(self.request, f"Council '{form.instance.name}' created successfully.")
@@ -819,11 +850,14 @@ class CouncilUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Council
     form_class = CouncilForm
     template_name = 'district/council_form.html'
-    success_url = reverse_lazy('district:council-list')
+    success_url = reverse_lazy('district:district-list')
 
     def test_func(self):
         """Check if user has permission to edit Council objects"""
         return self.request.user.is_superuser
+
+    def get_success_url(self):
+        return reverse('district:district-detail', kwargs={'pk': self.object.district_id})
 
     def form_valid(self, form):
         """Display success message on form validation"""
@@ -835,11 +869,17 @@ class CouncilDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     """View for deleting a Council object"""
     model = Council
     template_name = 'district/council_confirm_delete.html'
-    success_url = reverse_lazy('district:council-list')
+    success_url = reverse_lazy('district:district-list')
 
     def test_func(self):
         """Check if user has permission to delete Council objects"""
         return self.request.user.is_superuser
+
+    def get_success_url(self):
+        district_pk = self.object.district_id
+        if district_pk:
+            return reverse('district:district-detail', kwargs={'pk': district_pk})
+        return str(self.success_url)
 
     def delete(self, request, *args, **kwargs):
         """Display success message on deletion"""
@@ -1625,7 +1665,7 @@ class SessionCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     model = Session
     form_class = SessionForm
     template_name = 'district/session_form.html'
-    success_url = reverse_lazy('district:council-list')
+    success_url = reverse_lazy('district:district-list')
 
     def test_func(self):
         """Check if user has permission to create Session objects"""
@@ -1660,7 +1700,7 @@ class SessionUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Session
     form_class = SessionForm
     template_name = 'district/session_form.html'
-    success_url = reverse_lazy('district:council-list')
+    success_url = reverse_lazy('district:district-list')
 
     def test_func(self):
         """Check if user has permission to edit Session objects"""
@@ -1680,7 +1720,7 @@ class SessionDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     """View for deleting a Session object"""
     model = Session
     template_name = 'district/session_confirm_delete.html'
-    success_url = reverse_lazy('district:council-list')
+    success_url = reverse_lazy('district:district-list')
 
     def test_func(self):
         """Check if user has permission to delete Session objects"""

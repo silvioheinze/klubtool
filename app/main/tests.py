@@ -361,6 +361,15 @@ class CustomColorsTests(TestCase):
         self.assertNotIn('footer bg-dark', template_content)
         self.assertIn('class="footer', template_content)
 
+    def test_base_template_merged_org_admin_nav(self):
+        """Council and group management menus are folded into district management."""
+        template_path = os.path.join('templates', '_base.html')
+        with open(template_path, 'r') as f:
+            template_content = f.read()
+        self.assertIn("district:district-list", template_content)
+        self.assertNotIn("district:council-list", template_content)
+        self.assertNotIn("group:group-list", template_content)
+
 
 class ThemeLayoutTests(TestCase):
     """Integration tests for melytics-like layout chrome on key pages."""

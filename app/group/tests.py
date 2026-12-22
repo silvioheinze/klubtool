@@ -83,6 +83,28 @@ class GroupFormTests(TestCase):
         form = GroupForm()
         self.assertNotIn(inactive_party, form.fields['party'].queryset)
 
+    def test_group_form_limits_parties_to_district(self):
+        """GroupForm with district_id only shows parties in that district."""
+        other_district = District.objects.create(name='Other', code='OT', is_active=True)
+        Party.objects.create(name='Other Party', district=other_district, is_active=True)
+        form = GroupForm(district_id=self.district.pk)
+        self.assertIn(self.party, form.fields['party'].queryset)
+        self.assertEqual(form.fields['party'].queryset.count(), 1)
+
+    def test_group_form_excludes_parties_in_districts_with_a_group(self):
+        Group.objects.create(name='Existing Group', party=self.party)
+        other_district = District.objects.create(name='Free District', code='FD', is_active=True)
+        free_party = Party.objects.create(name='Free Party', district=other_district, is_active=True)
+        form = GroupForm()
+        self.assertNotIn(self.party, form.fields['party'].queryset)
+        self.assertIn(free_party, form.fields['party'].queryset)
+
+    def test_cannot_create_second_group_in_same_district(self):
+        Group.objects.create(name='First Group', party=self.party)
+        other_party = Party.objects.create(name='Second Party', district=self.district, is_active=True)
+        with self.assertRaises(ValidationError):
+            Group.objects.create(name='Second Group', party=other_party)
+
 
 class GroupFilterFormTests(TestCase):
     """Test cases for GroupFilterForm"""
@@ -190,9 +212,11 @@ class GroupMemberFormTests(TestCase):
     def test_group_member_form_inactive_group_exclusion(self):
         """Test that GroupMemberForm excludes inactive groups"""
         # Create inactive group
+        other_district = District.objects.create(name='Inactive Local', code='IL')
+        other_party = Party.objects.create(name='Inactive Party', district=other_district)
         inactive_group = Group.objects.create(
             name='Inactive Group',
-            party=self.party,
+            party=other_party,
             is_active=False
         )
         
@@ -276,9 +300,11 @@ class GroupModelTests(TestCase):
             name='B Group',
             party=self.party
         )
+        other_district = District.objects.create(name='Order Local', code='OL')
+        other_party = Party.objects.create(name='Order Party', district=other_district)
         group2 = Group.objects.create(
             name='A Group',
-            party=self.party
+            party=other_party
         )
         
         groups = Group.objects.all()
@@ -292,9 +318,11 @@ class GroupModelTests(TestCase):
             party=self.party,
             is_active=True
         )
+        other_district = District.objects.create(name='Filter Local', code='FL')
+        other_party = Party.objects.create(name='Filter Party', district=other_district)
         inactive_group = Group.objects.create(
             name='Inactive Group',
-            party=self.party,
+            party=other_party,
             is_active=False
         )
         
@@ -612,9 +640,11 @@ class GroupMeetingFormTests(TestCase):
     def test_group_meeting_form_inactive_group_exclusion(self):
         """Test that GroupMeetingForm excludes inactive groups"""
         # Create inactive group
+        other_district = District.objects.create(name='Meeting Inactive Local', code='MIL')
+        other_party = Party.objects.create(name='Meeting Inactive Party', district=other_district)
         inactive_group = Group.objects.create(
             name='Inactive Group',
-            party=self.party,
+            party=other_party,
             is_active=False
         )
         

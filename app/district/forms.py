@@ -44,13 +44,47 @@ class DistrictEventTagsField(forms.CharField):
 
 class DistrictForm(forms.ModelForm):
     """Form for creating and editing District objects"""
+
+    council_name = forms.CharField(
+        max_length=200,
+        required=False,
+        label=_('Council Name'),
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
+    )
+    council_calendar_badge_name = forms.CharField(
+        max_length=80,
+        required=False,
+        label=_('Calendar badge name'),
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
+    )
     
     class Meta:
         model = District
         fields = ['name', 'code', 'description']
         widgets = {
-            'description': forms.Textarea(attrs={'rows': 3}),
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'code': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.include_council_fields = bool(self.instance and self.instance.pk)
+        if self.include_council_fields:
+            council = getattr(self.instance, 'council', None)
+            if council:
+                self.fields['council_name'].initial = council.name
+                self.fields['council_calendar_badge_name'].initial = council.calendar_badge_name
+            self.fields['council_name'].required = True
+        else:
+            self.fields.pop('council_name')
+            self.fields.pop('council_calendar_badge_name')
+        if self.is_bound:
+            for name, field in self.fields.items():
+                if self.errors.get(name):
+                    css = field.widget.attrs.get('class', '')
+                    if 'is-invalid' not in css.split():
+                        field.widget.attrs['class'] = f'{css} is-invalid'.strip()
 
     def clean_code(self):
         """Ensure code is uppercase and contains only letters and numbers"""
@@ -58,8 +92,23 @@ class DistrictForm(forms.ModelForm):
         if code:
             code = code.upper()
             if not code.isalnum():
-                raise forms.ValidationError("Code must contain only letters and numbers.")
+                raise forms.ValidationError(_("Code must contain only letters and numbers."))
         return code
+
+    def save(self, commit=True):
+        district = super().save(commit=commit)
+        if commit and self.include_council_fields:
+            council, _created = Council.objects.get_or_create(
+                district=district,
+                defaults={
+                    'name': self.cleaned_data.get('council_name') or f'Council of {district.name}',
+                    'is_active': True,
+                },
+            )
+            council.name = self.cleaned_data['council_name']
+            council.calendar_badge_name = self.cleaned_data.get('council_calendar_badge_name', '')
+            council.save()
+        return district
 
 
 class DistrictFilterForm(forms.Form):

@@ -121,6 +121,38 @@ class DistrictFormTests(TestCase):
         form = DistrictForm(data=form_data)
         self.assertTrue(form.is_valid())
 
+    def test_district_edit_form_includes_council_fields(self):
+        district = District.objects.create(name='Edit Local', code='EL')
+        form = DistrictForm(instance=district)
+        self.assertIn('council_name', form.fields)
+        self.assertIn('council_calendar_badge_name', form.fields)
+        self.assertEqual(form.fields['council_name'].initial, district.council.name)
+        self.assertIn('form-control', form.fields['name'].widget.attrs.get('class', ''))
+        self.assertIn('form-control', form.fields['council_name'].widget.attrs.get('class', ''))
+
+    def test_district_create_form_omits_council_fields(self):
+        form = DistrictForm()
+        self.assertNotIn('council_name', form.fields)
+        self.assertNotIn('council_calendar_badge_name', form.fields)
+
+    def test_district_edit_form_saves_council_fields(self):
+        district = District.objects.create(name='Save Local', code='SL')
+        form = DistrictForm(
+            data={
+                'name': 'Save Local',
+                'code': 'SL',
+                'description': '',
+                'council_name': 'Updated Council',
+                'council_calendar_badge_name': 'City Council',
+            },
+            instance=district,
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        form.save()
+        district.council.refresh_from_db()
+        self.assertEqual(district.council.name, 'Updated Council')
+        self.assertEqual(district.council.calendar_badge_name, 'City Council')
+
 
 class DistrictFilterFormTests(TestCase):
     """Test cases for DistrictFilterForm"""
@@ -691,7 +723,7 @@ class DistrictCreateViewTests(TestCase):
         # Check that the parent local information is displayed
         self.assertContains(response, self.parent_district.name)
         self.assertContains(response, self.parent_district.code)
-        self.assertContains(response, "Creating District for:")
+        self.assertContains(response, "Bezirk erstellen für:")
     
     def test_local_create_view_without_parent_district_parameter(self):
         """Test that DistrictCreateView works normally without parent local parameter"""
@@ -700,7 +732,7 @@ class DistrictCreateViewTests(TestCase):
         
         self.assertEqual(response.status_code, 200)
         # Check that parent local information is not displayed
-        self.assertNotContains(response, "Creating District for:")
+        self.assertNotContains(response, "Bezirk erstellen für:")
     
     def test_local_create_view_invalid_parent_district_parameter(self):
         """Test that DistrictCreateView handles invalid parent local parameter gracefully"""
@@ -709,7 +741,7 @@ class DistrictCreateViewTests(TestCase):
         
         self.assertEqual(response.status_code, 200)
         # Check that parent local information is not displayed for invalid ID
-        self.assertNotContains(response, "Creating District for:")
+        self.assertNotContains(response, "Bezirk erstellen für:")
     
     def test_local_create_view_successful_creation(self):
         """Test that DistrictCreateView successfully creates a local"""
@@ -1295,6 +1327,22 @@ class LocalViewTests(TestCase):
         self.client.login(username='admin', password='adminpass123')
         response = self.client.get(reverse('district:district-edit', kwargs={'pk': self.district.pk}))
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'council_name')
+        self.assertContains(response, self.district.council.name)
+        self.assertContains(response, 'Bezirk bearbeiten')
+        self.assertContains(response, 'Bezirksname')
+        self.assertContains(response, 'Bezirkscode')
+        self.assertContains(response, 'Bezirksvertretung')
+        self.assertContains(response, 'Name der Bezirksvertretung')
+        self.assertContains(response, 'Name des Kalender-Badges')
+        self.assertContains(response, 'Bezirk aktualisieren')
+        self.assertNotContains(response, 'Edit District')
+        self.assertContains(response, '</i> Bezirksvertretung</h5>')
+        self.assertNotContains(response, '</i> Vertretung</h5>')
+        self.assertContains(response, 'form-control')
+        self.assertContains(response, 'Bezirksinformationen')
+        self.assertContains(response, 'Hilfe')
+        self.assertNotContains(response, 'Inaktive Bezirke stehen nicht zur Auswahl')
     
     def test_local_edit_view_post_valid_data(self):
         """Test DistrictUpdateView with valid POST data"""
@@ -1302,7 +1350,9 @@ class LocalViewTests(TestCase):
         form_data = {
             'name': 'Updated Local',
             'code': 'UL',
-            'description': 'Updated local description'
+            'description': 'Updated local description',
+            'council_name': 'Updated Council',
+            'council_calendar_badge_name': 'District Council',
         }
         response = self.client.post(reverse('district:district-edit', kwargs={'pk': self.district.pk}), form_data)
         self.assertEqual(response.status_code, 302)  # Redirect after successful update
@@ -1310,6 +1360,9 @@ class LocalViewTests(TestCase):
         # Check that the local was updated
         self.district.refresh_from_db()
         self.assertEqual(self.district.name, 'Updated Local')
+        self.district.council.refresh_from_db()
+        self.assertEqual(self.district.council.name, 'Updated Council')
+        self.assertEqual(self.district.council.calendar_badge_name, 'District Council')
     
     def test_local_delete_view_requires_superuser(self):
         """Test that DistrictDeleteView requires superuser"""
@@ -1476,6 +1529,7 @@ class CouncilViewTests(TestCase):
         }
         response = self.client.post(reverse('district:council-edit', kwargs={'pk': self.council.pk}), form_data)
         self.assertEqual(response.status_code, 302)  # Redirect after successful update
+        self.assertEqual(response.url, reverse('district:district-detail', kwargs={'pk': self.district.pk}))
         
         # Check that the council was updated
         self.council.refresh_from_db()
@@ -1500,7 +1554,6 @@ class CouncilViewTests(TestCase):
         party_a = Party.objects.create(name='Party Alpha', district=self.district, is_active=True)
         party_b = Party.objects.create(name='Party Beta', district=self.district, is_active=True)
         group_a = Group.objects.create(name='Group A', party=party_a, is_active=True)
-        group_b = Group.objects.create(name='Group B', party=party_b, is_active=True)
 
         s2023 = Session.objects.create(
             title='Session 2023',
@@ -1544,7 +1597,7 @@ class CouncilViewTests(TestCase):
         inq = Inquiry.objects.create(
             title='Inquiry one',
             session=s2024,
-            group=group_b,
+            group=group_a,
             status='submitted',
             submitted_by=self.superuser,
             is_active=True,
@@ -1649,7 +1702,7 @@ class CouncilViewTests(TestCase):
         inq_draft = Inquiry.objects.create(
             title='Draft inquiry',
             session=s2024,
-            group=group_b,
+            group=group_a,
             status='draft',
             submitted_by=self.superuser,
             is_active=True,
@@ -3867,6 +3920,75 @@ class DistrictEventTests(TestCase):
         self.assertNotContains(response, 'No Terms found')
         self.assertNotContains(response, 'Create First Party')
         self.assertNotContains(response, 'Create First Term')
+
+    def test_superuser_sees_groups_link_on_district_detail(self):
+        groups_url = reverse('district:district-groups', kwargs={'pk': self.district.pk})
+        superuser = User.objects.create_superuser(
+            username='district_admin',
+            email='district_admin@example.com',
+            password='adminpass123',
+        )
+        self.client.login(username='district_admin', password='adminpass123')
+        response = self.client.get(reverse('district:district-detail', kwargs={'pk': self.district.pk}))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, groups_url)
+
+    def test_manager_does_not_see_groups_link_on_district_detail(self):
+        groups_url = reverse('district:district-groups', kwargs={'pk': self.district.pk})
+        self.client.login(username='district_manager', password='managerpass123')
+        response = self.client.get(reverse('district:district-detail', kwargs={'pk': self.district.pk}))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, groups_url)
+
+    def test_district_groups_requires_superuser(self):
+        groups_url = reverse('district:district-groups', kwargs={'pk': self.district.pk})
+        self.client.login(username='district_member', password='memberpass123')
+        self.assertEqual(self.client.get(groups_url).status_code, 403)
+        self.client.login(username='district_manager', password='managerpass123')
+        self.assertEqual(self.client.get(groups_url).status_code, 403)
+
+    def test_district_groups_shows_district_group(self):
+        other_district = District.objects.create(name='Other District', code='OD', is_active=True)
+        other_party = Party.objects.create(name='Other Party', district=other_district, is_active=True)
+        Group.objects.create(name='Other Group', party=other_party, is_active=True)
+        groups_url = reverse('district:district-groups', kwargs={'pk': self.district.pk})
+        superuser = User.objects.create_superuser(
+            username='groups_admin',
+            email='groups_admin@example.com',
+            password='adminpass123',
+        )
+        self.client.login(username='groups_admin', password='adminpass123')
+        response = self.client.get(groups_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.group.name)
+        self.assertNotContains(response, 'Other Group')
+        self.assertNotContains(response, '<table')
+        self.assertNotContains(response, reverse('group:group-create') + f'?district={self.district.pk}')
+
+    def test_district_groups_hides_add_when_group_exists(self):
+        groups_url = reverse('district:district-groups', kwargs={'pk': self.district.pk})
+        User.objects.create_superuser(
+            username='groups_limit_admin',
+            email='groups_limit@example.com',
+            password='adminpass123',
+        )
+        self.client.login(username='groups_limit_admin', password='adminpass123')
+        response = self.client.get(groups_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context['can_add_group'])
+        create_url = reverse('group:group-create') + f'?district={self.district.pk}'
+        response = self.client.get(create_url)
+        self.assertRedirects(response, groups_url)
+
+    def test_council_list_redirects_to_district_list(self):
+        superuser = User.objects.create_superuser(
+            username='council_redirect_admin',
+            email='council_redirect@example.com',
+            password='adminpass123',
+        )
+        self.client.login(username='council_redirect_admin', password='adminpass123')
+        response = self.client.get(reverse('district:council-list'))
+        self.assertRedirects(response, reverse('district:district-list'))
 
     def _create_event_attachment(self, uploaded_by=None, description='Event flyer'):
         return DistrictEventAttachment.objects.create(

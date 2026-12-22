@@ -32,15 +32,27 @@
                         {% if district.council %}
                         <a href="{% url 'district:council-detail' district.council.pk %}">{{ district.council.name }}</a>
                         {% endif %}
+                        {% if district.council and can_edit_local %}
+                        <a href="{% url 'district:council-edit' district.council.pk %}" class="btn btn-outline-secondary btn-sm ms-2">
+                            <i class="bi bi-pencil"></i> {% trans "Edit" %}
+                        </a>
+                        {% endif %}
                     </h5>
-                    {% if can_manage_district_events %}
-                    <div class="d-flex gap-2">
+                    {% if can_manage_district_events or can_edit_local %}
+                    <div class="d-flex gap-2 flex-wrap">
+                        {% if can_manage_district_events %}
                         <a href="{% url 'district:district-parties' district.pk %}" class="btn btn-outline-primary btn-sm">
                             <i class="bi bi-flag"></i> {% trans "Political Parties" %}
                         </a>
                         <a href="{% url 'district:district-terms' district.pk %}" class="btn btn-outline-primary btn-sm">
                             <i class="bi bi-calendar-event"></i> {% trans "Political Terms" %}
                         </a>
+                        {% endif %}
+                        {% if can_edit_local %}
+                        <a href="{% url 'district:district-groups' district.pk %}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-people"></i> {% trans "Political Group" %}
+                        </a>
+                        {% endif %}
                     </div>
                     {% endif %}
                 </div>
