@@ -30,6 +30,16 @@ from .forms import (
 User = get_user_model()
 
 
+def user_can_view_group_meeting(user, meeting):
+    """Return True if user may view this group meeting (same rules as GroupMeetingDetailView)."""
+    if user.is_superuser:
+        return True
+    group = meeting.group
+    if group.can_user_manage_group(user):
+        return True
+    return GroupMember.objects.filter(user=user, group=group, is_active=True).exists()
+
+
 def _district_admin_pk(request, group=None):
     """District pk when group admin flow started from district management."""
     raw = request.GET.get('district') or request.POST.get('district')
@@ -883,8 +893,6 @@ class GroupMeetingDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView
 
     def test_func(self):
         """Allow superuser, group managers, or any active member of the meeting's group."""
-        if self.request.user.is_superuser:
-            return True
         meeting_pk = self.kwargs.get('pk')
         if meeting_pk is None:
             return False
@@ -895,10 +903,7 @@ class GroupMeetingDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView
         meeting = GroupMeeting.objects.filter(pk=meeting_pk).select_related('group').first()
         if not meeting:
             return False
-        return (
-            meeting.group.can_user_manage_group(self.request.user)
-            or GroupMember.objects.filter(user=self.request.user, group=meeting.group, is_active=True).exists()
-        )
+        return user_can_view_group_meeting(self.request.user, meeting)
 
     def get_context_data(self, **kwargs):
         """Add agenda items and minute items (when invited or completed) to context"""
@@ -1002,6 +1007,21 @@ class GroupMeetingAttachmentView(LoginRequiredMixin, UserPassesTestMixin, Create
             % {'filename': form.instance.filename},
         )
         return response
+
+
+@login_required
+def group_meeting_attachment_download_view(request, meeting_pk, pk):
+    """Download a group meeting attachment (same visibility as meeting detail)."""
+    from main.downloads import serve_uploaded_file
+
+    attachment = get_object_or_404(
+        GroupMeetingAttachment.objects.select_related('meeting', 'meeting__group'),
+        pk=pk,
+        meeting_id=meeting_pk,
+    )
+    if not user_can_view_group_meeting(request.user, attachment.meeting):
+        raise PermissionDenied
+    return serve_uploaded_file(attachment.file, attachment.filename)
 
 
 @login_required

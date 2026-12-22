@@ -38,7 +38,7 @@ services:
     restart: unless-stopped
     volumes:
       - static_data:/home/app/web/staticfiles
-      - media_data:/home/app/web/media
+      - media_data:/usr/src/app/media
     depends_on:
       - app
     labels:

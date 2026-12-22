@@ -15,14 +15,14 @@ from .views import (
     term_edit_redirect,
     term_seat_distribution_update_term, term_seat_distribution_save, term_seat_distribution_delete_ajax,
     PartyListView, PartyDetailView, PartyCreateView, PartyUpdateView, PartyDeleteView,
-    SessionDetailView, SessionCreateView, SessionUpdateView, SessionDeleteView, SessionExportPDFView, SessionExcuseView, SessionAttachmentView, session_attachment_delete_view, SessionInvitationUploadView, SessionCancelView, SessionMinutesUpdateView, update_motion_order, update_inquiry_order, update_session_presence, session_export_ics,
+    SessionDetailView, SessionCreateView, SessionUpdateView, SessionDeleteView, SessionExportPDFView, SessionExcuseView, SessionAttachmentView, session_attachment_delete_view, session_attachment_download_view, SessionInvitationUploadView, SessionCancelView, SessionMinutesUpdateView, update_motion_order, update_inquiry_order, update_session_presence, session_export_ics,
     CommitteeListView, CommitteeDetailView, CommitteeCreateView, CommitteeUpdateView, CommitteeDeleteView,
-    CommitteeMeetingCreateView, CommitteeMeetingDetailView, CommitteeMeetingUpdateView, CommitteeMeetingDeleteView, CommitteeMeetingSetSubstituteView, committee_meeting_export_ics, CommitteeMeetingAttachmentView,
+    CommitteeMeetingCreateView, CommitteeMeetingDetailView, CommitteeMeetingUpdateView, CommitteeMeetingDeleteView, CommitteeMeetingSetSubstituteView, committee_meeting_export_ics, CommitteeMeetingAttachmentView, committee_meeting_attachment_download_view,
     CommitteeMemberListView, CommitteeMemberCreateView, CommitteeMemberUpdateView, CommitteeMemberDeleteView,
     CommitteeMembershipHistoryView,
     DistrictEventListView, DistrictEventCreateView, DistrictEventDetailView, DistrictEventUpdateView, DistrictEventDeleteView,
     district_event_attend, district_event_export_ics, DistrictEventAttachmentView,
-    DistrictEventAttachmentUpdateView, district_event_attachment_delete_view,
+    DistrictEventAttachmentUpdateView, district_event_attachment_delete_view, district_event_attachment_download_view,
 )
 
 app_name = 'district'
@@ -46,6 +46,7 @@ urlpatterns = [
     path('events/<int:pk>/attach/', DistrictEventAttachmentView.as_view(), name='event-attach'),
     path('events/<int:event_pk>/attachments/<int:pk>/edit/', DistrictEventAttachmentUpdateView.as_view(), name='event-attachment-edit'),
     path('events/<int:event_pk>/attachments/<int:pk>/delete/', district_event_attachment_delete_view, name='event-attachment-delete'),
+    path('events/<int:event_pk>/attachments/<int:pk>/download/', district_event_attachment_download_view, name='event-attachment-download'),
     path('events/<int:pk>/edit/', DistrictEventUpdateView.as_view(), name='event-edit'),
     path('events/<int:pk>/delete/', DistrictEventDeleteView.as_view(), name='event-delete'),
     path('events/<int:pk>/attend/', district_event_attend, name='event-attend'),
@@ -92,6 +93,7 @@ urlpatterns = [
     path('sessions/<int:pk>/export-ics/', session_export_ics, name='session-export-ics'),
     path('sessions/<int:session_pk>/attach/', SessionAttachmentView.as_view(), name='session-attach'),
     path('sessions/<int:session_pk>/attachments/<int:pk>/delete/', session_attachment_delete_view, name='session-attachment-delete'),
+    path('sessions/<int:session_pk>/attachments/<int:pk>/download/', session_attachment_download_view, name='session-attachment-download'),
     path('sessions/<int:session_pk>/invitation/', SessionInvitationUploadView.as_view(), name='session-invitation'),
     path('sessions/<int:pk>/cancel/', SessionCancelView.as_view(), name='session-cancel'),
     path('sessions/<int:pk>/excuse/', SessionExcuseView.as_view(), name='session-excuse'),
@@ -115,6 +117,11 @@ urlpatterns = [
     path('committee-meetings/<int:pk>/export-ics/', committee_meeting_export_ics, name='committee-meeting-export-ics'),
     path('committee-meetings/<int:pk>/set-substitute/', CommitteeMeetingSetSubstituteView.as_view(), name='committee-meeting-set-substitute'),
     path('committee-meetings/<int:committee_meeting_pk>/attach/', CommitteeMeetingAttachmentView.as_view(), name='committee-meeting-attach'),
+    path(
+        'committee-meetings/<int:committee_meeting_pk>/attachments/<int:pk>/download/',
+        committee_meeting_attachment_download_view,
+        name='committee-meeting-attachment-download',
+    ),
 
     # Committee Member URLs
     path('committee-members/', CommitteeMemberListView.as_view(), name='committee-member-list'),

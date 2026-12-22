@@ -62,8 +62,11 @@ from district.views import (
     user_can_delete_session_attachment,
     user_can_edit_district_event_attachment,
     user_can_manage_district_events,
+    user_can_view_committee_meeting,
+    user_can_view_session,
     user_is_district_member,
 )
+from group.views import user_can_view_group_meeting
 from group.forms import GroupEventForm, GroupMeetingAttachmentForm, GroupMeetingForm
 from group.models import (
     Group,
@@ -96,6 +99,7 @@ from motion.views import (
     user_can_upload_inquiry_attachment,
     user_can_upload_motion_attachment,
     user_can_view_inquiry,
+    user_can_view_motion,
 )
 
 _ATTACHMENT_PARENT_TYPES = (
@@ -1611,19 +1615,7 @@ def _paginated_list(queryset, *, limit, offset, serialize_fn, request, result_ke
 
 
 def _user_can_view_motion(user, motion_pk):
-    if user.is_superuser or user.has_role_permission('motion.view'):
-        return True
-    if motion_pk is None:
-        return False
-    try:
-        motion_pk = int(motion_pk)
-    except (TypeError, ValueError):
-        return False
-    group_id = Motion.objects.filter(pk=motion_pk).values_list('group_id', flat=True).first()
-    if group_id is None:
-        return False
-    group_ids = _get_user_accessible_group_ids(user)
-    return group_ids is not None and group_id in group_ids
+    return user_can_view_motion(user, motion_pk)
 
 
 def _user_can_update_motion(user, motion):
@@ -1761,9 +1753,13 @@ def _attachment_file_size(attachment):
 
 
 def _serialize_attachment(attachment, request=None):
-    file_url = attachment.file.url
-    if request is not None:
-        file_url = request.build_absolute_uri(file_url)
+    from main.downloads import build_attachment_download_url
+
+    file_url = build_attachment_download_url(attachment, request)
+    if file_url is None:
+        file_url = attachment.file.url
+        if request is not None:
+            file_url = request.build_absolute_uri(file_url)
     payload = {
         'id': attachment.pk,
         'filename': attachment.filename,
@@ -1815,24 +1811,11 @@ def _validate_attachment_parent_type(parent_type):
 
 
 def _user_can_view_session(user, session):
-    if user.is_superuser:
-        return True
-    if session.council_id is None:
-        return False
-    return session.council_id in _get_user_accessible_council_ids(user)
+    return user_can_view_session(user, session)
 
 
 def _user_can_view_committee_meeting(user, meeting):
-    if user.is_superuser:
-        return True
-    council_id = (
-        CommitteeMeeting.objects.filter(pk=meeting.pk)
-        .values_list('committee__council_id', flat=True)
-        .first()
-    )
-    if council_id is None:
-        return False
-    return council_id in _get_user_accessible_council_ids(user)
+    return user_can_view_committee_meeting(user, meeting)
 
 
 def _user_can_delete_committee_meeting_attachment(user, attachment):
@@ -1849,12 +1832,7 @@ def _get_group_meeting_or_error(group_meeting_id):
 
 
 def _user_can_view_group_meeting(user, meeting):
-    if user.is_superuser:
-        return True
-    group = meeting.group
-    if group.can_user_manage_group(user):
-        return True
-    return GroupMember.objects.filter(user=user, group=group, is_active=True).exists()
+    return user_can_view_group_meeting(user, meeting)
 
 
 def _user_can_manage_group_meeting_attachments(user, meeting):
