@@ -24,9 +24,19 @@
                     {% endif %}
                 </h1>
                 <div>
-                    <a href="{% url 'district:council-list' %}" class="btn btn-secondary">
-                        <i class="bi bi-arrow-left"></i> {% trans "Back to List" %}
+                    {% if object %}
+                    <a href="{% url 'district:district-detail' object.district.pk %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> {% trans "Back to District" %}
                     </a>
+                    {% elif form.district.value %}
+                    <a href="{% url 'district:district-detail' form.district.value %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> {% trans "Back to District" %}
+                    </a>
+                    {% else %}
+                    <a href="{% url 'district:district-list' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> {% trans "Back to District Management" %}
+                    </a>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -99,9 +109,19 @@
 
 
                         <div class="d-flex justify-content-between">
-                            <a href="{% url 'district:council-list' %}" class="btn btn-secondary">
+                            {% if object %}
+                            <a href="{% url 'district:district-detail' object.district.pk %}" class="btn btn-secondary">
                                 <i class="bi bi-x-circle"></i> {% trans "Cancel" %}
                             </a>
+                            {% elif form.district.value %}
+                            <a href="{% url 'district:district-detail' form.district.value %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> {% trans "Cancel" %}
+                            </a>
+                            {% else %}
+                            <a href="{% url 'district:district-list' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> {% trans "Cancel" %}
+                            </a>
+                            {% endif %}
                             <button type="submit" class="btn btn-primary">
                                 <i class="bi bi-check-circle"></i>
                                 {% if object %}

@@ -65,6 +65,23 @@ class Group(models.Model):
         """Check if a user is a group admin of this group"""
         return self.members.filter(user=user, roles__name='Group Admin', is_active=True).exists()
 
+    def clean(self):
+        super().clean()
+        if not self.party_id:
+            return
+        district_id = self.party.district_id
+        if not district_id:
+            return
+        qs = Group.objects.filter(party__district_id=district_id)
+        if self.pk:
+            qs = qs.exclude(pk=self.pk)
+        if qs.exists():
+            raise ValidationError(_('Each district can have only one political group.'))
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
     def can_user_manage_group(self, user):
         """Check if a user can manage this group (superuser, group admin, leader, or deputy leader)"""
         if user.is_superuser:

@@ -390,9 +390,14 @@ class HomepageTests(TestCase):
     def test_homepage_superuser_sees_all_motions(self):
         """Test that superusers see all motions regardless of group membership"""
         # Create another group and motion
+        other_district = District.objects.create(
+            name='Other Local',
+            code='OL',
+            is_active=True,
+        )
         other_party = Party.objects.create(
             name='Other Party',
-            district=self.district,
+            district=other_district,
             is_active=True
         )
         other_group = Group.objects.create(
@@ -426,9 +431,14 @@ class HomepageTests(TestCase):
     def test_homepage_motion_statistics_filtered_by_group(self):
         """Test that motion statistics are filtered by user's group membership"""
         # Create another group and motion
+        other_district = District.objects.create(
+            name='Stats Other Local',
+            code='SOL',
+            is_active=True,
+        )
         other_party = Party.objects.create(
             name='Other Party',
-            district=self.district,
+            district=other_district,
             is_active=True
         )
         other_group = Group.objects.create(

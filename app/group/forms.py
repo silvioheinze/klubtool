@@ -29,10 +29,34 @@ class GroupForm(forms.ModelForm):
             'calendar_badge_name': forms.TextInput(attrs={'class': 'form-control'}),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, district_id=None, **kwargs):
         super().__init__(*args, **kwargs)
-        # Filter parties to only show active ones
-        self.fields['party'].queryset = self.fields['party'].queryset.filter(is_active=True)
+        self.fields['party'].queryset = Party.objects.filter(is_active=True)
+        occupied = Group.objects.all()
+        if self.instance.pk:
+            occupied = occupied.exclude(pk=self.instance.pk)
+        occupied_district_ids = occupied.exclude(
+            party__district_id__isnull=True
+        ).values_list('party__district_id', flat=True)
+        self.fields['party'].queryset = self.fields['party'].queryset.exclude(
+            district_id__in=occupied_district_ids
+        )
+        if district_id is not None:
+            self.fields['party'].queryset = self.fields['party'].queryset.filter(district_id=district_id)
+            parties = self.fields['party'].queryset
+            if parties.count() == 1 and not self.instance.pk:
+                self.initial.setdefault('party', parties.first().pk)
+
+    def clean_party(self):
+        party = self.cleaned_data.get('party')
+        if not party or not party.district_id:
+            return party
+        qs = Group.objects.filter(party__district_id=party.district_id)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise forms.ValidationError(_('Each district can have only one political group.'))
+        return party
 
 class GroupFilterForm(forms.Form):
     """Form for filtering groups"""

@@ -1,4 +1,5 @@
 from django.contrib import admin
+from .forms import GroupForm
 from .models import Group, GroupMember, MembershipPeriod
 
 
@@ -10,6 +11,7 @@ class MembershipPeriodInline(admin.TabularInline):
 
 @admin.register(Group)
 class GroupAdmin(admin.ModelAdmin):
+    form = GroupForm
     list_display = ['name', 'party', 'district', 'member_count', 'is_active', 'created_at']
     list_filter = ['is_active', 'party', 'party__district', 'created_at']
     search_fields = ['name', 'party__name']

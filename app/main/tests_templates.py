@@ -170,11 +170,12 @@ class DistrictTemplatesTests(TestCase):
     def test_district_confirm_delete_template_exists(self):
         get_template('district/district_confirm_delete.html')
 
+    def test_district_groups_template_exists(self):
+        get_template('district/district_groups.html')
+
     def test_council_name_form_template_exists(self):
         get_template('district/council_name_form.html')
 
-    def test_council_list_template_exists(self):
-        get_template('district/council_list.html')
 
     def test_council_detail_template_exists(self):
         get_template('district/council_detail.html')

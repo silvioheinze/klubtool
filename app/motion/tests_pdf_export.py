@@ -63,7 +63,6 @@ class MotionInquiryPdfExportLayoutTests(TestCase):
             district=cls.district,
         )
         cls.gruene_group = Group.objects.create(name='Grüne Gruppe', party=cls.gruene)
-        cls.other_group = Group.objects.create(name='Andere Gruppe', party=cls.other)
         GroupMember.objects.create(user=cls.user, group=cls.gruene_group)
 
     def _motion_html(self, motion):

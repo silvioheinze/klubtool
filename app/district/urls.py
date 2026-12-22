@@ -1,8 +1,10 @@
 from django.urls import path
+from django.views.generic import RedirectView
 from .views import (
     DistrictListView, DistrictDetailView, DistrictPartiesListView, DistrictTermsListView,
+    DistrictGroupsListView,
     DistrictCreateView, DistrictUpdateView, DistrictDeleteView,
-    CouncilListView, CouncilDetailView, CouncilCreateView,
+    CouncilDetailView, CouncilCreateView,
     CouncilUpdateView, CouncilDeleteView, CouncilNameUpdateView, CouncilCommitteesExportPDFView,
     council_sessions_partial,
     committee_motions_partial,
@@ -33,6 +35,7 @@ urlpatterns = [
     path('<int:pk>/events/partial/', district_events_partial, name='district-events-partial'),
     path('<int:pk>/parties/', DistrictPartiesListView.as_view(), name='district-parties'),
     path('<int:pk>/terms/', DistrictTermsListView.as_view(), name='district-terms'),
+    path('<int:pk>/groups/', DistrictGroupsListView.as_view(), name='district-groups'),
     path('<int:pk>/edit/', DistrictUpdateView.as_view(), name='district-edit'),
     path('<int:pk>/delete/', DistrictDeleteView.as_view(), name='district-delete'),
     path('<int:district_pk>/events/', DistrictEventListView.as_view(), name='event-list'),
@@ -49,7 +52,11 @@ urlpatterns = [
     path('events/<int:pk>/export-ics/', district_event_export_ics, name='event-export-ics'),
     
     # Council URLs
-    path('councils/', CouncilListView.as_view(), name='council-list'),
+    path(
+        'councils/',
+        RedirectView.as_view(pattern_name='district:district-list', permanent=False),
+        name='council-list',
+    ),
     path('councils/create/', CouncilCreateView.as_view(), name='council-create'),
     path('councils/<int:pk>/', CouncilDetailView.as_view(), name='council-detail'),
     path('councils/<int:pk>/sessions/partial/', council_sessions_partial, name='council-sessions-partial'),
