@@ -196,7 +196,7 @@
                                             {% if status_entry.status == 'answered' and status_entry.answer_files.all %}
                                                 <div class="mt-1 d-flex flex-column gap-1">
                                                     {% for answer_file in status_entry.answer_files.all %}
-                                                        <a href="{{ answer_file.file.url }}" target="_blank" rel="noopener" class="text-truncate">
+                                                        <a href="{% url 'inquiry:inquiry-answer-file-download' inquiry.pk answer_file.pk %}" target="_blank" rel="noopener" class="text-truncate">
                                                             <i class="bi bi-file-pdf"></i> {{ answer_file.filename }}
                                                         </a>
                                                     {% endfor %}

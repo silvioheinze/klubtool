@@ -313,7 +313,7 @@
                                         <p class="mb-2 small text-muted">{{ attachment.description }}</p>
                                     {% endif %}
                                     <div class="d-flex flex-wrap gap-2">
-                                        <a href="{{ attachment.file.url }}" class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener noreferrer">
+                                        <a href="{% url 'group:meeting-attachment-download' meeting.pk attachment.pk %}" class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener noreferrer">
                                             <i class="bi bi-download"></i> {% trans "Download" %}
                                         </a>
                                         {% if can_manage_attachments %}

@@ -381,6 +381,29 @@ def user_is_district_member(user, district):
     return council_id in _get_user_accessible_council_ids(user)
 
 
+def user_can_view_session(user, session):
+    """Return True if user may view this session (same rules as SessionDetailView)."""
+    if user.is_superuser:
+        return True
+    if session.council_id is None:
+        return False
+    return session.council_id in _get_user_accessible_council_ids(user)
+
+
+def user_can_view_committee_meeting(user, meeting):
+    """Return True if user may view this committee meeting (same rules as CommitteeMeetingDetailView)."""
+    if user.is_superuser:
+        return True
+    council_id = (
+        CommitteeMeeting.objects.filter(pk=meeting.pk)
+        .values_list('committee__council_id', flat=True)
+        .first()
+    )
+    if council_id is None:
+        return False
+    return council_id in _get_user_accessible_council_ids(user)
+
+
 def user_can_manage_district_events(user, district):
     """True if user can create/edit/delete district events (superuser or group manager in district)."""
     if user.is_superuser:
@@ -1358,6 +1381,21 @@ def user_can_delete_session_attachment(user, attachment):
 
 
 @login_required
+def session_attachment_download_view(request, session_pk, pk):
+    """Download a session attachment (same visibility as session detail)."""
+    from main.downloads import serve_uploaded_file
+
+    attachment = get_object_or_404(
+        SessionAttachment.objects.select_related('session'),
+        pk=pk,
+        session_id=session_pk,
+    )
+    if not user_can_view_session(request.user, attachment.session):
+        raise PermissionDenied
+    return serve_uploaded_file(attachment.file, attachment.filename)
+
+
+@login_required
 @require_POST
 def session_attachment_delete_view(request, session_pk, pk):
     """Delete a session attachment (superuser, uploader, or group leader/deputy in council local)."""
@@ -1380,8 +1418,6 @@ class SessionDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
 
     def test_func(self):
         """Allow superusers or group members whose group's council is the session's council."""
-        if self.request.user.is_superuser:
-            return True
         session_pk = self.kwargs.get('pk')
         if session_pk is None:
             return False
@@ -1389,10 +1425,10 @@ class SessionDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
             session_pk = int(session_pk)
         except (TypeError, ValueError):
             return False
-        council_id = Session.objects.filter(pk=session_pk).values_list('council_id', flat=True).first()
-        if council_id is None:
+        session = Session.objects.filter(pk=session_pk).first()
+        if session is None:
             return False
-        return council_id in _get_user_accessible_council_ids(self.request.user)
+        return user_can_view_session(self.request.user, session)
 
     def get_context_data(self, **kwargs):
         """Add motions and inquiries data to context"""
@@ -2749,8 +2785,6 @@ class CommitteeMeetingDetailView(LoginRequiredMixin, UserPassesTestMixin, Detail
 
     def test_func(self):
         """Allow superuser or members of a group connected to the meeting's committee's council."""
-        if self.request.user.is_superuser:
-            return True
         meeting_pk = self.kwargs.get('pk')
         if meeting_pk is None:
             return False
@@ -2758,14 +2792,10 @@ class CommitteeMeetingDetailView(LoginRequiredMixin, UserPassesTestMixin, Detail
             meeting_pk = int(meeting_pk)
         except (TypeError, ValueError):
             return False
-        council_id = (
-            CommitteeMeeting.objects.filter(pk=meeting_pk)
-            .values_list('committee__council_id', flat=True)
-            .first()
-        )
-        if council_id is None:
+        meeting = CommitteeMeeting.objects.filter(pk=meeting_pk).first()
+        if meeting is None:
             return False
-        return council_id in _get_user_accessible_council_ids(self.request.user)
+        return user_can_view_committee_meeting(self.request.user, meeting)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -3306,6 +3336,21 @@ class SessionMinutesUpdateView(LoginRequiredMixin, UserPassesTestMixin, FormView
         return redirect(self.get_success_url())
 
 
+@login_required
+def committee_meeting_attachment_download_view(request, committee_meeting_pk, pk):
+    """Download a committee meeting attachment (same visibility as meeting detail)."""
+    from main.downloads import serve_uploaded_file
+
+    attachment = get_object_or_404(
+        CommitteeMeetingAttachment.objects.select_related('committee_meeting'),
+        pk=pk,
+        committee_meeting_id=committee_meeting_pk,
+    )
+    if not user_can_view_committee_meeting(request.user, attachment.committee_meeting):
+        raise PermissionDenied
+    return serve_uploaded_file(attachment.file, attachment.filename)
+
+
 class CommitteeMeetingAttachmentView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     """View for uploading attachments to committee meetings. Allowed for superuser or group leaders."""
     model = CommitteeMeetingAttachment
@@ -3692,6 +3737,21 @@ class DistrictEventAttachmentUpdateView(LoginRequiredMixin, UserPassesTestMixin,
             % {'filename': form.instance.filename},
         )
         return response
+
+
+@login_required
+def district_event_attachment_download_view(request, event_pk, pk):
+    """Download a district event attachment (same visibility as event detail)."""
+    from main.downloads import serve_uploaded_file
+
+    attachment = get_object_or_404(
+        DistrictEventAttachment.objects.select_related('event', 'event__district'),
+        pk=pk,
+        event_id=event_pk,
+    )
+    if not user_is_district_member(request.user, attachment.event.district):
+        raise PermissionDenied
+    return serve_uploaded_file(attachment.file, attachment.filename)
 
 
 @login_required

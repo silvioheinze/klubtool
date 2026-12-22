@@ -581,7 +581,10 @@ class SessionAttachment(models.Model):
     
     def get_absolute_url(self):
         from django.urls import reverse
-        return reverse('district:session-attachment-detail', kwargs={'pk': self.pk})
+        return reverse(
+            'district:session-attachment-download',
+            kwargs={'session_pk': self.session_id, 'pk': self.pk},
+        )
 
 
 class SessionPresence(models.Model):

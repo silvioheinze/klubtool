@@ -1840,6 +1840,10 @@ class McpAttachmentTests(TestCase):
         self.assertFalse(is_error)
         self.assertEqual(len(fetched['motion']['attachments']), 1)
         self.assertEqual(fetched['motion']['attachments'][0]['filename'], 'motion-doc.pdf')
+        attachment_url = fetched['motion']['attachments'][0]['url']
+        self.assertIn('/motions/', attachment_url)
+        self.assertIn('/download/', attachment_url)
+        self.assertNotIn('/media/motion_attachments/', attachment_url)
 
     def test_outsider_cannot_upload_motion_or_inquiry_attachments(self):
         data, is_error = self._tool_call(

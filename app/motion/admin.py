@@ -1,4 +1,7 @@
 from django.contrib import admin
+from django.utils.html import format_html
+
+from main.downloads import build_attachment_download_url
 from .models import (
     Tag, Motion, MotionTextVersion, MotionVote, MotionComment, MotionAttachment,
     MotionStatus, MotionStatusAnswerFile, Inquiry, InquiryTextVersion, InquiryStatus,
@@ -161,10 +164,10 @@ class MotionCommentAdmin(admin.ModelAdmin):
 @admin.register(MotionAttachment)
 class MotionAttachmentAdmin(admin.ModelAdmin):
     """Admin configuration for MotionAttachment model"""
-    list_display = ['filename', 'motion', 'file_type', 'uploaded_by', 'uploaded_at']
+    list_display = ['filename', 'motion', 'file_type', 'uploaded_by', 'uploaded_at', 'download_link']
     list_filter = ['file_type', 'uploaded_at', 'motion__status']
     search_fields = ['filename', 'motion__title', 'uploaded_by__username', 'description']
-    readonly_fields = ['uploaded_at']
+    readonly_fields = ['uploaded_at', 'download_link']
     date_hierarchy = 'uploaded_at'
     
     fieldsets = (
@@ -172,10 +175,19 @@ class MotionAttachmentAdmin(admin.ModelAdmin):
             'fields': ('motion', 'file', 'filename', 'file_type', 'description')
         }),
         ('Upload Information', {
-            'fields': ('uploaded_by', 'uploaded_at'),
+            'fields': ('uploaded_by', 'uploaded_at', 'download_link'),
             'classes': ('collapse',)
         }),
     )
+
+    @admin.display(description='Download')
+    def download_link(self, obj):
+        if not obj or not obj.pk:
+            return '—'
+        url = build_attachment_download_url(obj)
+        if not url:
+            return '—'
+        return format_html('<a href="{}">Download</a>', url)
 
 
 @admin.register(MotionStatus)
@@ -262,30 +274,48 @@ class InquiryAdmin(admin.ModelAdmin):
 @admin.register(MotionStatusAnswerFile)
 class MotionStatusAnswerFileAdmin(admin.ModelAdmin):
     """Admin configuration for MotionStatusAnswerFile model"""
-    list_display = ['filename', 'status_entry', 'uploaded_at']
+    list_display = ['filename', 'status_entry', 'uploaded_at', 'download_link']
     list_filter = ['uploaded_at']
     search_fields = ['filename', 'status_entry__motion__title']
-    readonly_fields = ['uploaded_at']
+    readonly_fields = ['uploaded_at', 'download_link']
     date_hierarchy = 'uploaded_at'
+
+    @admin.display(description='Download')
+    def download_link(self, obj):
+        if not obj or not obj.pk:
+            return '—'
+        url = build_attachment_download_url(obj)
+        if not url:
+            return '—'
+        return format_html('<a href="{}">Download</a>', url)
 
 
 @admin.register(InquiryStatusAnswerFile)
 class InquiryStatusAnswerFileAdmin(admin.ModelAdmin):
     """Admin configuration for InquiryStatusAnswerFile model"""
-    list_display = ['filename', 'status_entry', 'uploaded_at']
+    list_display = ['filename', 'status_entry', 'uploaded_at', 'download_link']
     list_filter = ['uploaded_at']
     search_fields = ['filename', 'status_entry__inquiry__title']
-    readonly_fields = ['uploaded_at']
+    readonly_fields = ['uploaded_at', 'download_link']
     date_hierarchy = 'uploaded_at'
+
+    @admin.display(description='Download')
+    def download_link(self, obj):
+        if not obj or not obj.pk:
+            return '—'
+        url = build_attachment_download_url(obj)
+        if not url:
+            return '—'
+        return format_html('<a href="{}">Download</a>', url)
 
 
 @admin.register(InquiryAttachment)
 class InquiryAttachmentAdmin(admin.ModelAdmin):
     """Admin configuration for InquiryAttachment model"""
-    list_display = ['filename', 'inquiry', 'file_type', 'uploaded_by', 'uploaded_at']
+    list_display = ['filename', 'inquiry', 'file_type', 'uploaded_by', 'uploaded_at', 'download_link']
     list_filter = ['file_type', 'uploaded_at', 'inquiry__status']
     search_fields = ['filename', 'inquiry__title', 'uploaded_by__username', 'description']
-    readonly_fields = ['uploaded_at']
+    readonly_fields = ['uploaded_at', 'download_link']
     date_hierarchy = 'uploaded_at'
     
     fieldsets = (
@@ -293,7 +323,16 @@ class InquiryAttachmentAdmin(admin.ModelAdmin):
             'fields': ('inquiry', 'file', 'filename', 'file_type', 'description')
         }),
         ('Upload Information', {
-            'fields': ('uploaded_by', 'uploaded_at'),
+            'fields': ('uploaded_by', 'uploaded_at', 'download_link'),
             'classes': ('collapse',)
         }),
     )
+
+    @admin.display(description='Download')
+    def download_link(self, obj):
+        if not obj or not obj.pk:
+            return '—'
+        url = build_attachment_download_url(obj)
+        if not url:
+            return '—'
+        return format_html('<a href="{}">Download</a>', url)

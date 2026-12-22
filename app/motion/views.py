@@ -45,6 +45,23 @@ def _get_user_accessible_group_ids(user):
     )
 
 
+def user_can_view_motion(user, motion_pk):
+    """Return True if user may view this motion (same rules as MotionDetailView)."""
+    if user.is_superuser or user.has_role_permission('motion.view'):
+        return True
+    if motion_pk is None:
+        return False
+    try:
+        motion_pk = int(motion_pk)
+    except (TypeError, ValueError):
+        return False
+    group_id = Motion.objects.filter(pk=motion_pk).values_list('group_id', flat=True).first()
+    if group_id is None:
+        return False
+    group_ids = _get_user_accessible_group_ids(user)
+    return group_ids is not None and group_id in group_ids
+
+
 def user_can_view_inquiry(user, inquiry_pk):
     """Return True if user may view this inquiry (same rules as InquiryDetailView)."""
     if user.is_superuser or user.has_role_permission('motion.view'):
@@ -522,21 +539,7 @@ class MotionDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
 
     def test_func(self):
         """Allow superuser, motion.view permission, or regular group members for motions of their group."""
-        user = self.request.user
-        if user.is_superuser or user.has_role_permission('motion.view'):
-            return True
-        motion_pk = self.kwargs.get('pk')
-        if motion_pk is None:
-            return False
-        try:
-            motion_pk = int(motion_pk)
-        except (TypeError, ValueError):
-            return False
-        group_id = Motion.objects.filter(pk=motion_pk).values_list('group_id', flat=True).first()
-        if group_id is None:
-            return False
-        group_ids = _get_user_accessible_group_ids(user)
-        return group_ids is not None and group_id in group_ids
+        return user_can_view_motion(self.request.user, self.kwargs.get('pk'))
 
     def get_queryset(self):
         """Prefetch related objects for better performance"""
@@ -1179,6 +1182,32 @@ def motion_attachment_delete_view(request, motion_pk, pk):
     attachment.delete()
     messages.success(request, _('Attachment "%(name)s" has been removed.') % {'name': name})
     return redirect('motion:motion-detail', pk=motion_pk)
+
+
+@login_required
+def motion_attachment_download_view(request, motion_pk, pk):
+    """Download a motion attachment (same visibility as motion detail)."""
+    from main.downloads import serve_uploaded_file
+
+    attachment = get_object_or_404(MotionAttachment, pk=pk, motion_id=motion_pk)
+    if not user_can_view_motion(request.user, motion_pk):
+        raise PermissionDenied
+    return serve_uploaded_file(attachment.file, attachment.filename)
+
+
+@login_required
+def motion_answer_file_download_view(request, motion_pk, pk):
+    """Download a motion status answer file (same visibility as motion detail)."""
+    from main.downloads import serve_uploaded_file
+
+    answer_file = get_object_or_404(
+        MotionStatusAnswerFile.objects.select_related('status_entry'),
+        pk=pk,
+        status_entry__motion_id=motion_pk,
+    )
+    if not user_can_view_motion(request.user, motion_pk):
+        raise PermissionDenied
+    return serve_uploaded_file(answer_file.file, answer_file.filename)
 
 
 @login_required
@@ -1835,21 +1864,7 @@ class MotionExportPDFView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
 
     def test_func(self):
         """Allow superuser, motion.view permission, or regular group members for motions of their group."""
-        user = self.request.user
-        if user.is_superuser or user.has_role_permission('motion.view'):
-            return True
-        motion_pk = self.kwargs.get('pk')
-        if motion_pk is None:
-            return False
-        try:
-            motion_pk = int(motion_pk)
-        except (TypeError, ValueError):
-            return False
-        group_id = Motion.objects.filter(pk=motion_pk).values_list('group_id', flat=True).first()
-        if group_id is None:
-            return False
-        group_ids = _get_user_accessible_group_ids(user)
-        return group_ids is not None and group_id in group_ids
+        return user_can_view_motion(self.request.user, self.kwargs.get('pk'))
 
     def get_context_data(self, **kwargs):
         """Add additional context data"""
@@ -2454,6 +2469,32 @@ def inquiry_attachment_delete_view(request, inquiry_pk, pk):
     attachment.delete()
     messages.success(request, _('Attachment "%(name)s" has been removed.') % {'name': name})
     return redirect('inquiry:inquiry-detail', pk=inquiry_pk)
+
+
+@login_required
+def inquiry_attachment_download_view(request, inquiry_pk, pk):
+    """Download an inquiry attachment (same visibility as inquiry detail)."""
+    from main.downloads import serve_uploaded_file
+
+    attachment = get_object_or_404(InquiryAttachment, pk=pk, inquiry_id=inquiry_pk)
+    if not user_can_view_inquiry(request.user, inquiry_pk):
+        raise PermissionDenied
+    return serve_uploaded_file(attachment.file, attachment.filename)
+
+
+@login_required
+def inquiry_answer_file_download_view(request, inquiry_pk, pk):
+    """Download an inquiry status answer file (same visibility as inquiry detail)."""
+    from main.downloads import serve_uploaded_file
+
+    answer_file = get_object_or_404(
+        InquiryStatusAnswerFile.objects.select_related('status_entry'),
+        pk=pk,
+        status_entry__inquiry_id=inquiry_pk,
+    )
+    if not user_can_view_inquiry(request.user, inquiry_pk):
+        raise PermissionDenied
+    return serve_uploaded_file(answer_file.file, answer_file.filename)
 
 
 @login_required
